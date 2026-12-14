@@ -1,0 +1,309 @@
+import { WEEKS } from "./questions.mjs";
+import { renderGraph } from "./graphs.mjs";
+import { loadState, saveState, clearState, startRound, viewQuestion, gradeChoice, answerCurrent, advance, finishRound, DEPTH_STEP } from "./logic.mjs";
+
+// ---------- storage (localStorage may be blocked in sandboxed frames) ----------
+let store = null;
+try { store = window.localStorage; store.getItem("probe"); } catch { store = null; }
+let state = loadState(store);
+const persist = () => saveState(store, state);
+
+// ---------- ocean scene ----------
+const STOPS = [[0, [34, 92, 136]], [150, [20, 62, 100]], [400, [12, 26, 46]], [1000, [8, 16, 32]], [3000, [4, 9, 19]], [6000, [2, 5, 11]], [11000, [1, 2, 6]]];
+function seaColor(d) {
+  let i = STOPS.findIndex(([s]) => s > d);
+  if (i < 0) return STOPS[STOPS.length - 1][1];
+  if (i === 0) return STOPS[0][1];
+  const [a, ca] = STOPS[i - 1], [b, cb] = STOPS[i], t = (d - a) / (b - a);
+  return ca.map((v, k) => Math.round(v + (cb[k] - v) * t));
+}
+const rgb = c => `rgb(${c[0]},${c[1]},${c[2]})`;
+const LANDMARKS = [[200, "SUNLIGHT FADES"], [1000, "THE MIDNIGHT ZONE"], [4000, "THE ABYSSAL ZONE"], [6000, "THE HADAL ZONE"], [10900, "CHALLENGER DEEP · 10,900 m"]];
+
+class Sea {
+  constructor(canvas) {
+    this.c = canvas; this.ctx = canvas.getContext("2d");
+    this.depth = state.depth; this.target = state.depth; this.vel = 0; this.t = 0; this.last = 0;
+    this.reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    this.snow = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random(), z: 0.3 + Math.random() * 0.7 }));
+    this.bubbles = []; this.rings = [];
+    this.fish = Array.from({ length: 4 }, (_, k) => ({ d: 60 + k * 120, x: Math.random(), v: (Math.random() < 0.5 ? -1 : 1) * (0.02 + Math.random() * 0.03) }));
+    addEventListener("resize", () => this.resize()); this.resize();
+    requestAnimationFrame(t => this.frame(t));
+  }
+  resize() {
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    this.w = innerWidth; this.h = innerHeight;
+    this.c.width = Math.round(this.w * dpr); this.c.height = Math.round(this.h * dpr);
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); this.ctx.imageSmoothingEnabled = false;
+  }
+  setDepth(d) { this.target = d; if (this.reduced) this.depth = d; }
+  pulse(grade) { this.rings.push({ r: 10, a: 1, color: grade === "correct" ? "#5dffa0" : grade === "near" ? "#ffd166" : "#ff5d8f" }); }
+  frame(now) {
+    const dt = Math.min(0.05, (now - this.last) / 1000 || 0.016); this.last = now; this.t += dt;
+    const prev = this.depth;
+    this.depth += (this.target - this.depth) * Math.min(1, dt * 1.8);
+    if (Math.abs(this.target - this.depth) < 0.05) this.depth = this.target;
+    this.vel = (this.depth - prev) / dt;
+    if (!document.hidden) this.draw(dt);
+    requestAnimationFrame(t => this.frame(t));
+  }
+  draw(dt) {
+    const { ctx, w, h } = this, ppm = h / 320, subY = Math.max(110, h * 0.2), cam = this.depth;
+    const Y = d => subY + (d - cam) * ppm;
+    const surf = Y(0);
+    // water
+    const top = Math.max(0, surf), d0 = cam + (top - subY) / ppm, d1 = cam + (h - subY) / ppm;
+    const g = ctx.createLinearGradient(0, top, 0, h);
+    g.addColorStop(0, rgb(seaColor(Math.max(0, d0)))); g.addColorStop(1, rgb(seaColor(Math.max(0, d1))));
+    ctx.fillStyle = g; ctx.fillRect(0, top, w, h - top);
+    // sky + surface
+    if (surf > 0) {
+      const sky = ctx.createLinearGradient(0, 0, 0, surf);
+      sky.addColorStop(0, "#93d5e6"); sky.addColorStop(1, "#dbf0f1");
+      ctx.fillStyle = sky; ctx.fillRect(0, 0, w, surf);
+      ctx.fillStyle = "#ffffffcc";
+      for (const [cx, cy, s] of [[0.15, 0.25, 1], [0.7, 0.15, 0.8]]) {
+        const x = ((cx * w + this.t * 6 * s) % (w + 120)) - 60, y = surf * cy;
+        ctx.fillRect(x, y, 60 * s, 12 * s); ctx.fillRect(x + 12 * s, y - 10 * s, 34 * s, 10 * s);
+      }
+      ctx.fillStyle = "#4fa6c8";
+      for (let x = 0; x < w; x += 8) ctx.fillRect(x, surf - 2 + Math.round(Math.sin(x / 30 + this.t * 2) * 2), 8, 4);
+    }
+    // light rays
+    if (cam < 320) {
+      ctx.globalAlpha = 0.08 * (1 - cam / 320);
+      ctx.fillStyle = "#ffffff";
+      for (let k = 0; k < 5; k++) {
+        const x = (k + 0.5) * w / 5 + Math.sin(this.t * 0.4 + k) * 20;
+        ctx.beginPath(); ctx.moveTo(x - 14, Math.max(0, surf)); ctx.lineTo(x + 14, Math.max(0, surf)); ctx.lineTo(x + 70, h); ctx.lineTo(x - 30, h); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+    // marine snow drifts up past the sub as it sinks
+    ctx.fillStyle = "#c8dcf2";
+    for (const p of this.snow) {
+      p.y -= (this.vel * ppm * p.z * dt + 4 * dt * p.z) / h;
+      if (p.y < 0) p.y += 1; if (p.y > 1) p.y -= 1;
+      const y = p.y * h; if (y < surf) continue;
+      ctx.globalAlpha = 0.25 + 0.4 * p.z; ctx.fillRect(Math.round(p.x * w), Math.round(y), p.z > 0.8 ? 2 : 1, p.z > 0.8 ? 2 : 1);
+    }
+    ctx.globalAlpha = 1;
+    // fish near the top, glowing lures in the deep
+    for (const f of this.fish) {
+      f.x += f.v * dt; if (f.x > 1.1) f.x = -0.1; if (f.x < -0.1) f.x = 1.1;
+      const y = Y(f.d); if (y < surf + 10 || y > h) continue;
+      const x = f.x * w; ctx.fillStyle = "#7fd3e8aa";
+      ctx.fillRect(x, y, 12, 5); ctx.fillRect(f.v > 0 ? x - 4 : x + 12, y - 2, 4, 9);
+    }
+    if (cam > 900) {
+      for (let k = 0; k < 6; k++) {
+        const blink = (Math.sin(this.t * 1.3 + k * 2.1) + 1) / 2;
+        ctx.fillStyle = `rgba(150,255,220,${0.15 + 0.5 * blink})`;
+        ctx.fillRect(((k * 97 + 40) % 100) / 100 * w, ((k * 61 + 20) % 100) / 100 * h, 3, 3);
+      }
+    }
+    // depth ruler and landmarks
+    ctx.font = "15px VT323, monospace"; ctx.textAlign = "right";
+    const first = Math.max(0, Math.floor(d0 / 50) * 50);
+    for (let d = first; d <= d1; d += 50) {
+      const y = Y(d); if (y < surf) continue;
+      ctx.fillStyle = "#e8f1ff55"; ctx.fillRect(w - (d % 100 ? 8 : 16), Math.round(y), d % 100 ? 8 : 16, 1);
+      if (d % 100 === 0) { ctx.fillStyle = "#e8f1ff77"; ctx.fillText(d ? `−${d.toLocaleString("en-US")} m` : "0 m", w - 20, y + 4); }
+    }
+    ctx.textAlign = "left";
+    for (const [d, label] of LANDMARKS) {
+      const y = Y(d); if (y < 0 || y > h) continue;
+      ctx.fillStyle = "#e8f1ff22"; ctx.fillRect(0, Math.round(y), w, 1);
+      ctx.fillStyle = "#e8f1ff88"; ctx.fillText(label, 10, y - 5);
+    }
+    // bubbles
+    if (Math.abs(this.vel) > 5 && Math.random() < 0.6) this.bubbles.push({ x: w / 2 - 26 + Math.random() * 6, y: subY + 4, r: 1 + Math.random() * 3, a: 1 });
+    else if (Math.random() < 0.03) this.bubbles.push({ x: w / 2 - 26, y: subY + 4, r: 1.5, a: 1 });
+    ctx.strokeStyle = "#e8f1ff";
+    this.bubbles = this.bubbles.filter(b => {
+      b.y -= (30 + this.vel * ppm * 0.6) * dt; b.x += Math.sin(this.t * 3 + b.r) * 0.3; b.a -= dt * 0.5;
+      if (b.a <= 0 || b.y < Math.max(0, surf)) return false;
+      ctx.globalAlpha = b.a * 0.7; ctx.strokeRect(Math.round(b.x), Math.round(b.y), b.r * 2, b.r * 2); return true;
+    });
+    ctx.globalAlpha = 1;
+    // feedback rings
+    this.rings = this.rings.filter(r => {
+      r.r += 120 * dt; r.a -= dt * 1.2; if (r.a <= 0) return false;
+      ctx.globalAlpha = r.a; ctx.strokeStyle = r.color; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(w / 2, subY, r.r, 0, Math.PI * 2); ctx.stroke(); ctx.lineWidth = 1; return true;
+    });
+    ctx.globalAlpha = 1;
+    this.drawSub(w / 2, subY + Math.sin(this.t * 1.6) * 3, Math.max(-0.35, Math.min(0.35, this.vel / 400)));
+  }
+  drawSub(x, y, tilt) {
+    const { ctx } = this, s = 3;
+    ctx.save(); ctx.translate(Math.round(x), Math.round(y)); ctx.rotate(tilt);
+    const px = (cx, cy, cw, ch, col) => { ctx.fillStyle = col; ctx.fillRect(cx * s, cy * s, cw * s, ch * s); };
+    if (this.depth > 250) { ctx.globalAlpha = 0.18; ctx.fillStyle = "#fff6c0"; ctx.beginPath(); ctx.moveTo(13 * s, 0); ctx.lineTo(70 * s, -16 * s); ctx.lineTo(70 * s, 16 * s); ctx.fill(); ctx.globalAlpha = 1; }
+    px(-11, -3, 22, 7, "#ffd166"); px(-9, -4, 18, 9, "#ffd166"); px(-7, -5, 14, 11, "#ffd166");
+    px(-7, 5, 14, 1, "#c99a2e"); px(-11, 3, 22, 1, "#c99a2e");
+    px(-3, -9, 7, 4, "#ffd166"); px(0, -12, 1, 3, "#7d93b8"); px(0, -12, 3, 1, "#7d93b8");
+    px(-5, -2, 3, 3, "#0b1a2c"); px(-4, -1, 1, 1, "#4de3ff"); px(1, -2, 3, 3, "#0b1a2c"); px(2, -1, 1, 1, "#4de3ff"); px(6, -2, 3, 3, "#0b1a2c"); px(7, -1, 1, 1, "#4de3ff");
+    px(11, -1, 2, 3, "#e8a33c"); px(14, -1, 1, 3, "#fff6c0");
+    const spin = Math.floor(this.t * 12) % 2;
+    px(-13, -1, 2, 3, "#7d93b8"); px(-15, spin ? -3 : -1, 2, spin ? 7 : 3, "#b9c7dd");
+    ctx.restore();
+  }
+}
+
+// ---------- UI ----------
+const $ = id => document.getElementById(id);
+const card = $("card"), hud = $("hud");
+const sea = new Sea($("sea"));
+const LETTERS = ["A", "B", "C", "D"];
+const escapeHtml = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const metres = d => (d ? "−" : "") + Math.round(d).toLocaleString("en-US") + " m";
+const weekLabel = w => w.id === 19 ? "LECTURE 19" : `WEEK ${w.id}`;
+let screen = "home", lastResult = null, lastSummary = null;
+
+function currentWeekIndex() {
+  for (let k = 0; k <= state.unlocked; k++) if (!state.cleared[WEEKS[k].id]) return k;
+  return state.unlocked;
+}
+
+function setHud() {
+  const r = state.round;
+  if (r && (screen === "q" || screen === "fb")) {
+    const w = WEEKS[r.week];
+    hud.innerHTML = `<div class="hud-week"><b>${weekLabel(w)}</b><span>${escapeHtml(w.title)}${r.attempt > 1 ? ` · try ${r.attempt}` : ""}</span></div>
+      <div class="hud-q"><b>Q ${Math.min(r.i + 1, r.items.length)}/${r.items.length}</b><span>${r.answers.filter(a => a.grade === "correct").length} right</span></div>
+      <div class="hud-depth"><b>${metres(state.depth)}</b><span>depth</span></div>`;
+  } else {
+    hud.innerHTML = `<div class="hud-week"><b>ECON DIVE</b><span>COMM 171 final review</span></div>
+      <div class="hud-depth"><b>${metres(state.depth)}</b><span>best ${metres(state.best)}</span></div>`;
+  }
+}
+
+function show(html) { card.innerHTML = html; card.scrollTop = 0; setHud(); persist(); }
+
+function renderHome() {
+  screen = "home";
+  const cur = currentWeekIndex(), r = state.round;
+  const resume = r ? `<button class="primary" data-go="resume">Resume ${weekLabel(WEEKS[r.week])} · Q ${r.i + 1}/10 ▼</button>` : "";
+  const allDone = WEEKS.every(w => state.cleared[w.id]);
+  const start = allDone ? `<p class="done">All weeks cleared. Replay any week below.</p>` :
+    `<button class="${r ? "quiet" : "primary"}" data-week="${cur}">${r ? "Start fresh: " : "Dive: "}${weekLabel(WEEKS[cur])} ▼</button>`;
+  show(`<h1 class="logo">ECON<span>DIVE</span></h1>
+    <p class="tag">COMM 171 · Lectures 12–19 · post-midterm final review</p>
+    ${resume}${start}
+    <ul class="weeks">${WEEKS.map((w, k) => {
+      const locked = k > state.unlocked, done = state.cleared[w.id];
+      return `<li><button class="week ${done ? "cleared" : ""}" data-week="${k}" ${locked ? "disabled" : ""}><span class="wk">${weekLabel(w)}</span><span class="wt">${escapeHtml(w.title)}</span><span class="ws">${done ? "✓" : locked ? "🔒" : "▶"}</span></button></li>`;
+    }).join("")}</ul>
+    <details class="rules"><summary>How it works</summary>
+      <p>Rounds of 10 questions on one week. Right answers sink you ${DEPTH_STEP.correct} m. A near miss rises ${-DEPTH_STEP.near} m; a far-off answer rises ${-DEPTH_STEP.far} m.</p>
+      <p>Get all 10 right to unlock the next week. Miss any and the week repeats with different questions on the same concepts.</p>
+      <p>Progress saves on this device. Keys: 1–4 or A–D to answer, Enter for next.</p></details>
+    <button class="text-button" data-go="reset">Reset progress</button>`);
+}
+
+function begin(k) {
+  if (state.round && state.round.week !== k && !confirm("Abandon the round in progress?")) return;
+  startRound(state, WEEKS, k);
+  renderQuestion();
+}
+
+function renderQuestion() {
+  screen = "q";
+  const v = viewQuestion(WEEKS, state.round);
+  show(`<p class="qmeta">${weekLabel(v.week)} · QUESTION ${v.number} OF 10</p>
+    <h2 class="qtext">${escapeHtml(v.text)}</h2>
+    <div class="options">${v.options.map((o, k) => `<button class="option" data-choice="${k}"><span class="letter">${LETTERS[k]}</span><span>${escapeHtml(o)}</span></button>`).join("")}</div>`);
+}
+
+function answer(k) {
+  if (screen !== "q") return;
+  const res = answerCurrent(state, WEEKS, k);
+  sea.setDepth(state.depth); sea.pulse(res.grade);
+  renderFeedback(res);
+}
+
+function renderFeedback(res) {
+  screen = "fb"; lastResult = res;
+  const { view: v, grade, delta } = res;
+  const chosen = state.round.answers[state.round.i].choice;
+  const head = grade === "correct" ? `✓ Correct · sank ${delta} m` : grade === "near" ? `≈ Close · rose ${-delta} m` : `✗ Not quite · rose ${-delta} m`;
+  const graph = renderGraph(v.graph);
+  const last = state.round.i === state.round.items.length - 1;
+  show(`<p class="qmeta">${weekLabel(v.week)} · QUESTION ${v.number} OF 10</p>
+    <h2 class="qtext">${escapeHtml(v.text)}</h2>
+    <div class="options answered">${v.options.map((o, k) => `<div class="option ${k === v.correct ? "is-correct" : k === chosen ? `is-${grade}` : ""}"><span class="letter">${LETTERS[k]}</span><span>${escapeHtml(o)}</span></div>`).join("")}</div>
+    <div class="feedback ${grade}" role="status"><p class="verdict">${head}</p>
+      <p class="answer">Answer: ${LETTERS[v.correct]}. ${escapeHtml(v.options[v.correct])}</p>
+      <p class="explain">${escapeHtml(v.explanation)}</p>
+      ${graph ? `<figure>${graph.svg}<figcaption class="explain">${escapeHtml(graph.caption)}</figcaption></figure>` : ""}</div>
+    <button class="primary" data-go="next">${last ? "See round result ▼" : "Next question ▼"}</button>`);
+  const fb = card.querySelector(".feedback");
+  if (fb) card.scrollTop = Math.max(0, fb.offsetTop - 12);
+}
+
+function next() {
+  if (screen !== "fb") return;
+  const done = advance(state);
+  if (!done) return renderQuestion();
+  lastSummary = finishRound(state, WEEKS);
+  renderRoundEnd(lastSummary);
+}
+
+function renderRoundEnd(s) {
+  screen = "end";
+  const w = WEEKS[s.nextWeek], prevWeek = s.passed ? WEEKS[Math.max(0, s.nextWeek - (s.finished ? 0 : 1))] : w;
+  if (s.finished) {
+    show(`<h2 class="big">DIVE COMPLETE</h2><p class="score">10/10 on the final mix</p>
+      <p>You cleared every week from trade to monetary policy. Final depth: <b>${metres(state.depth)}</b> (best ${metres(state.best)}).</p>
+      <button class="primary" data-go="home">Back to the week map</button>`);
+    return;
+  }
+  if (s.passed) {
+    show(`<h2 class="big">${weekLabel(prevWeek)} CLEARED</h2><p class="score">${s.score}/${s.total}</p>
+      <p>Next: ${weekLabel(w)}, ${escapeHtml(w.title)}.</p>
+      <button class="primary" data-week="${s.nextWeek}">Dive into ${weekLabel(w)} ▼</button>
+      <button class="quiet" data-go="home">Week map</button>`);
+  } else {
+    show(`<h2 class="big">${s.score}/${s.total}</h2>
+      <p>You need 10/10 to go deeper. ${weekLabel(w)} repeats with different questions on the same concepts.</p>
+      <p class="qmeta">REVIEW WHAT YOU MISSED</p>
+      <ul class="missed">${s.missed.map(v => `<li><p>${escapeHtml(v.text)}</p><p class="answer">${escapeHtml(v.options[v.correct])}</p><p class="explain">${escapeHtml(v.explanation)}</p></li>`).join("")}</ul>
+      <button class="primary" data-week="${s.nextWeek}">Retry ${weekLabel(w)} with new questions ▼</button>
+      <button class="quiet" data-go="home">Week map</button>`);
+  }
+}
+
+card.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b || b.disabled) return;
+  if (b.dataset.choice != null) return answer(Number(b.dataset.choice));
+  if (b.dataset.week != null) return begin(Number(b.dataset.week));
+  const go = b.dataset.go;
+  if (go === "next") next();
+  else if (go === "home") renderHome();
+  else if (go === "resume") resumeRound();
+  else if (go === "reset" && confirm("Erase all progress and depth?")) { state = clearState(store); sea.setDepth(0); renderHome(); }
+});
+hud.addEventListener("click", () => { if (screen !== "home" && screen !== "q") renderHome(); });
+addEventListener("keydown", e => {
+  if (e.target.closest && e.target.closest("input,textarea")) return;
+  const k = "1234".indexOf(e.key) >= 0 ? "1234".indexOf(e.key) : "abcd".indexOf(e.key.toLowerCase());
+  if (screen === "q" && k >= 0 && e.key.length === 1) answer(k);
+  else if (e.key === "Enter" && screen === "fb") { e.preventDefault(); next(); }
+});
+
+function resumeRound() {
+  const r = state.round; if (!r) return renderHome();
+  if (r.answers.length > r.i) {
+    const v = viewQuestion(WEEKS, r), a = r.answers[r.i];
+    const grade = gradeChoice(v, a.choice);
+    renderFeedback({ view: v, grade, delta: DEPTH_STEP[grade] });
+  } else renderQuestion();
+}
+
+renderHome();
+
+if (/[?&]test\b/.test(location.search)) {
+  window.__econDive = { get state() { return state; }, weeks: WEEKS, current: () => state.round && viewQuestion(WEEKS, state.round), answer, next, begin, home: renderHome, get screen() { return screen; } };
+}

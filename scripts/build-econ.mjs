@@ -1,0 +1,32 @@
+// Bundles econ-dive/ into one self-contained HTML file (no server, no network) for phones.
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
+
+const dir = new URL('../econ-dive/', import.meta.url);
+const read = name => readFile(new URL(name, dir), 'utf8');
+const modules = ['questions', 'graphs', 'logic'];
+
+// Each module runs in its own scope; imports become destructuring from that scope.
+function wrap(name, code) {
+  const exported = [...code.matchAll(/^export\s+(?:async\s+)?(?:function|const|let|class)\s+([A-Za-z_$][\w$]*)/gm)].map(m => m[1]);
+  return `const __m_${name} = (() => {\n${code.replace(/^export\s+/gm, '')}\nreturn { ${exported.join(', ')} };\n})();`;
+}
+function rewriteImports(code) {
+  return code.replace(/^import\s*\{([^}]+)\}\s*from\s*["']\.\/(\w+)\.mjs["'];?/gm, (_, names, mod) => `const {${names}} = __m_${mod};`);
+}
+
+const parts = [];
+for (const name of modules) parts.push(wrap(name, rewriteImports(await read(name + '.mjs'))));
+const app = rewriteImports(await read('app.mjs'));
+if (/^\s*(import|export)\s/m.test(app)) throw new Error('Unbundled import/export left in app.mjs');
+parts.push(`(() => {\n${app}\n})();`);
+
+const font = (await readFile(new URL('../public/assets/vt323-latin-400-normal.woff2', import.meta.url))).toString('base64');
+const css = (await read('style.css')).replace("url('../public/assets/vt323-latin-400-normal.woff2')", `url(data:font/woff2;base64,${font})`);
+let html = await read('index.html');
+html = html.replace('<link rel="stylesheet" href="style.css">', `<style>\n${css}</style>`)
+  .replace('<script type="module" src="app.mjs"></script>', `<script>\n"use strict";\n${parts.join('\n')}\n</script>`);
+if (html.includes('src="app.mjs"') || html.includes('href="style.css"')) throw new Error('Bundle placeholders not replaced');
+
+await mkdir(new URL('dist/', dir), { recursive: true });
+await writeFile(new URL('dist/comm171-econ-dive.html', dir), html);
+console.log(`Built econ-dive/dist/comm171-econ-dive.html (${(html.length / 1024).toFixed(0)} KB)`);
