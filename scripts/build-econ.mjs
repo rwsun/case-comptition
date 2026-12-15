@@ -27,6 +27,10 @@ const css = (await read('style.css')).replace("url('../public/assets/vt323-latin
 let html = await read('index.html');
 html = html.replace('<link rel="stylesheet" href="style.css">', `<style>\n${css}</style>`)
   .replace('<script type="module" src="app.mjs"></script>', `<script>\n"use strict";\n${parts.join('\n')}\n</script>`);
+// Inline the krill mascot (sprite and favicon) so the page needs no other files.
+const krill = 'data:image/svg+xml;base64,' + (await readFile(new URL('../public/assets/krill.svg', import.meta.url))).toString('base64');
+html = html.split('../public/assets/krill.svg').join(krill);
+if (html.includes('../public/assets/')) throw new Error('A local asset path was left in the bundle');
 if (html.includes('src="app.mjs"') || html.includes('href="style.css"')) throw new Error('Bundle placeholders not replaced');
 
 await mkdir(new URL('dist/', dir), { recursive: true });

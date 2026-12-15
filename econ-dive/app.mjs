@@ -1,7 +1,7 @@
 import { WEEKS } from "./questions.mjs";
 import { renderGraph } from "./graphs.mjs";
 import { Sound } from "./sound.mjs";
-import { loadState, saveState, clearState, startRound, viewQuestion, gradeChoice, answerCurrent, advance, finishRound, DEPTH_STEP } from "./logic.mjs";
+import { loadState, saveState, clearState, startRound, viewQuestion, gradeChoice, answerCurrent, advance, finishRound, DEPTH_STEP, COMBO, ZONES } from "./logic.mjs";
 
 // ---------- storage (localStorage may be blocked in sandboxed frames) ----------
 let store = null;
@@ -21,13 +21,44 @@ function seaColor(d) {
 const rgb = c => `rgb(${c[0]},${c[1]},${c[2]})`;
 const LANDMARKS = [[200, "SUNLIGHT FADES"], [1000, "THE MIDNIGHT ZONE"], [4000, "THE ABYSSAL ZONE"], [6000, "THE HADAL ZONE"], [10900, "CHALLENGER DEEP · 10,900 m"]];
 
+// Pixel creatures for the depth zones (facing right; "." is transparent).
+const CREATURES = {
+  lanternfish: { pal: { b: "#3f6fb8", l: "#7fa8e8", y: "#ffe36b", w: "#e8f1ff", k: "#0b1a2c" }, rows: [
+    "....bbbbbb...", "b.bbbbbbbbbb.", "bbbllllbbbwkb", "bbbbbbbbbbbbb", "b.bybybybybb.", "....bbbbbb..."] },
+  anglerfish: { pal: { d: "#5a4a6e", D: "#3d3150", y: "#ffe36b", t: "#e8f1ff", k: "#0b1a2c", w: "#e8f1ff" }, rows: [
+    "........yy....", ".......k......", "......k.......", "...ddddd......", "d.ddddddddd...", "dddddddddwkd..", "d.dddddddtdtd.", "...dddddttttd.", "....DDDDDDD..."] },
+  whale: { pal: { g: "#4a5d7a", G: "#33445c", k: "#0b1a2c" }, rows: [
+    "....gggggggggggggggg..", "g..gggggggggggggggggg.", "gggggggggggggggggkggg.", "g..GGGGGGGGGGGGGGGGGGG", "......GGGG..GGG......."] },
+  dumbo: { pal: { p: "#ff9ab8", P: "#d9668f", k: "#0b1a2c" }, rows: [
+    "..pp....pp..", ".pppppppppp.", "pppppppppppp", "pppkppppkppp", ".pppppppppp.", "..pppppppp..", "..P.P..P.P..", ".P..P..P..P.", ".P...P.P..P."] },
+  amphipod: { pal: { a: "#f2d9c4", A: "#d9a88a", k: "#0b1a2c" }, rows: [
+    "...aaaaaa...", ".aaaaaaaaak.", "aaaaaaaaaaa.", ".A.A.A.A.A..", "A.A.A.A.A..."] },
+  snailfish: { pal: { s: "#f7d6e0", S: "#e0aabb", k: "#0b1a2c" }, rows: [
+    "......sssss...", "..sssssssssss.", "ssssssssssskss", "..SSSSSSSSSSs.", "......SSSS...."] },
+  flag: { pal: { k: "#b9c7dd", r: "#ffd166" }, rows: [
+    "krrrrrr.", "krrrrrr.", "krrrrr..", "k.......", "k.......", "k.......", "k.......", "kkk....."] },
+};
+
+// The same pixel creature as inline SVG, for the new-zone banner.
+function creatureSvg(kind, scale = 5) {
+  const sp = CREATURES[kind]; if (!sp) return "";
+  const w = Math.max(...sp.rows.map(r => r.length)), h = sp.rows.length;
+  let rects = "";
+  sp.rows.forEach((row, y) => [...row].forEach((ch, x) => { if (sp.pal[ch]) rects += `<rect x="${x}" y="${y}" width="1" height="1" fill="${sp.pal[ch]}"/>`; }));
+  return `<svg class="creature" viewBox="0 0 ${w} ${h}" width="${w * scale}" height="${h * scale}" shape-rendering="crispEdges" aria-hidden="true">${rects}</svg>`;
+}
+
+// The mascot image. The build replaces this path with an inline data URI.
+const KRILL = new Image();
+KRILL.src = "../public/assets/krill.svg";
+
 class Sea {
   constructor(canvas) {
     this.c = canvas; this.ctx = canvas.getContext("2d");
     this.depth = state.depth; this.target = state.depth; this.vel = 0; this.t = 0; this.last = 0;
     this.reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     this.snow = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random(), z: 0.3 + Math.random() * 0.7 }));
-    this.bubbles = []; this.rings = [];
+    this.bubbles = []; this.rings = []; this.critters = []; this.ambient = 12;
     this.fish = Array.from({ length: 4 }, (_, k) => ({ d: 60 + k * 120, x: Math.random(), v: (Math.random() < 0.5 ? -1 : 1) * (0.02 + Math.random() * 0.03) }));
     addEventListener("resize", () => this.resize()); this.resize();
     requestAnimationFrame(t => this.frame(t));
@@ -39,6 +70,21 @@ class Sea {
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); this.ctx.imageSmoothingEnabled = false;
   }
   setDepth(d) { this.target = d; if (this.reduced) this.depth = d; }
+  // A zone creature swims past the sub (big = the "new zone" moment, closer and larger).
+  spawn(kind, big = false) {
+    if (!CREATURES[kind]) return;
+    const dir = kind === "flag" ? 0 : Math.random() < 0.5 ? 1 : -1, s = big ? 4 : 3;
+    const width = CREATURES[kind].rows[0].length * s;
+    const x = kind === "flag" ? this.w / 2 + 60 : dir > 0 ? -width : this.w + width;
+    this.critters.push({ kind, s, dir, x, oy: big ? 70 + Math.random() * 40 : 140 + Math.random() * Math.max(40, this.h * 0.4), v: (big ? 70 : 40) + Math.random() * 30, life: kind === "flag" ? 8 : 60 });
+  }
+  drawCritter(c) {
+    const { ctx } = this, sp = CREATURES[c.kind], flip = c.dir < 0, cols = sp.rows[0].length;
+    sp.rows.forEach((row, y) => [...row].forEach((ch, x) => {
+      const col = sp.pal[ch]; if (!col) return;
+      ctx.fillStyle = col; ctx.fillRect(Math.round(c.x + (flip ? cols - 1 - x : x) * c.s), Math.round(c.y + y * c.s), c.s, c.s);
+    }));
+  }
   pulse(grade) { this.rings.push({ r: 10, a: 1, color: grade === "correct" ? "#5dffa0" : grade === "near" ? "#ffd166" : "#ff5d8f" }); }
   frame(now) {
     const dt = Math.min(0.05, (now - this.last) / 1000 || 0.016); this.last = now; this.t += dt;
@@ -104,6 +150,20 @@ class Sea {
         ctx.fillRect(((k * 97 + 40) % 100) / 100 * w, ((k * 61 + 20) % 100) / 100 * h, 3, 3);
       }
     }
+    // zone creatures: the one just reached, plus now and then one from the current zone
+    this.ambient -= dt;
+    if (this.ambient <= 0) {
+      this.ambient = 18 + Math.random() * 20;
+      const zone = [...ZONES].reverse().find(z => cam >= z.m && z.creature !== "flag");
+      if (zone && !this.reduced) this.spawn(zone.creature);
+    }
+    const subY0 = subY;
+    this.critters = this.critters.filter(c => {
+      c.life -= dt; c.x += c.dir * c.v * dt; c.y = subY0 + c.oy;
+      if (c.kind === "flag") ctx.globalAlpha = Math.min(1, c.life / 2);
+      this.drawCritter(c); ctx.globalAlpha = 1;
+      return c.life > 0 && c.x > -200 && c.x < this.w + 200;
+    });
     // depth ruler and landmarks
     ctx.font = "15px VT323, monospace"; ctx.textAlign = "right";
     const first = Math.max(0, Math.floor(d0 / 50) * 50);
@@ -135,20 +195,21 @@ class Sea {
       ctx.beginPath(); ctx.arc(w / 2, subY, r.r, 0, Math.PI * 2); ctx.stroke(); ctx.lineWidth = 1; return true;
     });
     ctx.globalAlpha = 1;
-    this.drawSub(w / 2, subY + Math.sin(this.t * 1.6) * 3, Math.max(-0.35, Math.min(0.35, this.vel / 400)));
+    this.drawKrill(w / 2, subY + Math.sin(this.t * 1.6) * 3, Math.max(-0.35, Math.min(0.35, this.vel / 400)));
   }
-  drawSub(x, y, tilt) {
-    const { ctx } = this, s = 3;
+  // The OpenKrillion krill mascot (public/assets/krill.svg, MIT), drawn crisp and bobbing.
+  drawKrill(x, y, tilt) {
+    const { ctx } = this, size = Math.round(Math.min(120, Math.max(84, this.w * 0.09)));
     ctx.save(); ctx.translate(Math.round(x), Math.round(y)); ctx.rotate(tilt);
-    const px = (cx, cy, cw, ch, col) => { ctx.fillStyle = col; ctx.fillRect(cx * s, cy * s, cw * s, ch * s); };
-    if (this.depth > 250) { ctx.globalAlpha = 0.18; ctx.fillStyle = "#fff6c0"; ctx.beginPath(); ctx.moveTo(13 * s, 0); ctx.lineTo(70 * s, -16 * s); ctx.lineTo(70 * s, 16 * s); ctx.fill(); ctx.globalAlpha = 1; }
-    px(-11, -3, 22, 7, "#ffd166"); px(-9, -4, 18, 9, "#ffd166"); px(-7, -5, 14, 11, "#ffd166");
-    px(-7, 5, 14, 1, "#c99a2e"); px(-11, 3, 22, 1, "#c99a2e");
-    px(-3, -9, 7, 4, "#ffd166"); px(0, -12, 1, 3, "#7d93b8"); px(0, -12, 3, 1, "#7d93b8");
-    px(-5, -2, 3, 3, "#0b1a2c"); px(-4, -1, 1, 1, "#4de3ff"); px(1, -2, 3, 3, "#0b1a2c"); px(2, -1, 1, 1, "#4de3ff"); px(6, -2, 3, 3, "#0b1a2c"); px(7, -1, 1, 1, "#4de3ff");
-    px(11, -1, 2, 3, "#e8a33c"); px(14, -1, 1, 3, "#fff6c0");
-    const spin = Math.floor(this.t * 12) % 2;
-    px(-13, -1, 2, 3, "#7d93b8"); px(-15, spin ? -3 : -1, 2, spin ? 7 : 3, "#b9c7dd");
+    if (this.depth > 250) { // a soft glow so the krill stays visible in the dark
+      const glow = ctx.createRadialGradient(0, 0, 4, 0, 0, size * 0.8);
+      glow.addColorStop(0, "#ff5d8f33"); glow.addColorStop(1, "#ff5d8f00");
+      ctx.fillStyle = glow; ctx.fillRect(-size, -size, size * 2, size * 2);
+    }
+    if (KRILL.complete && KRILL.naturalWidth) {
+      const squash = 1 + Math.sin(this.t * 6) * 0.03; // little swimming wiggle
+      ctx.drawImage(KRILL, -size / 2, -size / 2 * squash, size, size * squash);
+    }
     ctx.restore();
   }
 }
@@ -163,6 +224,18 @@ let muted = false;
 try { muted = store?.getItem("kc-muted") === "1"; } catch { muted = false; }
 sound.mute(muted);
 const sfx = async name => { await sound.init(); sound.event(name); };
+// Combo: a chime that climbs two semitones with every answer in the streak.
+const comboSound = async combo => {
+  await sound.init();
+  const f = 660 * 2 ** (Math.min(combo - 2, 10) * 2 / 12);
+  sound.play({ from: f, duration: 0.18, volume: 0.13, type: "triangle", lowpass: 4000, delay: 0.12 });
+  sound.play({ from: f * 1.5, duration: 0.28, volume: 0.09, type: "triangle", lowpass: 4000, delay: 0.24 });
+};
+// New zone: a deep boom and a rising four-note sting.
+const zoneSound = async () => {
+  await sound.init(); sound.event("big");
+  [523, 659, 784, 1047].forEach((from, i) => sound.play({ from, duration: 0.5, volume: 0.11, type: "triangle", lowpass: 3500, delay: 0.35 + i * 0.12 }));
+};
 const LETTERS = ["A", "B", "C", "D"];
 const escapeHtml = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const metres = d => (d ? "−" : "") + Math.round(d).toLocaleString("en-US") + " m";
@@ -182,7 +255,7 @@ function setHud() {
   if (r && (screen === "q" || screen === "fb")) {
     const w = WEEKS[r.week];
     hud.innerHTML = `<div class="hud-tools">${homeBtn()}${muteIcon()}</div><div class="hud-week"><b>${weekLabel(w)}</b><span>${escapeHtml(w.title)}${r.attempt > 1 ? ` · try ${r.attempt}` : ""}</span></div>
-      <div class="hud-q"><b>Q ${Math.min(r.i + 1, r.items.length)}/${r.items.length}</b><span>${r.answers.filter(a => a.grade === "correct").length} right</span></div>
+      <div class="hud-q"><b>Q ${Math.min(r.i + 1, r.items.length)}/${r.items.length}</b><span>${r.answers.filter(a => a.grade === "correct").length} right${state.combo >= 2 ? ` · <i class="combo">×${state.combo}</i>` : ""}</span></div>
       <div class="hud-depth"><b>${metres(state.depth)}</b><span>depth</span></div>`;
   } else {
     hud.innerHTML = `<div class="hud-tools">${homeBtn()}${muteIcon()}</div><div class="hud-week"><b>KRILLCOMM</b><span>COMM 171 final review</span></div>
@@ -190,7 +263,7 @@ function setHud() {
   }
 }
 
-function show(html) { card.innerHTML = html; card.scrollTop = 0; setHud(); persist(); }
+function show(html) { card.innerHTML = html; scrollTo(0, 0); setHud(); persist(); hudSolid(); }
 
 function renderHome() {
   screen = "home";
@@ -206,8 +279,10 @@ function renderHome() {
       const locked = k > state.unlocked, done = state.cleared[w.id];
       return `<li><button class="week ${done ? "cleared" : ""}" data-week="${k}" ${locked ? "disabled" : ""}><span class="wk">${weekLabel(w)}</span><span class="wt">${escapeHtml(w.title)}</span><span class="ws">${done ? "✓" : locked ? "🔒" : "▶"}</span></button></li>`;
     }).join("")}</ul>
+    <p class="qmeta">ZONES REACHED · ${ZONES.filter(z => state.best >= z.m).length}/${ZONES.length}</p>
+    <ul class="zones">${ZONES.map(z => state.best >= z.m ? `<li class="reached"><b>${escapeHtml(z.name)}</b><span>${metres(z.m)}</span></li>` : `<li><b>???</b><span>${metres(z.m)}</span></li>`).join("")}</ul>
     <details class="rules"><summary>How it works</summary>
-      <p>Rounds of 10 questions on one week. Right answers sink you ${DEPTH_STEP.correct} m. A near miss rises ${-DEPTH_STEP.near} m; a far-off answer rises ${-DEPTH_STEP.far} m.</p>
+      <p>Rounds of 10 questions on one week. Right answers sink you ${DEPTH_STEP.correct} m, and every right answer in a row sinks ${COMBO.step} m more (combo dive, up to +${COMBO.step * COMBO.cap} m). A near miss rises ${-DEPTH_STEP.near} m; a far-off answer rises ${-DEPTH_STEP.far} m.</p>
       <p>Get all 10 right to unlock the next week. Miss any and the week repeats with different questions on the same concepts.</p>
       <p>Progress saves on this device. Keys: 1–4 or A–D to answer, Enter for next.</p></details>
     <button class="text-button" data-go="reset">Reset progress</button>`);
@@ -240,25 +315,31 @@ function answer(k) {
   const res = answerCurrent(state, WEEKS, k);
   sea.setDepth(state.depth); sea.pulse(res.grade);
   sfx(res.grade === "correct" ? "sink" : res.grade === "near" ? "small" : "miss");
+  if (res.grade === "correct" && res.combo >= 2) comboSound(res.combo);
+  for (const z of res.zones) { zoneSound(); sea.spawn(z.creature, true); }
   renderFeedback(res);
 }
 
 function renderFeedback(res) {
   screen = "fb"; lastResult = res;
-  const { view: v, grade, delta } = res;
+  const { view: v, grade, delta, combo = 0, lostCombo = 0, zones = [] } = res;
   const chosen = state.round.answers[state.round.i].choice;
-  const head = grade === "correct" ? `✓ Correct · sank ${delta} m` : grade === "near" ? `≈ Close · rose ${-delta} m` : `✗ Not quite · rose ${-delta} m`;
+  const head = grade === "correct" ? `✓ Correct · sank ${delta} m${combo >= 2 ? ` <span class="combo">COMBO ×${combo}</span>` : ""}`
+    : grade === "near" ? `≈ Close · rose ${-delta} m` : `✗ Not quite · rose ${-delta} m`;
+  const comboNote = grade === "correct" && combo >= 2 && combo <= COMBO.cap ? `<p class="explain">Next right answer sinks ${Math.min(combo, COMBO.cap) * COMBO.step + DEPTH_STEP.correct} m.</p>`
+    : lostCombo >= 3 ? `<p class="explain">Combo ×${lostCombo} lost. Get one right to start a new one.</p>` : "";
+  const zoneBanner = zones.map(z => `<div class="zone-banner">${creatureSvg(z.creature)}<p class="zone-title">★ NEW ZONE · ${escapeHtml(z.name.toUpperCase())} · ${metres(z.m)}</p><p class="explain">${escapeHtml(z.fact)}</p></div>`).join("");
   const graph = renderGraph(v.graph || v.qgraph);
   const last = state.round.i === state.round.items.length - 1;
   show(`${questionBlock(v, !v.graph)}
     <div class="options answered">${v.options.map((o, k) => `<div class="option ${k === v.correct ? "is-correct" : k === chosen ? `is-${grade}` : ""}"><span class="letter">${LETTERS[k]}</span><span>${escapeHtml(o)}</span></div>`).join("")}</div>
-    <div class="feedback ${grade}" role="status"><p class="verdict">${head}</p>
+    ${zoneBanner}<div class="feedback ${grade}" role="status"><p class="verdict">${head}</p>${comboNote}
       <p class="answer">Answer: ${LETTERS[v.correct]}. ${escapeHtml(v.options[v.correct])}</p>
       <p class="explain">${escapeHtml(v.explanation)}</p>
       ${graph ? `<figure>${graph.svg}<figcaption class="explain">${escapeHtml(graph.caption)}</figcaption></figure>` : ""}</div>
     <button class="primary" data-go="next">${last ? "See round result ▼" : "Next question ▼"}</button>`);
-  const fb = card.querySelector(".feedback");
-  if (fb) card.scrollTop = Math.max(0, fb.offsetTop - 12);
+  const fb = card.querySelector(".zone-banner") || card.querySelector(".feedback");
+  if (fb) scrollTo({ top: Math.max(0, fb.getBoundingClientRect().top + scrollY - 90), behavior: sea.reduced ? "auto" : "smooth" });
 }
 
 function next() {
@@ -309,6 +390,9 @@ card.addEventListener("click", e => {
     else { b.dataset.armed = "1"; b.textContent = "Tap again to erase all progress and depth"; }
   }
 });
+// The HUD stays transparent over the sky and turns solid once the card scrolls under it.
+const hudSolid = () => hud.classList.toggle("solid", card.getBoundingClientRect().top < hud.offsetHeight);
+addEventListener("scroll", hudSolid, { passive: true }); addEventListener("resize", hudSolid);
 hud.addEventListener("click", e => {
   const b = e.target.closest("button[data-hud]"); if (!b) return;
   if (b.dataset.hud === "home") renderHome();
@@ -326,7 +410,7 @@ function resumeRound() {
   if (r.answers.length > r.i) {
     const v = viewQuestion(WEEKS, r), a = r.answers[r.i];
     const grade = gradeChoice(v, a.choice);
-    renderFeedback({ view: v, grade, delta: DEPTH_STEP[grade] });
+    renderFeedback({ view: v, grade, delta: a.delta ?? DEPTH_STEP[grade], combo: a.combo || 0, zones: ZONES.filter(z => (a.zones || []).includes(z.m)) });
   } else renderQuestion();
 }
 

@@ -5,8 +5,24 @@ export const ROUND_SIZE = 10;
 // Metres moved per answer: sink when right, rise a little when close, rise more when far off.
 export const DEPTH_STEP = { correct: 120, near: -30, far: -80 };
 
+// Combo dives: every correct answer in a row sinks 20 m further than the last, up to +120 m.
+export const COMBO = { step: 20, cap: 6 };
+export const comboStep = combo => DEPTH_STEP.correct + COMBO.step * Math.min(Math.max(combo, 1) - 1, COMBO.cap);
+// The sea floor at Challenger Deep: the sub cannot sink below it.
+export const MAX_DEPTH = 10935;
+// Depth zones: crossing one for the first time shows its name and sends one of its creatures past the sub.
+export const ZONES = [
+  { m: 200, name: "Twilight zone", creature: "lanternfish", fact: "Sunlight fades. Lanternfish glow here with light organs called photophores." },
+  { m: 1000, name: "Midnight zone", creature: "anglerfish", fact: "No sunlight reaches this deep. Anglerfish lure prey with a glowing rod." },
+  { m: 2000, name: "Sperm whale depth", creature: "whale", fact: "Sperm whales dive to about 2,000 m to hunt squid." },
+  { m: 4000, name: "Abyssal zone", creature: "dumbo", fact: "Near-freezing and pitch black. Dumbo octopuses flap ear-like fins to swim." },
+  { m: 6000, name: "Hadal zone", creature: "amphipod", fact: "The ocean trenches. Scavenging amphipods crowd onto anything that sinks." },
+  { m: 8000, name: "Snailfish depths", creature: "snailfish", fact: "Snailfish are the deepest fish ever filmed, at about 8,300 m." },
+  { m: 10900, name: "Challenger Deep", creature: "flag", fact: "The deepest point in the ocean. Plant your flag: you reached the bottom." },
+];
+
 export function freshState() {
-  return { v: 1, unlocked: 0, cleared: {}, depth: 0, best: 0, last: {}, attempts: {}, round: null, stats: { answered: 0, correct: 0 } };
+  return { v: 1, unlocked: 0, cleared: {}, depth: 0, best: 0, combo: 0, last: {}, attempts: {}, round: null, stats: { answered: 0, correct: 0 } };
 }
 
 export function loadState(storage) {
@@ -95,13 +111,18 @@ export function answerCurrent(state, weeks, choice) {
   if (!round || round.answers.length > round.i) throw new Error("No open question to answer");
   const view = viewQuestion(weeks, round);
   const grade = gradeChoice(view, choice);
-  const before = state.depth;
-  state.depth = Math.max(0, before + DEPTH_STEP[grade]);
+  const before = state.depth, prevBest = state.best, prevCombo = state.combo || 0;
+  const combo = grade === "correct" ? prevCombo + 1 : 0;
+  const step = grade === "correct" ? comboStep(combo) : DEPTH_STEP[grade];
+  state.combo = combo;
+  state.depth = Math.min(MAX_DEPTH, Math.max(0, before + step));
   state.best = Math.max(state.best, state.depth);
   state.stats.answered++;
   if (grade === "correct") state.stats.correct++;
-  round.answers.push({ choice, grade });
-  return { view, grade, delta: state.depth - before };
+  const delta = state.depth - before;
+  const zones = ZONES.filter(z => z.m > prevBest && z.m <= state.best);
+  round.answers.push({ choice, grade, delta, combo, zones: zones.map(z => z.m) });
+  return { view, grade, delta, combo, lostCombo: grade === "correct" ? 0 : prevCombo, zones };
 }
 
 export function advance(state) {

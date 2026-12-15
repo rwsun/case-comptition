@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { WEEKS } from '../econ-dive/questions.mjs';
 import { renderGraph } from '../econ-dive/graphs.mjs';
-import { freshState, loadState, saveState, startRound, viewQuestion, answerCurrent, advance, finishRound, pickVariant, DEPTH_STEP, ROUND_SIZE, STORAGE_KEY } from '../econ-dive/logic.mjs';
+import { freshState, loadState, saveState, startRound, viewQuestion, answerCurrent, advance, finishRound, pickVariant, DEPTH_STEP, ROUND_SIZE, STORAGE_KEY, COMBO, comboStep, MAX_DEPTH, ZONES } from '../econ-dive/logic.mjs';
 
 function seeded(seed = 7) { return () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646; }
 const memory = () => { const m = new Map(); return { getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)), removeItem: k => m.delete(k) }; };
@@ -108,7 +108,10 @@ test('full game: clearing every week in order finishes the dive', () => {
     assert.equal(summary.passed, true);
     assert.equal(summary.finished, w === WEEKS.length - 1);
   }
-  assert.equal(state.depth, WEEKS.length * 10 * DEPTH_STEP.correct);
+  // 80 right in a row: the combo grows to its cap, and the sub stops at the sea floor.
+  let expected = 0; for (let k = 1; k <= WEEKS.length * 10; k++) expected += comboStep(k);
+  assert.equal(state.depth, Math.min(MAX_DEPTH, expected));
+  assert.equal(state.combo, WEEKS.length * 10);
 });
 
 test('depth never goes above the surface', () => {
@@ -162,4 +165,31 @@ test('practice-style extras: question graphs, tables and draw prompts are well f
   assert.ok(qGraphs >= 15 && tables >= 10 && draws >= 15, `${qGraphs} graphs, ${tables} tables, ${draws} draws`);
   const hi = renderGraph({ t: 'plot', xr: 10, yr: 10, areas: [{ l: 'd', p: [[1, 1], [2, 1], [2, 2]] }], hi: ['d'] }).svg;
   assert.match(hi, /#ffd16655/, 'answer graph fills the correct areas');
+});
+
+test('combo dives: each right answer in a row sinks further, capped, and a miss resets it', () => {
+  assert.deepEqual([1, 2, 3, 7, 12].map(comboStep), [120, 140, 160, 240, 240]);
+  const state = freshState();
+  startRound(state, WEEKS, 0, seeded(5));
+  const depths = [];
+  for (let k = 0; k < 3; k++) { answerCurrent(state, WEEKS, viewQuestion(WEEKS, state.round).correct); depths.push(state.depth); advance(state); }
+  assert.deepEqual(depths, [120, 260, 420]);
+  assert.equal(state.combo, 3);
+  const v = viewQuestion(WEEKS, state.round);
+  const res = answerCurrent(state, WEEKS, (v.correct + 1) % 4);
+  assert.equal(state.combo, 0); assert.equal(res.lostCombo, 3);
+  advance(state);
+  assert.equal(answerCurrent(state, WEEKS, viewQuestion(WEEKS, state.round).correct).delta, DEPTH_STEP.correct, 'a new combo starts from the base step');
+});
+
+test('depth zones: each zone is announced once, the first time the sub passes it', () => {
+  const state = freshState(), seen = [];
+  startRound(state, WEEKS, 0, seeded(8));
+  for (let n = 0; n < 200 && state.depth < MAX_DEPTH; n++) {
+    if (!state.round || state.round.answers.length > state.round.i && !advance(state)) startRound(state, WEEKS, 0, seeded(n));
+    const res = answerCurrent(state, WEEKS, viewQuestion(WEEKS, state.round).correct);
+    seen.push(...res.zones.map(z => z.m));
+  }
+  assert.deepEqual(seen, ZONES.map(z => z.m));
+  assert.equal(state.depth, MAX_DEPTH);
 });
