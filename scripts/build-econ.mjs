@@ -29,4 +29,6 @@ if (html.includes('src="app.mjs"') || html.includes('href="style.css"')) throw n
 
 await mkdir(new URL('dist/', dir), { recursive: true });
 await writeFile(new URL('dist/comm171-econ-dive.html', dir), html);
-console.log(`Built econ-dive/dist/comm171-econ-dive.html (${(html.length / 1024).toFixed(0)} KB)`);
+await mkdir(new URL('../public/econ/', dir), { recursive: true });
+await writeFile(new URL('../public/econ/index.html', dir), html);
+console.log(`Built econ-dive/dist/comm171-econ-dive.html and public/econ/index.html (${(html.length / 1024).toFixed(0)} KB)`);

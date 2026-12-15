@@ -137,3 +137,17 @@ test('storage: saves, restores mid-round, survives broken or blocked storage', (
   assert.equal(saveState(blocked, state), false);
   assert.deepEqual(loadState(null), freshState());
 });
+
+test('site root serves Econ Dive and the krill game moves to /krill', async () => {
+  const { default: worker } = await import('../src/worker.mjs');
+  const seen = [];
+  const env = { ASSETS: { fetch: async req => { seen.push(new URL(req.url).pathname); return new Response('<!DOCTYPE html><title>Econ Dive</title>', { headers: { 'Content-Type': 'text/html' } }); } } };
+  const root = await worker.fetch(new Request('http://localhost:3051/'), env, {});
+  assert.equal(root.status, 200);
+  assert.equal(seen[0], '/econ/');
+  assert.match(await root.text(), /Econ Dive/);
+  const krill = await worker.fetch(new Request('http://localhost:3051/krill'), env, {});
+  assert.equal(krill.status, 200);
+  const html = await krill.text();
+  assert.ok(html.includes('Krillion Game') && html.includes('href="/krill?lang=zh"'));
+});
