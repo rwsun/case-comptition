@@ -1,7 +1,7 @@
 import { WEEKS } from "./questions.mjs";
 import { renderGraph } from "./graphs.mjs";
 import { Sound } from "./sound.mjs";
-import { loadState, saveState, clearState, startRound, viewQuestion, gradeChoice, answerCurrent, advance, finishRound, DEPTH_STEP, COMBO, ZONES } from "./logic.mjs";
+import { loadState, saveState, clearState, startRound, viewQuestion, gradeChoice, answerCurrent, advance, finishRound, DEPTH_STEP, COMBO, ZONES, BOSS_BONUS, TREASURES, SKINS, skinUnlocked, startDaily, dailyStreak, dayKey, DAILY_SIZE } from "./logic.mjs";
 
 // ---------- storage (localStorage may be blocked in sandboxed frames) ----------
 let store = null;
@@ -35,6 +35,26 @@ const CREATURES = {
     "...aaaaaa...", ".aaaaaaaaak.", "aaaaaaaaaaa.", ".A.A.A.A.A..", "A.A.A.A.A..."] },
   snailfish: { pal: { s: "#f7d6e0", S: "#e0aabb", k: "#0b1a2c" }, rows: [
     "......sssss...", "..sssssssssss.", "ssssssssssskss", "..SSSSSSSSSSs.", "......SSSS...."] },
+  squid: { pal: { r: "#c23b5a", R: "#7a1f38", w: "#fff6c0", k: "#0b1a2c" }, rows: [
+    "....rrrr....", "...rrrrrr...", "..rrrrrrrr..", "..rrrrrrrr..", "..rwkrrwkr..", "..rrrrrrrr..", "..rRrRRrRr..",
+    ".rR.rR.Rr.r.", "r.R.r..R.r.r", "r..r.r.r..r.", ".r.r..r..r..", "r...r....r.."] },
+  // treasure
+  coin: { pal: { y: "#ffd166", Y: "#c99a2e", w: "#fff6c0" }, rows: [
+    "..YYYYYY..", ".YyyyyyyY.", "YywyyYyyyY", "YwyyYYYyyY", "YyyyYyyyyY", "YyyyYYYyyY", "YyyyyyYyyY", "YyyyYYYyyY", ".YyyyYyyY.", "..YYYYYY.."] },
+  bottle: { pal: { g: "#5dbf8a", G: "#2f7a55", c: "#c99a6b", p: "#f4e4c1", k: "#8a6a4a" }, rows: [
+    "....cc....", "....cc....", "....gg....", "...gGGg...", "..gGGGGg..", ".gGppppGg.", ".gGpkkpGg.", ".gGppppGg.", ".gGpkkpGg.", ".gGGGGGGg.", "..gggggg.."] },
+  pearl: { pal: { p: "#3a3a52", w: "#a9a9d0", s: "#f2d9c4", S: "#c9a58a" }, rows: [
+    "...pppp...", "..pwwppp..", "..pwpppp..", "..pppppp..", "...pppp...", "SSSSSSSSSS", "SssssssssS", ".SsssssS..", "..SSSSS..."] },
+  anchor: { pal: { k: "#b9c7dd", K: "#5b6b80" }, rows: [
+    "....kk....", "...k..k...", "....kk....", "..KkkkkK..", "....kk....", "....kk....", "k...kk...k", "kk..kk..kk", ".kkkkkkkk.", "...KKKK..."] },
+  compass: { pal: { b: "#c98a2e", B: "#8a5a1a", w: "#f4efe0", r: "#ff5d8f", k: "#0b1a2c" }, rows: [
+    "....BB....", "..bbbbbb..", ".bwwwwwwb.", "bwwwwrwwwb", "bwwwwrwwwb", "bwwwwkwwwb", "bwwwwkwwwb", "bwwwwkwwwb", ".bwwwwwwb.", "..bbbbbb.."] },
+  chest: { pal: { w: "#8a5a2e", W: "#5e3a1a", y: "#ffd166" }, rows: [
+    "..y.yy.y.y..", ".yyyyyyyyyy.", "WWWWWWWWWWWW", "WwwwwwwwwwwW", "WyyyyyyyyyyW", "WwwwwyywwwwW", "WwwwwyywwwwW", "WwwwwwwwwwwW", "WWWWWWWWWWWW"] },
+  ring: { pal: { y: "#ffd166", Y: "#c99a2e", r: "#ff3d6e", R: "#a3123d" }, rows: [
+    "....rr....", "...rRRr...", "....rr....", "...yYYy...", "..y....y..", ".y......y.", ".Y......Y.", "..Y....Y..", "...YYYY..."] },
+  crown: { pal: { y: "#ffd166", Y: "#c99a2e", r: "#ff5d8f", c: "#4de3ff" }, rows: [
+    "y...y...y", "yy.yyy.yy", "yyyyyyyyy", "yryycyyry", "yyyyyyyyy", "YYYYYYYYY"] },
   flag: { pal: { k: "#b9c7dd", r: "#ffd166" }, rows: [
     "krrrrrr.", "krrrrrr.", "krrrrr..", "k.......", "k.......", "k.......", "k.......", "kkk....."] },
 };
@@ -48,9 +68,21 @@ function creatureSvg(kind, scale = 5) {
   return `<svg class="creature" viewBox="0 0 ${w} ${h}" width="${w * scale}" height="${h * scale}" shape-rendering="crispEdges" aria-hidden="true">${rects}</svg>`;
 }
 
-// The mascot image. The build replaces this path with an inline data URI.
-const KRILL = new Image();
-KRILL.src = "../public/assets/krill.svg";
+// Krill costumes. The build replaces these paths with inline data URIs.
+const SKIN_SRC = { red: "../public/assets/krill.svg", gold: "../public/assets/krill-gold.svg", ghost: "../public/assets/evil.svg" };
+SKIN_SRC.legend = SKIN_SRC.gold;
+const SKIN_IMG = {};
+for (const [id, src] of Object.entries(SKIN_SRC)) { SKIN_IMG[id] = new Image(); SKIN_IMG[id].src = src; }
+// Glow krill: the classic krill recoloured cyan, pixel by pixel (works in every browser, unlike ctx.filter).
+SKIN_IMG.glow = document.createElement("canvas");
+SKIN_IMG.red.addEventListener("load", () => {
+  const c = SKIN_IMG.glow, g = c.getContext("2d"); c.width = c.height = 64;
+  g.imageSmoothingEnabled = false; g.drawImage(SKIN_IMG.red, 0, 0, 64, 64);
+  const d = g.getImageData(0, 0, 64, 64), px = d.data;
+  for (let i = 0; i < px.length; i += 4) { const [r, gr, b] = [px[i], px[i + 1], px[i + 2]]; px[i] = Math.min(255, gr * 0.6 + b * 0.2); px[i + 1] = Math.min(255, r * 0.85 + 20); px[i + 2] = Math.min(255, r + 10); }
+  g.putImageData(d, 0, 0); c.ready = true;
+});
+const skinReady = img => img && (img.ready || (img.complete && img.naturalWidth));
 
 class Sea {
   constructor(canvas) {
@@ -73,6 +105,10 @@ class Sea {
   // A zone creature swims past the sub (big = the "new zone" moment, closer and larger).
   spawn(kind, big = false) {
     if (!CREATURES[kind]) return;
+    if (kind === "squid") { // the boss looms up slowly from below
+      this.critters.push({ kind, s: this.w < 500 ? 5 : 7, dir: 1, x: this.w / 2 + 46, oy: 20, v: 0, rise: 10, floor: -50, life: 14 });
+      return;
+    }
     const dir = kind === "flag" ? 0 : Math.random() < 0.5 ? 1 : -1, s = big ? 4 : 3;
     const width = CREATURES[kind].rows[0].length * s;
     const x = kind === "flag" ? this.w / 2 + 60 : dir > 0 ? -width : this.w + width;
@@ -159,8 +195,8 @@ class Sea {
     }
     const subY0 = subY;
     this.critters = this.critters.filter(c => {
-      c.life -= dt; c.x += c.dir * c.v * dt; c.y = subY0 + c.oy;
-      if (c.kind === "flag") ctx.globalAlpha = Math.min(1, c.life / 2);
+      c.life -= dt; c.x += c.dir * c.v * dt; if (c.rise) c.oy = Math.max(c.floor, c.oy - c.rise * dt); c.y = subY0 + c.oy;
+      if (c.kind === "flag" || c.kind === "squid") ctx.globalAlpha = Math.min(c.kind === "squid" ? 0.55 : 1, c.life / 2);
       this.drawCritter(c); ctx.globalAlpha = 1;
       return c.life > 0 && c.x > -200 && c.x < this.w + 200;
     });
@@ -201,14 +237,24 @@ class Sea {
   drawKrill(x, y, tilt) {
     const { ctx } = this, size = Math.round(Math.min(120, Math.max(84, this.w * 0.09)));
     ctx.save(); ctx.translate(Math.round(x), Math.round(y)); ctx.rotate(tilt);
-    if (this.depth > 250) { // a soft glow so the krill stays visible in the dark
-      const glow = ctx.createRadialGradient(0, 0, 4, 0, 0, size * 0.8);
-      glow.addColorStop(0, "#ff5d8f33"); glow.addColorStop(1, "#ff5d8f00");
+    const skin = this.skin || "red", tint = { red: "#ff5d8f", gold: "#ffd166", glow: "#4de3ff", ghost: "#e8f1ff", legend: "#ffd166" }[skin] || "#ff5d8f";
+    const strong = skin === "glow" || skin === "legend";
+    if (this.depth > 250 || strong) { // a soft glow so the krill stays visible in the dark
+      const glow = ctx.createRadialGradient(0, 0, 4, 0, 0, size * (strong ? 1 : 0.8));
+      glow.addColorStop(0, tint + (strong ? "55" : "33")); glow.addColorStop(1, tint + "00");
       ctx.fillStyle = glow; ctx.fillRect(-size, -size, size * 2, size * 2);
     }
-    if (KRILL.complete && KRILL.naturalWidth) {
+    const img = SKIN_IMG[skin] || SKIN_IMG.red;
+    if (skin === "ghost") ctx.globalAlpha = 0.78 + Math.sin(this.t * 2) * 0.12;
+    if (skinReady(img)) {
       const squash = 1 + Math.sin(this.t * 6) * 0.03; // little swimming wiggle
-      ctx.drawImage(KRILL, -size / 2, -size / 2 * squash, size, size * squash);
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(img, -size / 2, -size / 2 * squash, size, size * squash);
+    }
+    ctx.globalAlpha = 1;
+    if (skin === "legend") { // orbiting sparkles
+      ctx.fillStyle = "#fff6c0";
+      for (let i = 0; i < 4; i++) { const a = this.t * 1.5 + i * Math.PI / 2, r = size * 0.62; ctx.fillRect(Math.round(Math.cos(a) * r) - 2, Math.round(Math.sin(a) * r * 0.7) - 2, 4, 4); }
     }
     ctx.restore();
   }
@@ -218,6 +264,8 @@ class Sea {
 const $ = id => document.getElementById(id);
 const card = $("card"), hud = $("hud");
 const sea = new Sea($("sea"));
+if (!skinUnlocked(state, state.skin)) state.skin = "red";
+sea.skin = state.skin;
 // Sound: the original dive's cues. Muted state is remembered; audio starts on the first tap.
 const sound = new Sound();
 let muted = false;
@@ -235,6 +283,17 @@ const comboSound = async combo => {
 const zoneSound = async () => {
   await sound.init(); sound.event("big");
   [523, 659, 784, 1047].forEach((from, i) => sound.play({ from, duration: 0.5, volume: 0.11, type: "triangle", lowpass: 3500, delay: 0.35 + i * 0.12 }));
+};
+// Boss: a low, growling two-note warning.
+const bossSound = async () => {
+  await sound.init();
+  [0, 0.45].forEach(delay => sound.play({ from: 98, to: 73, duration: 0.42, volume: 0.2, type: "sawtooth", lowpass: 500, delay }));
+  sound.play({ noise: true, duration: 1, lowpass: 300, volume: 0.1, delay: 0.1 });
+};
+// Treasure: a sparkly run up the scale.
+const treasureSound = async () => {
+  await sound.init();
+  [1047, 1319, 1568, 2093, 2637].forEach((from, i) => sound.play({ from, duration: 0.35, volume: 0.09, type: "triangle", lowpass: 5000, delay: 0.5 + i * 0.08 }));
 };
 const LETTERS = ["A", "B", "C", "D"];
 const escapeHtml = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -254,7 +313,8 @@ function setHud() {
   const r = state.round;
   if (r && (screen === "q" || screen === "fb")) {
     const w = WEEKS[r.week];
-    hud.innerHTML = `<div class="hud-tools">${homeBtn()}${muteIcon()}</div><div class="hud-week"><b>${weekLabel(w)}</b><span>${escapeHtml(w.title)}${r.attempt > 1 ? ` · try ${r.attempt}` : ""}</span></div>
+    const title = r.daily ? `<b>DAILY DIVE</b><span>${dailyStreak(state) ? `🔥 ${dailyStreak(state)}-day streak · ` : ""}${r.daily}</span>` : `<b>${weekLabel(w)}</b><span>${escapeHtml(w.title)}${r.attempt > 1 ? ` · try ${r.attempt}` : ""}</span>`;
+    hud.innerHTML = `<div class="hud-tools">${homeBtn()}${muteIcon()}</div><div class="hud-week">${title}</div>
       <div class="hud-q"><b>Q ${Math.min(r.i + 1, r.items.length)}/${r.items.length}</b><span>${r.answers.filter(a => a.grade === "correct").length} right${state.combo >= 2 ? ` · <i class="combo">×${state.combo}</i>` : ""}</span></div>
       <div class="hud-depth"><b>${metres(state.depth)}</b><span>depth</span></div>`;
   } else {
@@ -263,27 +323,44 @@ function setHud() {
   }
 }
 
-function show(html) { card.innerHTML = html; scrollTo(0, 0); setHud(); persist(); hudSolid(); }
+function show(html, cls = "") { card.className = cls; card.innerHTML = html; scrollTo(0, 0); setHud(); persist(); hudSolid(); }
 
 function renderHome() {
   screen = "home";
   const cur = currentWeekIndex(), r = state.round;
-  const resume = r ? `<button class="primary" data-go="resume">Resume ${weekLabel(WEEKS[r.week])} · Q ${r.i + 1}/10 ▼</button>` : "";
+  const resume = r ? `<button class="primary" data-go="resume">Resume ${r.daily ? "DAILY DIVE" : weekLabel(WEEKS[r.week])} · Q ${Math.min(r.i + 1, r.items.length)}/${r.items.length} ▼</button>` : "";
+  const today = dayKey(), streak = dailyStreak(state, today), doneToday = state.daily?.last === today;
+  const daily = doneToday
+    ? `<div class="daily done-today"><p class="daily-title">☀ DAILY DIVE · DONE TODAY · ${state.daily.score}/${state.daily.total}</p><p class="explain">🔥 ${streak}-day streak. A new dive opens tomorrow.</p></div>`
+    : `<button class="daily" data-go="daily"><span class="daily-title">☀ DAILY DIVE · ${DAILY_SIZE} questions from every week you've unlocked</span><span class="explain">${streak ? `🔥 ${streak}-day streak. Dive today to keep it.` : "Start a streak: one dive a day."}</span></button>`;
+  const skinPick = SKINS.map(k => {
+    const open = skinUnlocked(state, k.id);
+    return `<button class="skin ${state.skin === k.id ? "on" : ""} skin-${k.id}" data-skin="${k.id}" ${open ? "" : "disabled"} aria-pressed="${state.skin === k.id}">
+      <img src="${SKIN_SRC[k.id === "glow" ? "red" : k.id]}" alt="" width="48" height="48"><b>${open ? escapeHtml(k.name) : "???"}</b><span>${open ? (state.skin === k.id ? "wearing" : "wear") : `reach ${metres(k.m)}`}</span></button>`;
+  }).join("");
+  const treasures = WEEKS.map(w => { const t = TREASURES[w.id], got = state.treasure[w.id];
+    return `<li class="${got ? "got" : ""}" title="${got ? escapeHtml(t.name) : `Perfect round on ${weekLabel(w)}`}">${creatureSvg(t.sprite, 4)}<span>${got ? escapeHtml(t.name) : weekLabel(w)}</span></li>`; }).join("");
   const allDone = WEEKS.every(w => state.cleared[w.id]);
   const start = allDone ? `<p class="done">All weeks cleared. Replay any week below.</p>` :
     `<button class="${r ? "quiet" : "primary"}" data-week="${cur}">${r ? "Start fresh: " : "Dive: "}${weekLabel(WEEKS[cur])} ▼</button>`;
   show(`<h1 class="logo">KRILL<span>COMM</span></h1>
     <p class="tag">COMM 171 · Lectures 12–19 · post-midterm final review</p>
-    ${resume}${start}
+    ${resume}${start}${daily}
     <ul class="weeks">${WEEKS.map((w, k) => {
       const locked = k > state.unlocked, done = state.cleared[w.id];
       return `<li><button class="week ${done ? "cleared" : ""}" data-week="${k}" ${locked ? "disabled" : ""}><span class="wk">${weekLabel(w)}</span><span class="wt">${escapeHtml(w.title)}</span><span class="ws">${done ? "✓" : locked ? "🔒" : "▶"}</span></button></li>`;
     }).join("")}</ul>
+    <p class="qmeta">TREASURE · ${Object.keys(TREASURES).filter(id => state.treasure[id]).length}/${WEEKS.length} · a perfect round on a week finds its treasure</p>
+    <ul class="treasure">${treasures}</ul>
+    <p class="qmeta">KRILL COSTUMES · unlock by diving deeper</p>
+    <div class="skins">${skinPick}</div>
     <p class="qmeta">ZONES REACHED · ${ZONES.filter(z => state.best >= z.m).length}/${ZONES.length}</p>
     <ul class="zones">${ZONES.map(z => state.best >= z.m ? `<li class="reached"><b>${escapeHtml(z.name)}</b><span>${metres(z.m)}</span></li>` : `<li><b>???</b><span>${metres(z.m)}</span></li>`).join("")}</ul>
     <details class="rules"><summary>How it works</summary>
       <p>Rounds of 10 questions on one week. Right answers sink you ${DEPTH_STEP.correct} m, and every right answer in a row sinks ${COMBO.step} m more (combo dive, up to +${COMBO.step * COMBO.cap} m). A near miss rises ${-DEPTH_STEP.near} m; a far-off answer rises ${-DEPTH_STEP.far} m.</p>
-      <p>Get all 10 right to unlock the next week. Miss any and the week repeats with different questions on the same concepts.</p>
+      <p>Get all 10 right to unlock the next week and find its treasure. Miss any and the week repeats with different questions on the same concepts.</p>
+      <p>Question 10 is the boss: the week's hardest concept. Beat it for a ${BOSS_BONUS} m bonus.</p>
+      <p>The daily dive mixes ${DAILY_SIZE} questions from every week you've unlocked. Play one a day to keep your streak.</p>
       <p>Progress saves on this device. Keys: 1–4 or A–D to answer, Enter for next.</p></details>
     <button class="text-button" data-go="reset">Reset progress</button>`);
 }
@@ -298,7 +375,7 @@ function begin(k) {
 function questionBlock(v, withFigure = true) {
   const table = v.table ? `<table class="qtable">${v.table.map((row, i) => `<tr>${row.map(c => i ? `<td>${escapeHtml(c)}</td>` : `<th>${escapeHtml(c)}</th>`).join("")}</tr>`).join("")}</table>` : "";
   const fig = withFigure && v.qgraph ? `<figure class="qfig">${renderGraph(v.qgraph).svg}</figure>` : "";
-  return `<p class="qmeta">${weekLabel(v.week)} · QUESTION ${v.number} OF 10</p>
+  return `${v.boss ? `<p class="boss-tag">⚠ BOSS QUESTION · beat it for +${BOSS_BONUS} m</p>` : ""}<p class="qmeta">${weekLabel(v.week)} · QUESTION ${v.number} OF ${v.total}</p>
     ${v.draw ? `<p class="draw-tag">✎ Draw this graph on paper first, then pick the answer.</p>` : ""}
     <h2 class="qtext">${escapeHtml(v.text)}</h2>${table}${fig}`;
 }
@@ -307,7 +384,8 @@ function renderQuestion() {
   screen = "q";
   const v = viewQuestion(WEEKS, state.round);
   show(`${questionBlock(v)}
-    <div class="options">${v.options.map((o, k) => `<button class="option" data-choice="${k}"><span class="letter">${LETTERS[k]}</span><span>${escapeHtml(o)}</span></button>`).join("")}</div>`);
+    <div class="options">${v.options.map((o, k) => `<button class="option" data-choice="${k}"><span class="letter">${LETTERS[k]}</span><span>${escapeHtml(o)}</span></button>`).join("")}</div>`, v.boss ? "boss" : "");
+  if (v.boss) { bossSound(); sea.spawn("squid"); }
 }
 
 function answer(k) {
@@ -317,18 +395,21 @@ function answer(k) {
   sfx(res.grade === "correct" ? "sink" : res.grade === "near" ? "small" : "miss");
   if (res.grade === "correct" && res.combo >= 2) comboSound(res.combo);
   for (const z of res.zones) { zoneSound(); sea.spawn(z.creature, true); }
+  if (res.bossBeaten) sfx("big");
+  if (res.skins.length) { state.skin = sea.skin = res.skins.at(-1).id; }
   renderFeedback(res);
 }
 
 function renderFeedback(res) {
   screen = "fb"; lastResult = res;
-  const { view: v, grade, delta, combo = 0, lostCombo = 0, zones = [] } = res;
+  const { view: v, grade, delta, combo = 0, lostCombo = 0, zones = [], skins = [], bossBeaten = false } = res;
   const chosen = state.round.answers[state.round.i].choice;
-  const head = grade === "correct" ? `✓ Correct · sank ${delta} m${combo >= 2 ? ` <span class="combo">COMBO ×${combo}</span>` : ""}`
+  const head = grade === "correct" ? `✓ ${bossBeaten ? "BOSS BEATEN" : "Correct"} · sank ${delta} m${combo >= 2 ? ` <span class="combo">COMBO ×${combo}</span>` : ""}`
     : grade === "near" ? `≈ Close · rose ${-delta} m` : `✗ Not quite · rose ${-delta} m`;
   const comboNote = grade === "correct" && combo >= 2 && combo <= COMBO.cap ? `<p class="explain">Next right answer sinks ${Math.min(combo, COMBO.cap) * COMBO.step + DEPTH_STEP.correct} m.</p>`
     : lostCombo >= 3 ? `<p class="explain">Combo ×${lostCombo} lost. Get one right to start a new one.</p>` : "";
-  const zoneBanner = zones.map(z => `<div class="zone-banner">${creatureSvg(z.creature)}<p class="zone-title">★ NEW ZONE · ${escapeHtml(z.name.toUpperCase())} · ${metres(z.m)}</p><p class="explain">${escapeHtml(z.fact)}</p></div>`).join("");
+  const skinBanner = skins.map(k => `<div class="zone-banner"><img class="creature" src="${SKIN_SRC[k.id === "glow" ? "red" : k.id]}" alt="" width="64" height="64" style="${k.id === "glow" ? "filter:hue-rotate(180deg)" : ""}"><p class="zone-title">★ NEW COSTUME · ${escapeHtml(k.name.toUpperCase())}</p><p class="explain">Your krill is wearing it now. Switch costumes on the home screen.</p></div>`).join("");
+  const zoneBanner = skinBanner + zones.map(z => `<div class="zone-banner">${creatureSvg(z.creature)}<p class="zone-title">★ NEW ZONE · ${escapeHtml(z.name.toUpperCase())} · ${metres(z.m)}</p><p class="explain">${escapeHtml(z.fact)}</p></div>`).join("");
   const graph = renderGraph(v.graph || v.qgraph);
   const last = state.round.i === state.round.items.length - 1;
   show(`${questionBlock(v, !v.graph)}
@@ -337,7 +418,7 @@ function renderFeedback(res) {
       <p class="answer">Answer: ${LETTERS[v.correct]}. ${escapeHtml(v.options[v.correct])}</p>
       <p class="explain">${escapeHtml(v.explanation)}</p>
       ${graph ? `<figure>${graph.svg}<figcaption class="explain">${escapeHtml(graph.caption)}</figcaption></figure>` : ""}</div>
-    <button class="primary" data-go="next">${last ? "See round result ▼" : "Next question ▼"}</button>`);
+    <button class="primary" data-go="next">${last ? "See round result ▼" : "Next question ▼"}</button>`, v.boss ? "boss" : "");
   const fb = card.querySelector(".zone-banner") || card.querySelector(".feedback");
   if (fb) scrollTo({ top: Math.max(0, fb.getBoundingClientRect().top + scrollY - 90), behavior: sea.reduced ? "auto" : "smooth" });
 }
@@ -347,21 +428,31 @@ function next() {
   const done = advance(state);
   if (!done) return renderQuestion();
   lastSummary = finishRound(state, WEEKS);
-  sfx(lastSummary.passed ? "krillion" : "surface");
+  sfx(lastSummary.daily || lastSummary.passed ? "krillion" : "surface");
+  if (lastSummary.treasure) treasureSound();
   renderRoundEnd(lastSummary);
 }
 
 function renderRoundEnd(s) {
   screen = "end";
+  if (s.daily) {
+    show(`<h2 class="big">DAILY DIVE ${s.score}/${s.total}</h2>
+      <p class="score">🔥 ${s.streak}-day streak</p>
+      <p>${s.streak > 1 ? `That's ${s.streak} days in a row.` : "Day one of your streak."} Come back tomorrow for a new mix${s.bestStreak > s.streak ? ` (best streak: ${s.bestStreak} days)` : ""}.</p>
+      ${s.missed.length ? `<p class="qmeta">REVIEW WHAT YOU MISSED</p><ul class="missed">${s.missed.map(v => `<li><p>${escapeHtml(v.text)}</p><p class="answer">${escapeHtml(v.options[v.correct])}</p><p class="explain">${escapeHtml(v.explanation)}</p></li>`).join("")}</ul>` : ""}
+      <button class="primary" data-go="home">Back to the week map</button>`);
+    return;
+  }
+  const found = s.treasure ? `<div class="treasure-found">${creatureSvg(s.treasure.sprite, 9)}<p class="zone-title">✦ TREASURE FOUND ✦</p><p>${escapeHtml(s.treasure.name)}</p><p class="explain">${Object.keys(state.treasure).length}/${WEEKS.length} treasures collected.</p></div>` : "";
   const w = WEEKS[s.nextWeek], prevWeek = s.passed ? WEEKS[Math.max(0, s.nextWeek - (s.finished ? 0 : 1))] : w;
   if (s.finished) {
-    show(`<h2 class="big">DIVE COMPLETE</h2><p class="score">10/10 on the final mix</p>
+    show(`<h2 class="big">DIVE COMPLETE</h2><p class="score">10/10 on the final mix</p>${found}
       <p>You cleared every week from trade to monetary policy. Final depth: <b>${metres(state.depth)}</b> (best ${metres(state.best)}).</p>
       <button class="primary" data-go="home">Back to the week map</button>`);
     return;
   }
   if (s.passed) {
-    show(`<h2 class="big">${weekLabel(prevWeek)} CLEARED</h2><p class="score">${s.score}/${s.total}</p>
+    show(`<h2 class="big">${weekLabel(prevWeek)} CLEARED</h2><p class="score">${s.score}/${s.total}</p>${found}
       <p>Next: ${weekLabel(w)}, ${escapeHtml(w.title)}.</p>
       <button class="primary" data-week="${s.nextWeek}">Dive into ${weekLabel(w)} ▼</button>
       <button class="quiet" data-go="home">Week map</button>`);
@@ -380,10 +471,12 @@ card.addEventListener("click", e => {
   sound.init();
   if (b.dataset.choice != null) return answer(Number(b.dataset.choice));
   if (b.dataset.week != null) return begin(Number(b.dataset.week));
+  if (b.dataset.skin) { state.skin = sea.skin = b.dataset.skin; sfx("blub"); return renderHome(); }
   const go = b.dataset.go;
   if (go === "next") next();
   else if (go === "home") renderHome();
   else if (go === "resume") resumeRound();
+  else if (go === "daily") { try { startDaily(state, WEEKS); sfx("begin"); renderQuestion(); } catch { renderHome(); } }
   else if (go === "reset") {
     // Two taps instead of confirm(), which sandboxed frames refuse.
     if (b.dataset.armed) { state = clearState(store); sea.setDepth(0); renderHome(); }
@@ -410,12 +503,12 @@ function resumeRound() {
   if (r.answers.length > r.i) {
     const v = viewQuestion(WEEKS, r), a = r.answers[r.i];
     const grade = gradeChoice(v, a.choice);
-    renderFeedback({ view: v, grade, delta: a.delta ?? DEPTH_STEP[grade], combo: a.combo || 0, zones: ZONES.filter(z => (a.zones || []).includes(z.m)) });
+    renderFeedback({ view: v, grade, delta: a.delta ?? DEPTH_STEP[grade], combo: a.combo || 0, zones: ZONES.filter(z => (a.zones || []).includes(z.m)), bossBeaten: !!a.boss });
   } else renderQuestion();
 }
 
 renderHome();
 
 if (/[?&]test\b/.test(location.search)) {
-  window.__krillComm = window.__econDive = { get state() { return state; }, weeks: WEEKS, current: () => state.round && viewQuestion(WEEKS, state.round), answer, next, begin, home: renderHome, get screen() { return screen; } };
+  window.__krillComm = window.__econDive = { get state() { return state; }, weeks: WEEKS, current: () => state.round && viewQuestion(WEEKS, state.round), answer, next, begin, home: renderHome, daily: () => { startDaily(state, WEEKS); renderQuestion(); }, get screen() { return screen; } };
 }

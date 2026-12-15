@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { WEEKS } from '../econ-dive/questions.mjs';
 import { renderGraph } from '../econ-dive/graphs.mjs';
-import { freshState, loadState, saveState, startRound, viewQuestion, answerCurrent, advance, finishRound, pickVariant, DEPTH_STEP, ROUND_SIZE, STORAGE_KEY, COMBO, comboStep, MAX_DEPTH, ZONES } from '../econ-dive/logic.mjs';
+import { freshState, loadState, saveState, startRound, viewQuestion, answerCurrent, advance, finishRound, pickVariant, DEPTH_STEP, ROUND_SIZE, STORAGE_KEY, COMBO, comboStep, MAX_DEPTH, ZONES, BOSS_BONUS, bossSlot, TREASURES, SKINS, startDaily, dailyStreak, DAILY_SIZE, seededRng } from '../econ-dive/logic.mjs';
 
 function seeded(seed = 7) { return () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646; }
 const memory = () => { const m = new Map(); return { getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)), removeItem: k => m.delete(k) }; };
@@ -109,7 +109,7 @@ test('full game: clearing every week in order finishes the dive', () => {
     assert.equal(summary.finished, w === WEEKS.length - 1);
   }
   // 80 right in a row: the combo grows to its cap, and the sub stops at the sea floor.
-  let expected = 0; for (let k = 1; k <= WEEKS.length * 10; k++) expected += comboStep(k);
+  let expected = BOSS_BONUS * WEEKS.length; for (let k = 1; k <= WEEKS.length * 10; k++) expected += comboStep(k);
   assert.equal(state.depth, Math.min(MAX_DEPTH, expected));
   assert.equal(state.combo, WEEKS.length * 10);
 });
@@ -186,10 +186,68 @@ test('depth zones: each zone is announced once, the first time the sub passes it
   const state = freshState(), seen = [];
   startRound(state, WEEKS, 0, seeded(8));
   for (let n = 0; n < 200 && state.depth < MAX_DEPTH; n++) {
-    if (!state.round || state.round.answers.length > state.round.i && !advance(state)) startRound(state, WEEKS, 0, seeded(n));
+    if (state.round && state.round.answers.length > state.round.i) advance(state);
+    if (!state.round || state.round.i >= state.round.items.length) startRound(state, WEEKS, 0, seeded(n));
     const res = answerCurrent(state, WEEKS, viewQuestion(WEEKS, state.round).correct);
     seen.push(...res.zones.map(z => z.m));
   }
   assert.deepEqual(seen, ZONES.map(z => z.m));
   assert.equal(state.depth, MAX_DEPTH);
+});
+
+test('boss question: every week round ends on its hardest concept, and beating it sinks a bonus', () => {
+  for (let w = 0; w < WEEKS.length; w++) {
+    const state = freshState(); state.unlocked = WEEKS.length - 1;
+    const round = startRound(state, WEEKS, w, seeded(w + 30));
+    assert.equal(round.items.length, ROUND_SIZE);
+    assert.equal(round.items.at(-1).slot, bossSlot(WEEKS[w]));
+    assert.equal(new Set(round.items.map(i => i.slot)).size, ROUND_SIZE, 'every concept still appears once');
+    assert.ok(viewQuestion(WEEKS, round, ROUND_SIZE - 1).boss && !viewQuestion(WEEKS, round, 0).boss);
+  }
+  const state = freshState();
+  startRound(state, WEEKS, 0, seeded(2));
+  for (let k = 0; k < ROUND_SIZE - 1; k++) { answerCurrent(state, WEEKS, (viewQuestion(WEEKS, state.round).correct + 1) % 4); advance(state); }
+  const res = answerCurrent(state, WEEKS, viewQuestion(WEEKS, state.round).correct);
+  assert.ok(res.bossBeaten); assert.equal(res.delta, DEPTH_STEP.correct + BOSS_BONUS);
+});
+
+test('treasure: a perfect round drops the week treasure once; old saves get treasure for cleared weeks', () => {
+  assert.equal(Object.keys(TREASURES).length, WEEKS.length);
+  const state = freshState();
+  assert.equal(playRound(state, 0, seeded(1), right).summary.treasure.name, TREASURES[WEEKS[0].id].name);
+  assert.equal(playRound(state, 0, seeded(2), right).summary.treasure, null, 'replaying does not drop it again');
+  assert.equal(playRound(state, 1, seeded(3), v => (v.correct + 1) % 4).summary.treasure, null);
+  const mem = new Map([[STORAGE_KEY, JSON.stringify({ ...freshState(), treasure: undefined, cleared: { 12: true, 13: true } })]]);
+  const loaded = loadState({ getItem: k => mem.get(k) });
+  assert.deepEqual(loaded.treasure, { 12: true, 13: true });
+});
+
+test('daily dive: 5 questions from unlocked weeks, same for a given day, once a day, with a streak', () => {
+  const state = freshState(); state.unlocked = 2;
+  const a = startDaily(state, WEEKS, '2026-12-14');
+  assert.equal(a.items.length, DAILY_SIZE);
+  assert.ok(a.items.every(i => i.week <= 2));
+  assert.equal(new Set(a.items.map(i => i.week + '-' + i.slot)).size, DAILY_SIZE);
+  const again = startDaily({ ...freshState(), unlocked: 2 }, WEEKS, '2026-12-14');
+  assert.deepEqual(again.items, a.items, 'same day, same questions');
+  const play = day => { startDaily(state, WEEKS, day); for (let k = 0; k < DAILY_SIZE; k++) { answerCurrent(state, WEEKS, viewQuestion(WEEKS, state.round).correct); advance(state); } return finishRound(state, WEEKS); };
+  state.round = null;
+  assert.equal(play('2026-12-14').streak, 1);
+  assert.throws(() => startDaily(state, WEEKS, '2026-12-14'), /done/);
+  assert.equal(play('2026-12-15').streak, 2);
+  assert.equal(dailyStreak(state, '2026-12-16'), 2, 'still alive the next day');
+  assert.equal(dailyStreak(state, '2026-12-17'), 0, 'a missed day breaks it');
+  assert.equal(play('2026-12-18').streak, 1);
+  assert.equal(state.daily.bestStreak, 2);
+  assert.equal(state.unlocked, 2, 'the daily dive never unlocks weeks');
+  assert.equal(seededRng('x')(), seededRng('x')());
+});
+
+test('costumes unlock with depth', () => {
+  const state = freshState();
+  assert.equal(SKINS[0].m, 0);
+  startRound(state, WEEKS, 0, seeded(6));
+  state.best = state.depth = 950;
+  const res = answerCurrent(state, WEEKS, viewQuestion(WEEKS, state.round).correct);
+  assert.deepEqual(res.skins.map(k => k.id), ['gold']);
 });

@@ -21,8 +21,65 @@ export const ZONES = [
   { m: 10900, name: "Challenger Deep", creature: "flag", fact: "The deepest point in the ocean. Plant your flag: you reached the bottom." },
 ];
 
+// Boss question: the last question of every week round is that week's hardest concept
+// (graphs, tables, draw prompts and calculations score highest). Beating it sinks a bonus.
+export const BOSS_BONUS = 100;
+const hardness = q => (q.qg ? 3 : 0) + (q.tb ? 3 : 0) + (q.d ? 2 : 0) + (q.o.filter(o => /\d/.test(o)).length >= 3 ? 1.5 : 0) + q.q.length / 150;
+export function bossSlot(week) {
+  const scores = week.slots.map(v => v.reduce((a, q) => a + hardness(q), 0) / v.length);
+  return scores.indexOf(Math.max(...scores));
+}
+
+// Treasure: a perfect round on a week drops that week's treasure into the collection.
+export const TREASURES = {
+  12: { name: "Pirate doubloon", sprite: "coin" },
+  13: { name: "Message in a bottle", sprite: "bottle" },
+  14: { name: "Black pearl", sprite: "pearl" },
+  15: { name: "Ship's anchor", sprite: "anchor" },
+  16: { name: "Brass compass", sprite: "compass" },
+  17: { name: "Treasure chest", sprite: "chest" },
+  18: { name: "Ruby ring", sprite: "ring" },
+  19: { name: "Sea king's crown", sprite: "crown" },
+};
+
+// Krill costumes, each unlocked by reaching a depth.
+export const SKINS = [
+  { id: "red", name: "Classic krill", m: 0 },
+  { id: "gold", name: "Gold krill", m: 1000 },
+  { id: "glow", name: "Glow krill", m: 4000 },
+  { id: "ghost", name: "Ghost krill", m: 6000 },
+  { id: "legend", name: "Legend krill", m: 10900 },
+];
+export const skinUnlocked = (state, id) => { const k = SKINS.find(x => x.id === id); return !!k && state.best >= k.m; };
+
+// Daily dive: 5 questions from every unlocked week, picked by the date so each day is new.
+export const DAILY_SIZE = 5;
+export const dayKey = (date = new Date()) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+const prevDay = key => new Date(Date.parse(key + "T12:00:00Z") - 86400000).toISOString().slice(0, 10);
+export function seededRng(text) {
+  let h = 2166136261;
+  for (const ch of text) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  return () => { h += 0x6D2B79F5; let t = h; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+// The streak still alive today: it counts if the last daily dive was today or yesterday.
+export function dailyStreak(state, today = dayKey()) {
+  const d = state.daily;
+  return d && (d.last === today || d.last === prevDay(today)) ? d.streak : 0;
+}
+export function startDaily(state, weeks, today = dayKey()) {
+  if (state.daily && state.daily.last === today) throw new Error("Today's daily dive is done");
+  const rng = seededRng("krillcomm-daily-" + today), pool = [];
+  for (let w = 0; w <= Math.min(state.unlocked, weeks.length - 1); w++) weeks[w].slots.forEach((_, slot) => pool.push({ w, slot }));
+  const items = shuffled(pool, rng).slice(0, DAILY_SIZE).map(({ w, slot }) => {
+    const variants = weeks[w].slots[slot], variant = Math.floor(rng() * variants.length);
+    return { week: w, slot, variant, perm: variants[variant].a != null ? [0, 1, 2, 3] : shuffled([0, 1, 2, 3], rng) };
+  });
+  state.round = { week: items[0].week, daily: today, items, i: 0, answers: [], attempt: 1 };
+  return state.round;
+}
+
 export function freshState() {
-  return { v: 1, unlocked: 0, cleared: {}, depth: 0, best: 0, combo: 0, last: {}, attempts: {}, round: null, stats: { answered: 0, correct: 0 } };
+  return { v: 1, unlocked: 0, cleared: {}, treasure: {}, skin: "red", daily: null, depth: 0, best: 0, combo: 0, last: {}, attempts: {}, round: null, stats: { answered: 0, correct: 0 } };
 }
 
 export function loadState(storage) {
@@ -31,7 +88,10 @@ export function loadState(storage) {
     if (!raw) return freshState();
     const saved = JSON.parse(raw);
     if (!saved || saved.v !== 1) return freshState();
-    return { ...freshState(), ...saved, stats: { ...freshState().stats, ...(saved.stats || {}) } };
+    const state = { ...freshState(), ...saved, stats: { ...freshState().stats, ...(saved.stats || {}) } };
+    // Saves from before treasure existed: every week already cleared earns its treasure.
+    if (!saved.treasure) state.treasure = { ...state.cleared };
+    return state;
   } catch {
     return freshState();
   }
@@ -79,7 +139,9 @@ export function buildRound(weeks, weekIndex, state, rng = Math.random) {
     return { slot, variant, perm: fixed ? [0, 1, 2, 3] : shuffled([0, 1, 2, 3], rng) };
   });
   state.last[week.id] = chosen.map(c => c.variant);
-  return { week: weekIndex, items: shuffled(chosen, rng).slice(0, ROUND_SIZE), i: 0, answers: [], attempt: (state.attempts[week.id] || 0) + 1 };
+  const boss = bossSlot(week);
+  const items = shuffled(chosen.filter(c => c.slot !== boss), rng).slice(0, ROUND_SIZE - 1).concat(chosen[boss]);
+  return { week: weekIndex, items, boss: true, i: 0, answers: [], attempt: (state.attempts[week.id] || 0) + 1 };
 }
 
 export function questionId(week, item) {
@@ -88,8 +150,8 @@ export function questionId(week, item) {
 
 // The question as the player sees it: options in display order, with the correct and near-miss positions.
 export function viewQuestion(weeks, round, index = round.i) {
-  const week = weeks[round.week];
   const item = round.items[index];
+  const week = weeks[item.week ?? round.week];
   const q = week.slots[item.slot][item.variant];
   const correctSource = q.a != null ? q.a : 0;
   const options = item.perm.map(source => q.o[source]);
@@ -98,6 +160,7 @@ export function viewQuestion(weeks, round, index = round.i) {
     correct: item.perm.indexOf(correctSource),
     near: (q.n || []).map(source => item.perm.indexOf(source)),
     explanation: q.e, graph: q.g || null, qgraph: q.qg || null, table: q.tb || null, draw: !!q.d,
+    total: round.items.length, boss: !!round.boss && index === round.items.length - 1,
   };
 }
 
@@ -113,7 +176,8 @@ export function answerCurrent(state, weeks, choice) {
   const grade = gradeChoice(view, choice);
   const before = state.depth, prevBest = state.best, prevCombo = state.combo || 0;
   const combo = grade === "correct" ? prevCombo + 1 : 0;
-  const step = grade === "correct" ? comboStep(combo) : DEPTH_STEP[grade];
+  const bonus = grade === "correct" && view.boss ? BOSS_BONUS : 0;
+  const step = grade === "correct" ? comboStep(combo) + bonus : DEPTH_STEP[grade];
   state.combo = combo;
   state.depth = Math.min(MAX_DEPTH, Math.max(0, before + step));
   state.best = Math.max(state.best, state.depth);
@@ -121,8 +185,9 @@ export function answerCurrent(state, weeks, choice) {
   if (grade === "correct") state.stats.correct++;
   const delta = state.depth - before;
   const zones = ZONES.filter(z => z.m > prevBest && z.m <= state.best);
-  round.answers.push({ choice, grade, delta, combo, zones: zones.map(z => z.m) });
-  return { view, grade, delta, combo, lostCombo: grade === "correct" ? 0 : prevCombo, zones };
+  const skins = SKINS.filter(k => k.m > prevBest && k.m <= state.best);
+  round.answers.push({ choice, grade, delta, combo, zones: zones.map(z => z.m), boss: bonus > 0 });
+  return { view, grade, delta, combo, lostCombo: grade === "correct" ? 0 : prevCombo, zones, skins, bossBeaten: bonus > 0 };
 }
 
 export function advance(state) {
@@ -140,11 +205,22 @@ export function roundComplete(state) {
 export function finishRound(state, weeks) {
   const round = state.round;
   if (!round || round.answers.length !== round.items.length) throw new Error("Round is not finished");
-  const week = weeks[round.week];
   const score = round.answers.filter(a => a.grade === "correct").length;
+  const missed0 = round.answers.map((a, k) => a.grade === "correct" ? null : viewQuestion(weeks, round, k)).filter(Boolean);
+  if (round.daily) {
+    const d = state.daily || { streak: 0, bestStreak: 0 };
+    const streak = dailyStreak(state, round.daily) + 1;
+    state.daily = { last: round.daily, streak, bestStreak: Math.max(d.bestStreak || 0, streak), score, total: round.items.length };
+    state.round = null;
+    return { daily: true, score, total: round.items.length, missed: missed0, streak, bestStreak: state.daily.bestStreak };
+  }
+  const week = weeks[round.week];
   const passed = score === round.items.length;
-  const missed = round.answers.map((a, k) => a.grade === "correct" ? null : viewQuestion(weeks, round, k)).filter(Boolean);
+  const missed = missed0;
+  let treasure = null;
   if (passed) {
+    if (!state.treasure[week.id] && TREASURES[week.id]) treasure = { week: week.id, ...TREASURES[week.id] };
+    state.treasure[week.id] = true;
     state.cleared[week.id] = true;
     state.unlocked = Math.max(state.unlocked, Math.min(round.week + 1, weeks.length - 1));
   } else {
@@ -152,7 +228,7 @@ export function finishRound(state, weeks) {
   }
   state.round = null;
   const finished = passed && round.week === weeks.length - 1;
-  return { passed, score, total: round.items.length, missed, nextWeek: passed ? Math.min(round.week + 1, weeks.length - 1) : round.week, finished };
+  return { passed, score, total: round.items.length, missed, nextWeek: passed ? Math.min(round.week + 1, weeks.length - 1) : round.week, finished, treasure };
 }
 
 export function startRound(state, weeks, weekIndex, rng = Math.random) {
