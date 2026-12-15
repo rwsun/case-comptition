@@ -1,7 +1,8 @@
 @font-face{font-family:VT323;font-style:normal;font-weight:400;font-display:swap;src:url('../public/assets/vt323-latin-400-normal.woff2') format('woff2')}
 :root{--ink:#050a14;--foam:#e8f1ff;--muted:#9aa7b8;--cyan:#4de3ff;--pink:#ff5d8f;--gold:#ffd166;--green:#5dffa0;color-scheme:dark;font-family:VT323,ui-monospace,monospace;font-size:21px;line-height:1.2;background:var(--ink);color:var(--foam)}
 *{box-sizing:border-box}
-html,body{margin:0;min-height:100%;overflow-x:hidden;overscroll-behavior-y:none}
+html{overflow-x:clip;overscroll-behavior-y:none}
+body{margin:0;min-height:100%}
 button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 button:focus-visible,summary:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
 #sea{position:fixed;inset:0;width:100vw;height:100dvh;display:block;image-rendering:pixelated}
