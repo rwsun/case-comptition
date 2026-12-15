@@ -1,0 +1,7 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "echo 'Econ Dive needs no packages'",
+  "buildCommand": "node scripts/build-econ.mjs",
+  "outputDirectory": "econ-dive/dist"
+}
