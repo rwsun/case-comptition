@@ -81,7 +81,7 @@ export function viewQuestion(weeks, round, index = round.i) {
     id: questionId(week, item), week, number: index + 1, text: q.q, options,
     correct: item.perm.indexOf(correctSource),
     near: (q.n || []).map(source => item.perm.indexOf(source)),
-    explanation: q.e, graph: q.g || null,
+    explanation: q.e, graph: q.g || null, qgraph: q.qg || null, table: q.tb || null, draw: !!q.d,
   };
 }
 

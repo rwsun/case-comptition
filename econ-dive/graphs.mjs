@@ -1,6 +1,6 @@
 // Inline SVG graphs drawn after an answer. Model space is 0–10 on both axes.
 
-const G = { L: 60, R: 326, T: 16, B: 214, W: 340, H: 252 };
+const G = { L: 60, R: 326, T: 16, B: 214, W: 340, H: 262 };
 const COL = { axis: "#7d93b8", grid: "#7d93b833", a: "#4de3ff", b: "#ff5d8f", c: "#ffd166", text: "#e8f1ff", muted: "#9db0cf" };
 const SHIFT = 1.6;
 const gx = x => G.L + (x / 10) * (G.R - G.L);
@@ -29,7 +29,7 @@ function axes(yLabel, xLabel) {
   return `<line x1="${G.L}" y1="${G.T - 6}" x2="${G.L}" y2="${G.B}" stroke="${COL.axis}" stroke-width="1.5"/>` +
     `<line x1="${G.L}" y1="${G.B}" x2="${G.R + 6}" y2="${G.B}" stroke="${COL.axis}" stroke-width="1.5"/>` +
     `<text x="11" y="${(G.T + G.B) / 2}" fill="${COL.muted}" font-size="15" text-anchor="middle" transform="rotate(-90 11 ${(G.T + G.B) / 2})">${esc(yLabel)}</text>` +
-    `<text x="${(G.L + G.R) / 2}" y="${G.H - 6}" fill="${COL.muted}" font-size="15" text-anchor="middle">${esc(xLabel)}</text>`;
+    `<text x="${(G.L + G.R) / 2}" y="${G.H - 4}" fill="${COL.muted}" font-size="15" text-anchor="middle">${esc(xLabel)}</text>`;
 }
 function svg(body, label) {
   return `<svg class="graph" viewBox="0 0 ${G.W} ${G.H}" role="img" aria-label="${esc(label)}" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
@@ -176,6 +176,7 @@ function fx(spec) {
   if (a2 !== a1) body += down(a2, COL.a, 'stroke-width="2.2"') + text(Math.min(9.2, a2 - 0.6), a2 - Math.min(9.2, a2 - 0.6) + 0.45, "D" + sub(2), COL.a, "start", 12) + arrow(a1 - 2.2, 2.2, a2 - 2.2, 2.2, COL.a);
   body += up(b1, COL.b, `stroke-width="2.2" opacity="${b2 !== b1 ? 0.45 : 1}"`) + text(9.1, 9.1 + b1 - 0.6, "S" + sub(1), COL.b, "start", 12);
   if (b2 !== b1) body += up(b2, COL.b, 'stroke-width="2.2"') + text(Math.min(9.4, 9.4 - b2), b2 + Math.min(9.4, 9.4 - b2) - 0.6, "S" + sub(2), COL.b, "start", 12) + arrow(8.2 - b1, 8.2, 8.2 - b2, 8.2, COL.b);
+  if (!spec.d && !spec.s) { body += points([cross(a1, b1)], "XR", "Q"); const caption = spec.cap || `The market for ${cur}: XR₁ is the starting exchange rate.`; return { svg: svg(body, caption), caption }; }
   const eq = [cross(a1, b1), cross(a2, b2)];
   body += points(eq, "XR", "Q");
   const which = spec.d ? `Demand for ${cur} shifts ${spec.d > 0 ? "right" : "left"}` : `Supply of ${cur} shifts ${spec.s > 0 ? "right" : "left"}`;
@@ -183,8 +184,41 @@ function fx(spec) {
   return { svg: svg(body, caption), caption };
 }
 
+// Practice-sheet style figure in data units: straight lines, lettered areas, numbered ticks.
+// Areas listed in spec.hi are filled (used on the answer graph to show the correct areas).
+function plot(spec) {
+  const [xmax, ymax] = [spec.xr, spec.yr];
+  const X = x => x / xmax * 10, Y = y => y / ymax * 10;
+  const colour = c => COL[c] || c || COL.text;
+  const hi = new Set(spec.hi || []);
+  let body = axes(spec.yl || "Price", spec.xl || "Quantity");
+  for (const a of spec.areas || []) {
+    const pts = a.p.map(([x, y]) => [X(x), Y(y)]);
+    if (hi.has(a.l)) body += poly(pts, "#ffd16655");
+    const cx = a.at ? X(a.at[0]) : pts.reduce((t, p) => t + p[0], 0) / pts.length;
+    const cy = a.at ? Y(a.at[1]) : pts.reduce((t, p) => t + p[1], 0) / pts.length;
+    body += text(cx, cy - 0.2, a.l, hi.has(a.l) ? COL.c : COL.text, "middle", hi.has(a.l) ? 13 : 11);
+  }
+  for (const [x, y] of spec.vg || []) body += line(X(x), 0, X(x), Y(y), COL.muted, 'stroke-dasharray="3 3" stroke-width="1"');
+  for (const [y, x] of spec.hg || []) body += line(0, Y(y), X(x), Y(y), COL.muted, 'stroke-dasharray="3 3" stroke-width="1"');
+  for (const l of spec.lines || []) {
+    body += line(X(l.a[0]), Y(l.a[1]), X(l.b[0]), Y(l.b[1]), colour(l.c), `stroke-width="${l.w || 2.2}"${l.dash ? ' stroke-dasharray="5 3"' : ""}`);
+    if (l.label) { const [lx, ly] = l.at || l.b; body += text(X(lx), Y(ly) + 0.25, l.label, colour(l.c), l.anchor || "start", 12); }
+  }
+  for (const [x, y, label] of spec.dots || []) body += `<circle cx="${r1(gx(X(x)))}" cy="${r1(gy(Y(y)))}" r="3.5" fill="${COL.text}"/>` + (label ? text(X(x) + 0.25, Y(y) + 0.35, label, COL.text, "start", 12) : "");
+  for (const [y, label] of spec.ty || []) body += text(-0.25, Y(y) - 0.15, label, COL.muted, "end", 11);
+  const tx = [...(spec.tx || [])].sort((a, b) => a[0] - b[0]);
+  tx.forEach(([x, label], k) => {
+    const close = k > 0 && X(x) - X(tx[k - 1][0]) < 1.2 && spec.stagger !== false;
+    body += text(X(x), close ? -1.2 : -0.7, label, COL.muted, "middle", 11);
+  });
+  const caption = spec.cap || "";
+  return { svg: svg(body, caption || "Graph"), caption };
+}
+
 export function renderGraph(spec) {
   if (!spec) return null;
+  if (spec.t === "plot") return plot(spec);
   if (spec.t === "adas") return adas(spec);
   if (spec.t === "trade") return trade(spec);
   if (spec.t === "money") return money(spec);

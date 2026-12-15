@@ -3,7 +3,7 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 
 const dir = new URL('../econ-dive/', import.meta.url);
 const read = name => readFile(new URL(name, dir), 'utf8');
-const modules = ['questions', 'graphs', 'logic'];
+const modules = ['figures', 'questions', 'graphs', 'logic', 'sound'];
 
 // Each module runs in its own scope; imports become destructuring from that scope.
 function wrap(name, code) {
@@ -19,6 +19,8 @@ for (const name of modules) parts.push(wrap(name, rewriteImports(await read(name
 const app = rewriteImports(await read('app.mjs'));
 if (/^\s*(import|export)\s/m.test(app)) throw new Error('Unbundled import/export left in app.mjs');
 parts.push(`(() => {\n${app}\n})();`);
+const missing = [...parts.join('\n').matchAll(/__m_(\w+)/g)].map(m => m[1]).filter(n => !modules.includes(n));
+if (missing.length) throw new Error('Modules imported but not bundled: ' + [...new Set(missing)].join(', '));
 
 const font = (await readFile(new URL('../public/assets/vt323-latin-400-normal.woff2', import.meta.url))).toString('base64');
 const css = (await read('style.css')).replace("url('../public/assets/vt323-latin-400-normal.woff2')", `url(data:font/woff2;base64,${font})`);

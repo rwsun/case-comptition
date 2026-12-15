@@ -1,5 +1,6 @@
 import { WEEKS } from "./questions.mjs";
 import { renderGraph } from "./graphs.mjs";
+import { Sound } from "./sound.mjs";
 import { loadState, saveState, clearState, startRound, viewQuestion, gradeChoice, answerCurrent, advance, finishRound, DEPTH_STEP } from "./logic.mjs";
 
 // ---------- storage (localStorage may be blocked in sandboxed frames) ----------
@@ -156,6 +157,12 @@ class Sea {
 const $ = id => document.getElementById(id);
 const card = $("card"), hud = $("hud");
 const sea = new Sea($("sea"));
+// Sound: the original dive's cues. Muted state is remembered; audio starts on the first tap.
+const sound = new Sound();
+let muted = false;
+try { muted = store?.getItem("kc-muted") === "1"; } catch { muted = false; }
+sound.mute(muted);
+const sfx = async name => { await sound.init(); sound.event(name); };
 const LETTERS = ["A", "B", "C", "D"];
 const escapeHtml = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const metres = d => (d ? "−" : "") + Math.round(d).toLocaleString("en-US") + " m";
@@ -167,15 +174,18 @@ function currentWeekIndex() {
   return state.unlocked;
 }
 
+const muteIcon = () => `<button class="hud-btn" data-hud="mute" aria-label="${muted ? "Turn sound on" : "Turn sound off"}" aria-pressed="${muted}">${muted ? "♪×" : "♪"}</button>`;
+const homeBtn = () => screen === "home" ? "" : `<button class="hud-btn" data-hud="home" aria-label="Back to the main screen">⌂<span class="hb-label"> Home</span></button>`;
+
 function setHud() {
   const r = state.round;
   if (r && (screen === "q" || screen === "fb")) {
     const w = WEEKS[r.week];
-    hud.innerHTML = `<div class="hud-week"><b>${weekLabel(w)}</b><span>${escapeHtml(w.title)}${r.attempt > 1 ? ` · try ${r.attempt}` : ""}</span></div>
+    hud.innerHTML = `<div class="hud-tools">${homeBtn()}${muteIcon()}</div><div class="hud-week"><b>${weekLabel(w)}</b><span>${escapeHtml(w.title)}${r.attempt > 1 ? ` · try ${r.attempt}` : ""}</span></div>
       <div class="hud-q"><b>Q ${Math.min(r.i + 1, r.items.length)}/${r.items.length}</b><span>${r.answers.filter(a => a.grade === "correct").length} right</span></div>
       <div class="hud-depth"><b>${metres(state.depth)}</b><span>depth</span></div>`;
   } else {
-    hud.innerHTML = `<div class="hud-week"><b>ECON DIVE</b><span>COMM 171 final review</span></div>
+    hud.innerHTML = `<div class="hud-tools">${homeBtn()}${muteIcon()}</div><div class="hud-week"><b>KRILLCOMM</b><span>COMM 171 final review</span></div>
       <div class="hud-depth"><b>${metres(state.depth)}</b><span>best ${metres(state.best)}</span></div>`;
   }
 }
@@ -189,7 +199,7 @@ function renderHome() {
   const allDone = WEEKS.every(w => state.cleared[w.id]);
   const start = allDone ? `<p class="done">All weeks cleared. Replay any week below.</p>` :
     `<button class="${r ? "quiet" : "primary"}" data-week="${cur}">${r ? "Start fresh: " : "Dive: "}${weekLabel(WEEKS[cur])} ▼</button>`;
-  show(`<h1 class="logo">ECON<span>DIVE</span></h1>
+  show(`<h1 class="logo">KRILL<span>COMM</span></h1>
     <p class="tag">COMM 171 · Lectures 12–19 · post-midterm final review</p>
     ${resume}${start}
     <ul class="weeks">${WEEKS.map((w, k) => {
@@ -204,16 +214,24 @@ function renderHome() {
 }
 
 function begin(k) {
-  if (state.round && state.round.week !== k && !confirm("Abandon the round in progress?")) return;
   startRound(state, WEEKS, k);
+  sfx("begin");
   renderQuestion();
+}
+
+// The parts shared by the question and feedback screens: draw tag, question, table, question graph.
+function questionBlock(v, withFigure = true) {
+  const table = v.table ? `<table class="qtable">${v.table.map((row, i) => `<tr>${row.map(c => i ? `<td>${escapeHtml(c)}</td>` : `<th>${escapeHtml(c)}</th>`).join("")}</tr>`).join("")}</table>` : "";
+  const fig = withFigure && v.qgraph ? `<figure class="qfig">${renderGraph(v.qgraph).svg}</figure>` : "";
+  return `<p class="qmeta">${weekLabel(v.week)} · QUESTION ${v.number} OF 10</p>
+    ${v.draw ? `<p class="draw-tag">✎ Draw this graph on paper first, then pick the answer.</p>` : ""}
+    <h2 class="qtext">${escapeHtml(v.text)}</h2>${table}${fig}`;
 }
 
 function renderQuestion() {
   screen = "q";
   const v = viewQuestion(WEEKS, state.round);
-  show(`<p class="qmeta">${weekLabel(v.week)} · QUESTION ${v.number} OF 10</p>
-    <h2 class="qtext">${escapeHtml(v.text)}</h2>
+  show(`${questionBlock(v)}
     <div class="options">${v.options.map((o, k) => `<button class="option" data-choice="${k}"><span class="letter">${LETTERS[k]}</span><span>${escapeHtml(o)}</span></button>`).join("")}</div>`);
 }
 
@@ -221,6 +239,7 @@ function answer(k) {
   if (screen !== "q") return;
   const res = answerCurrent(state, WEEKS, k);
   sea.setDepth(state.depth); sea.pulse(res.grade);
+  sfx(res.grade === "correct" ? "sink" : res.grade === "near" ? "small" : "miss");
   renderFeedback(res);
 }
 
@@ -229,10 +248,9 @@ function renderFeedback(res) {
   const { view: v, grade, delta } = res;
   const chosen = state.round.answers[state.round.i].choice;
   const head = grade === "correct" ? `✓ Correct · sank ${delta} m` : grade === "near" ? `≈ Close · rose ${-delta} m` : `✗ Not quite · rose ${-delta} m`;
-  const graph = renderGraph(v.graph);
+  const graph = renderGraph(v.graph || v.qgraph);
   const last = state.round.i === state.round.items.length - 1;
-  show(`<p class="qmeta">${weekLabel(v.week)} · QUESTION ${v.number} OF 10</p>
-    <h2 class="qtext">${escapeHtml(v.text)}</h2>
+  show(`${questionBlock(v, !v.graph)}
     <div class="options answered">${v.options.map((o, k) => `<div class="option ${k === v.correct ? "is-correct" : k === chosen ? `is-${grade}` : ""}"><span class="letter">${LETTERS[k]}</span><span>${escapeHtml(o)}</span></div>`).join("")}</div>
     <div class="feedback ${grade}" role="status"><p class="verdict">${head}</p>
       <p class="answer">Answer: ${LETTERS[v.correct]}. ${escapeHtml(v.options[v.correct])}</p>
@@ -248,6 +266,7 @@ function next() {
   const done = advance(state);
   if (!done) return renderQuestion();
   lastSummary = finishRound(state, WEEKS);
+  sfx(lastSummary.passed ? "krillion" : "surface");
   renderRoundEnd(lastSummary);
 }
 
@@ -277,15 +296,24 @@ function renderRoundEnd(s) {
 
 card.addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b || b.disabled) return;
+  sound.init();
   if (b.dataset.choice != null) return answer(Number(b.dataset.choice));
   if (b.dataset.week != null) return begin(Number(b.dataset.week));
   const go = b.dataset.go;
   if (go === "next") next();
   else if (go === "home") renderHome();
   else if (go === "resume") resumeRound();
-  else if (go === "reset" && confirm("Erase all progress and depth?")) { state = clearState(store); sea.setDepth(0); renderHome(); }
+  else if (go === "reset") {
+    // Two taps instead of confirm(), which sandboxed frames refuse.
+    if (b.dataset.armed) { state = clearState(store); sea.setDepth(0); renderHome(); }
+    else { b.dataset.armed = "1"; b.textContent = "Tap again to erase all progress and depth"; }
+  }
 });
-hud.addEventListener("click", () => { if (screen !== "home" && screen !== "q") renderHome(); });
+hud.addEventListener("click", e => {
+  const b = e.target.closest("button[data-hud]"); if (!b) return;
+  if (b.dataset.hud === "home") renderHome();
+  else { muted = !muted; sound.mute(muted); try { store?.setItem("kc-muted", muted ? "1" : "0"); } catch { /* storage blocked */ } if (!muted) sfx("blub"); setHud(); }
+});
 addEventListener("keydown", e => {
   if (e.target.closest && e.target.closest("input,textarea")) return;
   const k = "1234".indexOf(e.key) >= 0 ? "1234".indexOf(e.key) : "abcd".indexOf(e.key.toLowerCase());
@@ -305,5 +333,5 @@ function resumeRound() {
 renderHome();
 
 if (/[?&]test\b/.test(location.search)) {
-  window.__econDive = { get state() { return state; }, weeks: WEEKS, current: () => state.round && viewQuestion(WEEKS, state.round), answer, next, begin, home: renderHome, get screen() { return screen; } };
+  window.__krillComm = window.__econDive = { get state() { return state; }, weeks: WEEKS, current: () => state.round && viewQuestion(WEEKS, state.round), answer, next, begin, home: renderHome, get screen() { return screen; } };
 }

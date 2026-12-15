@@ -52,3 +52,25 @@ figcaption{margin-top:6px}
 .done{color:var(--green)}
 .missed{padding-left:18px;margin:6px 0 12px}.missed li{margin-bottom:10px}.missed p{margin:0 0 3px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* HUD buttons: back to the main screen, sound on/off */
+.hud-tools{flex:none;flex-direction:row!important;gap:6px}
+.hud-btn{background:#0b1a2ccc;border:2px solid #2a4266;color:var(--foam);padding:4px 8px;font-size:1rem;min-height:36px;white-space:nowrap}
+.hud-btn:hover{border-color:var(--cyan)}
+/* question extras */
+.draw-tag{display:inline-block;background:#2e2610;border:1px solid var(--gold);color:var(--gold);padding:2px 8px;font-size:.95rem}
+.qtable{border-collapse:collapse;margin:6px 0 10px;font-size:1rem}
+.qtable th,.qtable td{border:1px solid #2a4266;padding:3px 8px;text-align:right}
+.qtable th{color:var(--gold);font-weight:400}
+.qtable td:first-child,.qtable th:first-child{text-align:left}
+.qfig{margin:6px 0 4px}
+/* laptops: one centred column for HUD and card, centred headings and text */
+@media (min-width:720px){
+  #hud{left:50%;right:auto;width:680px;transform:translateX(-50%)}
+  #card{text-align:center}
+  .qtable{margin-left:auto;margin-right:auto}
+  .options,.weeks,.missed,.rules,.feedback{text-align:left}
+  .feedback{max-width:600px;margin-left:auto;margin-right:auto}
+  .primary,.quiet{max-width:480px;margin-left:auto;margin-right:auto}
+}
+#hud .hud-week b{white-space:nowrap}
+@media (max-width:480px){.hb-label{display:none}.hud-btn{padding:4px 7px}}

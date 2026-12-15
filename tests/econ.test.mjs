@@ -151,3 +151,15 @@ test('site root serves Econ Dive and the krill game moves to /krill', async () =
   const html = await krill.text();
   assert.ok(html.includes('Krillion Game') && html.includes('href="/krill?lang=zh"'));
 });
+
+test('practice-style extras: question graphs, tables and draw prompts are well formed', () => {
+  let qGraphs = 0, tables = 0, draws = 0;
+  for (const w of WEEKS.slice(0, 7)) for (const variants of w.slots) for (const q of variants) {
+    if (q.qg) { qGraphs++; assert.ok(renderGraph(q.qg).svg.startsWith('<svg'), q.q); }
+    if (q.tb) { tables++; assert.ok(q.tb.length >= 2 && q.tb.every(r => r.length === q.tb[0].length), q.q); }
+    if (q.d) { draws++; assert.match(q.q, /^Draw/, 'a draw question says so up front'); assert.ok(q.g, 'a draw question shows the correct graph after'); }
+  }
+  assert.ok(qGraphs >= 15 && tables >= 10 && draws >= 15, `${qGraphs} graphs, ${tables} tables, ${draws} draws`);
+  const hi = renderGraph({ t: 'plot', xr: 10, yr: 10, areas: [{ l: 'd', p: [[1, 1], [2, 1], [2, 2]] }], hi: ['d'] }).svg;
+  assert.match(hi, /#ffd16655/, 'answer graph fills the correct areas');
+});
