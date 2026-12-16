@@ -313,7 +313,7 @@ function setHud() {
   const r = state.round;
   if (r && (screen === "q" || screen === "fb")) {
     const w = WEEKS[r.week];
-    const title = r.daily ? `<b>DAILY DIVE</b><span>${dailyStreak(state) ? `🔥 ${dailyStreak(state)}-day streak · ` : ""}${r.daily}</span>` : `<b>${weekLabel(w)}</b><span>${escapeHtml(w.title)}${r.attempt > 1 ? ` · try ${r.attempt}` : ""}</span>`;
+    const title = r.daily ? `<b>DAILY DIVE</b><span>${dailyStreak(state) ? `🔥 ${dailyStreak(state)}-day streak · ` : ""}${r.daily}</span>` : `<b>${weekLabel(w)}</b><span>${r.nomath ? "🧠 no math · " : ""}${escapeHtml(w.title)}${r.attempt > 1 ? ` · try ${r.attempt}` : ""}</span>`;
     hud.innerHTML = `<div class="hud-tools">${homeBtn()}${muteIcon()}</div><div class="hud-week">${title}</div>
       <div class="hud-q"><b>Q ${Math.min(r.i + 1, r.items.length)}/${r.items.length}</b><span>${r.answers.filter(a => a.grade === "correct").length} right${state.combo >= 2 ? ` · <i class="combo">×${state.combo}</i>` : ""}</span></div>
       <div class="hud-depth"><b>${metres(state.depth)}</b><span>depth</span></div>`;
@@ -323,7 +323,7 @@ function setHud() {
   }
 }
 
-function show(html, cls = "") { card.className = cls; card.innerHTML = html; scrollTo(0, 0); setHud(); persist(); hudSolid(); }
+function show(html, cls = "") { card.className = cls; document.body.classList.toggle("nomath", !!state.nomath); card.innerHTML = html; scrollTo(0, 0); setHud(); persist(); hudSolid(); }
 
 function renderHome() {
   screen = "home";
@@ -342,13 +342,14 @@ function renderHome() {
     return `<li class="${got ? "got" : ""}" title="${got ? escapeHtml(t.name) : `Perfect round on ${weekLabel(w)}`}">${creatureSvg(t.sprite, 4)}<span>${got ? escapeHtml(t.name) : weekLabel(w)}</span></li>`; }).join("");
   const allDone = WEEKS.every(w => state.cleared[w.id]);
   const start = allDone ? `<p class="done">All weeks cleared. Replay any week below.</p>` :
-    `<button class="${r ? "quiet" : "primary"}" data-week="${cur}">${r ? "Start fresh: " : "Dive: "}${weekLabel(WEEKS[cur])} ▼</button>`;
+    `<button class="${r ? "quiet" : "primary"}" data-week="${cur}">${r ? "Start fresh: " : "Dive: "}${weekLabel(WEEKS[cur])}${state.nomath ? " · no math" : ""} ▼</button>`;
+  const nmToggle = `<button class="nm-toggle ${state.nomath ? "on" : ""}" data-go="nomath" aria-pressed="${!!state.nomath}"><span class="nm-switch" aria-hidden="true"></span><span><b>🧠 No-math mode · ${state.nomath ? "ON" : "OFF"}</b><span class="explain">Concept questions only, no calculations. Good for the treadmill.</span></span></button>`;
   show(`<h1 class="logo">KRILL<span>COMM</span></h1>
     <p class="tag">COMM 171 · Lectures 12–19 · post-midterm final review</p>
-    ${resume}${start}${daily}
+    ${nmToggle}${resume}${start}${daily}
     <ul class="weeks">${WEEKS.map((w, k) => {
       const done = state.cleared[w.id];
-      return `<li><button class="week ${done ? "cleared" : ""}" data-week="${k}"><span class="wk">${weekLabel(w)}</span><span class="wt">${escapeHtml(w.title)}</span><span class="ws">${done ? "✓" : "▶"}</span></button></li>`;
+      return `<li><button class="week ${done ? "cleared" : ""}" data-week="${k}"><span class="wk">${weekLabel(w)}</span><span class="wt">${escapeHtml(w.title)}</span><span class="ws">${state.nmCleared?.[w.id] ? `<i class="nm-mark" title="No-math round cleared">🧠</i>` : ""}${done ? "✓" : "▶"}</span></button></li>`;
     }).join("")}</ul>
     <p class="qmeta">TREASURE · ${Object.keys(TREASURES).filter(id => state.treasure[id]).length}/${WEEKS.length} · a perfect round on a week finds its treasure</p>
     <ul class="treasure">${treasures}</ul>
@@ -359,6 +360,7 @@ function renderHome() {
     <details class="rules"><summary>How it works</summary>
       <p>Rounds of 10 questions on one week. Right answers sink you ${DEPTH_STEP.correct} m, and every right answer in a row sinks ${COMBO.step} m more (combo dive, up to +${COMBO.step * COMBO.cap} m). A near miss rises ${-DEPTH_STEP.near} m; a far-off answer rises ${-DEPTH_STEP.far} m.</p>
       <p>Every week is open: start anywhere. Get all 10 right to clear a week and find its treasure. Miss any and the week repeats with different questions on the same concepts.</p>
+      <p>No-math mode swaps in concept-only questions (no tables or calculations). A perfect no-math round earns the week a 🧠; only a full round clears it and finds its treasure.</p>
       <p>Question 10 is the boss: the week's hardest concept. Beat it for a ${BOSS_BONUS} m bonus.</p>
       <p>The daily dive mixes ${DAILY_SIZE} questions from every week. Play one a day to keep your streak.</p>
       <p>Progress saves on this device. Keys: 1–4 or A–D to answer, Enter for next.</p></details>
@@ -376,7 +378,7 @@ function questionBlock(v, withFigure = true) {
   const table = v.table ? `<table class="qtable">${v.table.map((row, i) => `<tr>${row.map(c => i ? `<td>${escapeHtml(c)}</td>` : `<th>${escapeHtml(c)}</th>`).join("")}</tr>`).join("")}</table>` : "";
   const fig = withFigure && v.qgraph ? `<figure class="qfig">${renderGraph(v.qgraph).svg}</figure>` : "";
   return `${v.boss ? `<p class="boss-tag">⚠ BOSS QUESTION · beat it for +${BOSS_BONUS} m</p>` : ""}<p class="qmeta">${weekLabel(v.week)} · QUESTION ${v.number} OF ${v.total}</p>
-    ${v.draw ? `<p class="draw-tag">✎ Draw this graph on paper first, then pick the answer.</p>` : ""}
+    ${v.draw ? `<p class="draw-tag">${state.round?.nomath ? "✎ Picture this graph in your head, then pick the answer." : "✎ Draw this graph on paper first, then pick the answer."}</p>` : ""}
     <h2 class="qtext">${escapeHtml(v.text)}</h2>${table}${fig}`;
 }
 
@@ -443,6 +445,21 @@ function renderRoundEnd(s) {
       <button class="primary" data-go="home">Back to the week map</button>`);
     return;
   }
+  if (s.nomath) {
+    const w = WEEKS[s.nextWeek], here = WEEKS[s.week];
+    show(s.passed
+      ? `<h2 class="big">🧠 CONCEPTS CLEARED</h2><p class="score">${s.score}/${s.total}</p>
+        <p>${weekLabel(here)} concepts are solid. Play a full round (no-math off) to clear the week and find its treasure.</p>
+        <button class="primary" data-week="${s.nextWeek}">Next: ${weekLabel(w)} · no math ▼</button>
+        <button class="quiet" data-go="home">Week map</button>`
+      : `<h2 class="big">${s.score}/${s.total}</h2>
+        <p>10/10 earns the 🧠. ${weekLabel(w)} repeats with different concept questions.</p>
+        <p class="qmeta">REVIEW WHAT YOU MISSED</p>
+        <ul class="missed">${s.missed.map(v => `<li><p>${escapeHtml(v.text)}</p><p class="answer">${escapeHtml(v.options[v.correct])}</p><p class="explain">${escapeHtml(v.explanation)}</p></li>`).join("")}</ul>
+        <button class="primary" data-week="${s.nextWeek}">Retry ${weekLabel(w)} · no math ▼</button>
+        <button class="quiet" data-go="home">Week map</button>`);
+    return;
+  }
   const found = s.treasure ? `<div class="treasure-found">${creatureSvg(s.treasure.sprite, 9)}<p class="zone-title">✦ TREASURE FOUND ✦</p><p>${escapeHtml(s.treasure.name)}</p><p class="explain">${Object.keys(state.treasure).length}/${WEEKS.length} treasures collected.</p></div>` : "";
   const w = WEEKS[s.nextWeek], prevWeek = s.passed ? WEEKS[Math.max(0, s.nextWeek - (s.finished ? 0 : 1))] : w;
   if (s.finished) {
@@ -476,6 +493,7 @@ card.addEventListener("click", e => {
   if (go === "next") next();
   else if (go === "home") renderHome();
   else if (go === "resume") resumeRound();
+  else if (go === "nomath") { state.nomath = !state.nomath; sfx("blub"); renderHome(); }
   else if (go === "daily") { try { startDaily(state, WEEKS); sfx("begin"); renderQuestion(); } catch { renderHome(); } }
   else if (go === "reset") {
     // Two taps instead of confirm(), which sandboxed frames refuse.

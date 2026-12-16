@@ -68,18 +68,50 @@ export function dailyStreak(state, today = dayKey()) {
 }
 export function startDaily(state, weeks, today = dayKey()) {
   if (state.daily && state.daily.last === today) throw new Error("Today's daily dive is done");
-  const rng = seededRng("krillcomm-daily-" + today), pool = [];
-  weeks.forEach((week, w) => week.slots.forEach((_, slot) => pool.push({ w, slot })));
-  const items = shuffled(pool, rng).slice(0, DAILY_SIZE).map(({ w, slot }) => {
-    const variants = weeks[w].slots[slot], variant = Math.floor(rng() * variants.length);
-    return { week: w, slot, variant, perm: variants[variant].a != null ? [0, 1, 2, 3] : shuffled([0, 1, 2, 3], rng) };
+  const nomath = !!state.nomath, rng = seededRng("krillcomm-daily-" + (nomath ? "nm-" : "") + today), pool = [];
+  weeks.forEach((week, w) => week.slots.forEach((variants, slot) => {
+    const ok = variants.map((q, variant) => variant).filter(v => !nomath || !isMath(variants[v]));
+    if (ok.length) pool.push({ w, slot, ok });
+  }));
+  const items = shuffled(pool, rng).slice(0, DAILY_SIZE).map(({ w, slot, ok }) => {
+    const variant = ok[Math.floor(rng() * ok.length)], q = weeks[w].slots[slot][variant];
+    return { week: w, slot, variant, perm: q.a != null ? [0, 1, 2, 3] : shuffled([0, 1, 2, 3], rng) };
   });
-  state.round = { week: items[0].week, daily: today, items, i: 0, answers: [], attempt: 1 };
+  state.round = { week: items[0].week, daily: today, nomath, items, i: 0, answers: [], attempt: 1 };
   return state.round;
 }
 
+// No-math mode: concept questions only (no tables, no numeric answers, no "calculate").
+const MATH_WORDS = /\b(calculate|how much|by how much|what is the (inflation|unemployment|real|nominal|cpi|gdp|tariff|price|revenue|multiplier))/i;
+export const isMath = q => !!q.tb || q.o.filter(o => /\d/.test(o)).length >= 3 || MATH_WORDS.test(q.q);
+// Every concept question for a week, grouped by concept: one group per slot, plus each extra on its own.
+export function conceptGroups(week) {
+  const groups = week.slots.map((variants, slot) => variants.map((q, variant) => ({ slot, variant, q })).filter(c => !isMath(c.q))).filter(g => g.length);
+  (week.extra || []).forEach((q, variant) => { if (!isMath(q)) groups.push([{ slot: -1, x: true, variant, q }]); });
+  return groups;
+}
+function buildConceptRound(weeks, weekIndex, state, rng) {
+  const week = weeks[weekIndex], used = new Set((state.lastNm || {})[week.id] || []);
+  const key = c => (c.x ? "x" : c.slot) + "-" + c.variant;
+  const groups = shuffled(conceptGroups(week), rng).map(g => shuffled(g, rng));
+  const picked = [];
+  // Questions not seen last round come first, one per concept per pass; seen ones only fill any gap.
+  for (const fresh of [true, false])
+    for (let pass = 0; picked.length < ROUND_SIZE && pass < 9; pass++)
+      for (const g of groups) {
+        const c = g.filter(c => used.has(key(c)) !== fresh && !picked.includes(c))[0];
+        if (c && picked.length < ROUND_SIZE && (pass > 0 || !picked.some(p => g.includes(p)))) picked.push(c);
+      }
+  // The boss is the hardest concept question in the round.
+  const boss = picked.reduce((b, c, k) => hardness(c.q) > hardness(picked[b].q) ? k : b, 0);
+  picked.push(picked.splice(boss, 1)[0]);
+  state.lastNm = { ...(state.lastNm || {}), [week.id]: picked.map(key) };
+  const items = picked.map(c => ({ slot: c.slot, variant: c.variant, ...(c.x ? { x: true } : {}), perm: c.q.a != null ? [0, 1, 2, 3] : shuffled([0, 1, 2, 3], rng) }));
+  return { week: weekIndex, items, boss: true, nomath: true, i: 0, answers: [], attempt: (state.attempts["nm" + week.id] || 0) + 1 };
+}
+
 export function freshState() {
-  return { v: 1, cleared: {}, treasure: {}, skin: "red", daily: null, depth: 0, best: 0, combo: 0, last: {}, attempts: {}, round: null, stats: { answered: 0, correct: 0 } };
+  return { v: 1, cleared: {}, nmCleared: {}, nomath: false, lastNm: {}, treasure: {}, skin: "red", daily: null, depth: 0, best: 0, combo: 0, last: {}, attempts: {}, round: null, stats: { answered: 0, correct: 0 } };
 }
 
 export function loadState(storage) {
@@ -145,6 +177,7 @@ export function buildRound(weeks, weekIndex, state, rng = Math.random) {
 }
 
 export function questionId(week, item) {
+  if (item.x) return `${week.id}-x${item.variant + 1}`;
   return `${week.id}-${item.slot + 1}-${String.fromCharCode(97 + item.variant)}`;
 }
 
@@ -152,7 +185,7 @@ export function questionId(week, item) {
 export function viewQuestion(weeks, round, index = round.i) {
   const item = round.items[index];
   const week = weeks[item.week ?? round.week];
-  const q = week.slots[item.slot][item.variant];
+  const q = item.x ? week.extra[item.variant] : week.slots[item.slot][item.variant];
   const correctSource = q.a != null ? q.a : 0;
   const options = item.perm.map(source => q.o[source]);
   return {
@@ -215,6 +248,13 @@ export function finishRound(state, weeks) {
     return { daily: true, score, total: round.items.length, missed: missed0, streak, bestStreak: state.daily.bestStreak };
   }
   const week = weeks[round.week];
+  if (round.nomath) {
+    const passed = score === round.items.length;
+    if (passed) state.nmCleared = { ...(state.nmCleared || {}), [week.id]: true };
+    else state.attempts["nm" + week.id] = (state.attempts["nm" + week.id] || 0) + 1;
+    state.round = null;
+    return { nomath: true, week: round.week, passed, score, total: round.items.length, missed: missed0, nextWeek: passed ? Math.min(round.week + 1, weeks.length - 1) : round.week, finished: false, treasure: null };
+  }
   const passed = score === round.items.length;
   const missed = missed0;
   let treasure = null;
@@ -232,6 +272,6 @@ export function finishRound(state, weeks) {
 
 export function startRound(state, weeks, weekIndex, rng = Math.random) {
   if (!weeks[weekIndex]) throw new Error("No such week");
-  state.round = buildRound(weeks, weekIndex, state, rng);
+  state.round = state.nomath ? buildConceptRound(weeks, weekIndex, state, rng) : buildRound(weeks, weekIndex, state, rng);
   return state.round;
 }

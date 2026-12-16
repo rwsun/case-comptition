@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { WEEKS } from '../econ-dive/questions.mjs';
 import { renderGraph } from '../econ-dive/graphs.mjs';
-import { freshState, loadState, saveState, startRound, viewQuestion, answerCurrent, advance, finishRound, pickVariant, DEPTH_STEP, ROUND_SIZE, STORAGE_KEY, COMBO, comboStep, MAX_DEPTH, ZONES, BOSS_BONUS, bossSlot, TREASURES, SKINS, startDaily, dailyStreak, DAILY_SIZE, seededRng } from '../econ-dive/logic.mjs';
+import { freshState, loadState, saveState, startRound, viewQuestion, answerCurrent, advance, finishRound, pickVariant, DEPTH_STEP, ROUND_SIZE, STORAGE_KEY, COMBO, comboStep, MAX_DEPTH, ZONES, BOSS_BONUS, bossSlot, TREASURES, SKINS, startDaily, dailyStreak, DAILY_SIZE, seededRng, isMath, conceptGroups } from '../econ-dive/logic.mjs';
 
 function seeded(seed = 7) { return () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646; }
 const memory = () => { const m = new Map(); return { getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)), removeItem: k => m.delete(k) }; };
@@ -250,4 +250,29 @@ test('costumes unlock with depth', () => {
   state.best = state.depth = 950;
   const res = answerCurrent(state, WEEKS, viewQuestion(WEEKS, state.round).correct);
   assert.deepEqual(res.skins.map(k => k.id), ['gold']);
+});
+
+test('no-math mode: 10 concept questions per round, no calculations, retries use new questions, never clears the full week', () => {
+  for (let w = 0; w < WEEKS.length; w++) {
+    const total = conceptGroups(WEEKS[w]).flat().length;
+    assert.ok(total >= 15, `week ${WEEKS[w].id} has ${total} concept questions`);
+    const state = { ...freshState(), nomath: true };
+    const round = startRound(state, WEEKS, w, seeded(w + 50));
+    assert.equal(round.items.length, ROUND_SIZE);
+    const views = round.items.map((_, k) => viewQuestion(WEEKS, round, k));
+    assert.equal(new Set(views.map(v => v.id)).size, ROUND_SIZE);
+    for (const v of views) assert.ok(!v.table && v.options.filter(o => /\d/.test(o)).length < 3, v.id);
+  }
+  const state = { ...freshState(), nomath: true };
+  const first = playRound(state, 0, seeded(1), v => (v.correct + 1) % 4);
+  assert.equal(first.summary.passed, false);
+  const again = playRound(state, 0, seeded(2), right);
+  assert.ok(again.seen.filter(id => first.seen.includes(id)).length <= 4, 'a retry mostly uses different questions');
+  assert.equal(again.summary.passed, true);
+  assert.equal(state.nmCleared[12], true);
+  assert.equal(state.cleared[12], undefined, 'a no-math round does not clear the full week');
+  assert.equal(again.summary.treasure, null);
+  assert.ok(first.seen.concat(again.seen).some(id => id.includes('-x')) || conceptGroups(WEEKS[0]).length > 10);
+  const daily = startDaily(state, WEEKS, '2026-12-20');
+  assert.ok(daily.nomath && daily.items.every((_, k) => !isMath(WEEKS[daily.items[k].week].slots[daily.items[k].slot][daily.items[k].variant])));
 });

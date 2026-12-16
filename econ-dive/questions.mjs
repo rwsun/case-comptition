@@ -1066,10 +1066,38 @@ const W19 = [
   pool(W16, 9).concat(pool(W18, 7)), // movement vs shift, policy → AD
 ];
 
+// Extra concept-only questions for no-math mode, modelled on the finals' multiple choice.
+const X12 = [
+  { q: "What do import quotas and import tariffs have in common?",
+    o: ["They decrease consumer surplus in the importing country", "They increase the domestic price of the good in the exporting country",
+        "They increase producer surplus in the exporting country", "They increase government spending in the importing country"], n: [],
+    e: "Both raise the domestic price in the importing country, so its consumers buy less at a higher price: consumer surplus falls." },
+  { q: "According to the Ricardian model of trade, when two countries specialize and trade, each country can:",
+    o: ["Consume more than it could without trade, by specializing in the good with the lower opportunity cost",
+        "Produce more of both goods than before", "Gain only if it has an absolute advantage in neither good",
+        "Avoid creating any winners and losers inside its economy"], n: [1],
+    e: "Specializing by comparative advantage raises total output, so trade lets each country consume outside its own PPF." },
+  { q: "A tariff raises the domestic price of imported steel. For domestic steel producers, this is:",
+    o: ["A movement up along their supply curve: quantity supplied rises", "A rightward shift of their supply curve",
+        "A leftward shift of the demand curve", "A rightward shift of the demand curve"], n: [1],
+    e: "A price change moves producers along their supply curve. Supply only shifts when costs or other non-price factors change." },
+];
+const X14 = [
+  { q: "A reduction in the aggregate price level (such as the CPI) is called:",
+    o: ["Deflation", "Disinflation", "Inflation", "Stagflation"], n: [1],
+    e: "Deflation is a falling price level. Disinflation is inflation that is still positive but slowing down." },
+  { q: "Inflation falls from 6% one year to 3% the next. This is called:",
+    o: ["Disinflation", "Deflation", "Stagflation", "Hyperinflation"], n: [1],
+    e: "Prices still rise, just more slowly: that is disinflation. Deflation would need the price level itself to fall." },
+  { q: "In the base year, the value of the CPI is:",
+    o: ["100", "0", "1", "Equal to that year’s inflation rate"], n: [2],
+    e: "An index compares each year’s basket cost to the base year’s, times 100, so the base year is always 100." },
+];
+
 export const WEEKS = [
-  { id: 12, title: "International trade: who gains, who loses", slots: W12 },
+  { id: 12, title: "International trade: who gains, who loses", slots: W12, extra: X12 },
   { id: 13, title: "Trade imbalances and exchange rates", slots: W13 },
-  { id: 14, title: "GDP and the CPI", slots: W14 },
+  { id: 14, title: "GDP and the CPI", slots: W14, extra: X14 },
   { id: 15, title: "Unemployment and inflation", slots: W15 },
   { id: 16, title: "Aggregate demand and aggregate supply", slots: W16 },
   { id: 17, title: "Fiscal policy", slots: W17 },
