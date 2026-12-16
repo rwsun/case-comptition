@@ -7,10 +7,16 @@
 <title>KrillComm</title>
 <meta name="claude:search" content="KrillComm is a pixel-art krill quiz game for reviewing introductory macroeconomics: trade, exchange rates, GDP and CPI, unemployment and inflation, AD-AS, fiscal and monetary policy. Each round has ten multiple-choice questions; right answers sink the krill deeper, wrong ones make it rise, and a perfect round unlocks the next week. After each answer it shows the key, a short explanation and a drawn graph.">
 <link rel="icon" type="image/svg+xml" href="../public/assets/krill.svg">
-<link rel="apple-touch-icon" href="../public/assets/krill.svg">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div id="splash" role="dialog" aria-label="KrillComm">
+  <canvas class="sp-canvas" aria-hidden="true"></canvas>
+  <div class="sp-ui">
+    <div class="sp-card"><h1 class="logo">KRILL<span>COMM</span></h1><p class="tag">COMM 171 final review</p><button class="primary sp-start" type="button">START ▼</button></div>
+  </div>
+  <p class="sp-note">Inspired by Krillion, Please don't sue me - Ren</p>
+</div>
 <canvas id="sea" aria-hidden="true"></canvas>
 <header id="hud" aria-live="polite"></header>
 <main id="card"></main>

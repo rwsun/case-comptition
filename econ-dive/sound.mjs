@@ -14,6 +14,12 @@ export const SOUND_CUES = {
   big: [{ from: 80, to: 45, duration: .6, volume: .38 }, { noise: true, duration: .7, lowpass: 900, sweep: 200, volume: .18, delay: .02 }, { from: 523, duration: .4, volume: .09, type: 'triangle', delay: .15 }],
   krillion: [{ from: 60, to: 40, duration: 1.2, volume: .34 }, ...[784, 988, 1175, 1568].map((from, i) => ({ from, duration: .7, volume: .15, type: 'triangle', lowpass: 3000, delay: i * .13 })), { noise: true, duration: 1.4, lowpass: 2500, highpass: 1200, volume: .05, delay: .3 }],
   miss: [{ from: 220, to: 52, duration: .7, volume: .24 }, { noise: true, duration: .5, lowpass: 400, volume: .14, delay: .05 }],
+  splash: [
+    { noise: true, duration: .5, highpass: 600, lowpass: 5200, volume: .22 },
+    { from: 210, to: 55, duration: .28, volume: .32, lowpass: 900 },
+    { noise: true, duration: .9, lowpass: 900, sweep: 260, volume: .1, delay: .08 },
+    ...[1320, 980, 1560, 1180].map((from, i) => ({ from, to: from * 1.25, duration: .06, volume: .05, type: 'triangle', lowpass: 4000, delay: .12 + i * .07 })),
+  ],
   tap: [{ from: 640, to: 430, duration: .06, attack: .002, volume: .14, type: 'triangle', lowpass: 2400 }, { noise: true, duration: .03, lowpass: 2000, highpass: 900, volume: .04 }],
   tick: [{ from: 880, duration: .07, volume: .16 }, { from: 880, duration: .05, volume: .06, delay: .12 }],
   surface: [{ noise: true, duration: 1.6, lowpass: 300, sweep: 3000, volume: .16 }, { from: 80, to: 600, duration: 1.5, volume: .08 }],

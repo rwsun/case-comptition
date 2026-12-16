@@ -77,7 +77,8 @@ function creatureSvg(kind, scale = 5) {
 }
 
 // Krill costumes. The build replaces these paths with inline data URIs.
-const SKIN_SRC = { red: "../public/assets/krill.svg", gold: "../public/assets/krill-gold.svg", ghost: "../public/assets/evil.svg" };
+// The red krill reuses the favicon, so the page carries that picture only once.
+const SKIN_SRC = { red: document.querySelector('link[rel="icon"]')?.getAttribute("href") || "../public" + "/assets/krill.svg", gold: "../public/assets/krill-gold.svg", ghost: "../public/assets/evil.svg" };
 SKIN_SRC.legend = SKIN_SRC.gold;
 const SKIN_IMG = {};
 for (const [id, src] of Object.entries(SKIN_SRC)) { SKIN_IMG[id] = new Image(); SKIN_IMG[id].src = src; }
@@ -92,6 +93,9 @@ SKIN_IMG.red.addEventListener("load", () => {
 });
 const skinReady = img => img && (img.ready || (img.complete && img.naturalWidth));
 
+// Phones draw the canvases at a lower resolution: the art is pixelated anyway, and it saves battery.
+const PHONE = matchMedia("(pointer: coarse)").matches;
+
 class Sea {
   constructor(canvas) {
     this.c = canvas; this.ctx = canvas.getContext("2d");
@@ -104,7 +108,7 @@ class Sea {
     requestAnimationFrame(t => this.frame(t));
   }
   resize() {
-    const dpr = Math.min(2, devicePixelRatio || 1);
+    const dpr = Math.min(PHONE ? 1.5 : 2, devicePixelRatio || 1);
     this.w = innerWidth; this.h = innerHeight;
     this.c.width = Math.round(this.w * dpr); this.c.height = Math.round(this.h * dpr);
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); this.ctx.imageSmoothingEnabled = false;
@@ -241,7 +245,7 @@ class Sea {
     ctx.globalAlpha = 1;
     this.drawKrill(w / 2, subY + Math.sin(this.t * 1.6) * 3, Math.max(-0.35, Math.min(0.35, this.vel / 400)));
   }
-  // The OpenKrillion krill mascot (public/assets/krill.svg, MIT), drawn crisp and bobbing.
+  // The OpenKrillion krill mascot (MIT), drawn crisp and bobbing.
   drawKrill(x, y, tilt) {
     const { ctx } = this, size = Math.round(Math.min(120, Math.max(84, this.w * 0.09)));
     ctx.save(); ctx.translate(Math.round(x), Math.round(y)); ctx.rotate(tilt);
@@ -327,7 +331,7 @@ function setHud() {
       <div class="hud-q"><b>Q ${Math.min(r.i + 1, r.items.length)}/${r.items.length}</b><span>${r.answers.filter(a => a.grade === "correct").length} right${state.combo >= 2 ? ` <i class="combo">×${state.combo}</i>` : ""}</span></div>
       <div class="hud-depth"><b>${metres(state.depth)}</b><span>depth</span></div>`;
   } else {
-    hud.innerHTML = `<div class="hud-tools">${homeBtn()}${muteIcon()}${nmBtn()}</div><div class="hud-week"><b>KRILLCOMM</b><span>COMM 171 final review</span></div>
+    hud.innerHTML = `<div class="hud-tools">${homeBtn()}${muteIcon()}${nmBtn()}</div><div class="hud-week"></div>
       <div class="hud-depth"><b>${metres(state.depth)}</b><span>best ${metres(state.best)}</span></div>`;
   }
 }
@@ -537,6 +541,120 @@ function resumeRound() {
 }
 
 renderHome();
+
+// Loading screen: the game's sky and water, drawn with the same code as the Sea. The krill perches on the
+// logo box; START drops it into the water (splash), it dips, bobs back up, then sinks deeper. The hand-off
+// gives the Sea that last depth, and the Sea's own easing floats the krill back to the saved depth.
+const splash = document.getElementById("splash");
+if (splash) {
+  if (/[?&]test\b/.test(location.search)) splash.remove();
+  else {
+    const cv = splash.querySelector(".sp-canvas"), ctx = cv.getContext("2d"), box = splash.querySelector(".sp-card");
+    let w = 0, h = 0, t = 0, last = 0, phase = "perch", t0 = 0, from = {}, done = false;
+    const clouds = Array.from({ length: 7 }, (_, k) => ({ x: Math.random(), y: 0.06 + k * 0.1 + Math.random() * 0.04, s: 0.7 + Math.random() * 0.9, v: 6 + Math.random() * 8 }));
+    let drops = [], ripples = [], bubbles = [];
+    const seaH = () => innerWidth <= 600 ? Math.max(112, h * 0.14) : h * 0.08;
+    const size = () => Math.round(Math.min(120, Math.max(84, w * 0.09)));
+    const sc = { surf: 0, ky: 0, tilt: 0 };
+    const perchY = () => box.offsetTop - size() * 0.38;
+    const resize = () => {
+      const dpr = Math.min(PHONE ? 1.5 : 2, devicePixelRatio || 1); w = innerWidth; h = innerHeight;
+      cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.imageSmoothingEnabled = false;
+      if (phase === "perch") { sc.surf = h - seaH(); sc.ky = perchY(); }
+    };
+    resize(); addEventListener("resize", resize);
+    const ease = x => x < 0.5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2, out = x => 1 - (1 - x) ** 3;
+    const ppm = () => h / 320, subY = () => Math.max(110, h * 0.2);
+    const endDepth = () => state.depth + 60; // metres: a little deeper than the saved depth
+    const splashAt = (x, y) => {
+      sfx("splash");
+      for (let k = 0; k < 26; k++) drops.push({ x: x + (Math.random() - 0.5) * 40, y, vx: (Math.random() - 0.5) * 260, vy: -160 - Math.random() * 260, s: Math.random() < 0.3 ? 4 : 3 });
+      ripples.push({ x, r: 8, a: 1 }, { x, r: 2, a: 0.8, delay: 0.15 });
+    };
+    const draw = dt => {
+      const surf = sc.surf, P = ppm();
+      // sky + clouds (Sea.draw)
+      if (surf > 0) {
+        const sky = ctx.createLinearGradient(0, 0, 0, surf); sky.addColorStop(0, "#93d5e6"); sky.addColorStop(1, "#dbf0f1");
+        ctx.fillStyle = sky; ctx.fillRect(0, 0, w, surf);
+        ctx.fillStyle = "#ffffffcc";
+        for (const c of clouds) {
+          c.x += c.v * dt / w; if (c.x > 1.15) c.x = -0.15;
+          const x = Math.round(c.x * (w + 120) - 60), y = Math.round(c.y * surf), s = c.s;
+          ctx.fillRect(x, y, 60 * s, 12 * s); ctx.fillRect(x + 12 * s, y - 10 * s, 34 * s, 10 * s);
+        }
+      }
+      // water (Sea.draw: depth-coloured gradient, light rays, pixel wave)
+      const top = Math.max(0, surf);
+      const g = ctx.createLinearGradient(0, top, 0, h);
+      g.addColorStop(0, rgb(seaColor(Math.max(0, (top - surf) / P)))); g.addColorStop(1, rgb(seaColor(Math.max(0, (h - surf) / P))));
+      ctx.fillStyle = g; ctx.fillRect(0, top, w, h - top);
+      ctx.globalAlpha = 0.08; ctx.fillStyle = "#ffffff";
+      for (let k = 0; k < 5; k++) {
+        const x = (k + 0.5) * w / 5 + Math.sin(t * 0.4 + k) * 20;
+        ctx.beginPath(); ctx.moveTo(x - 14, top); ctx.lineTo(x + 14, top); ctx.lineTo(x + 70, h); ctx.lineTo(x - 30, h); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      // bubbles trail the sinking krill
+      ctx.strokeStyle = "#e8f1ff";
+      bubbles = bubbles.filter(b => { b.y -= 40 * dt; b.x += Math.sin(t * 3 + b.r) * 0.3; b.a -= dt * 0.6; if (b.a <= 0 || b.y < surf) return false; ctx.globalAlpha = b.a * 0.7; ctx.strokeRect(Math.round(b.x), Math.round(b.y), b.r * 2, b.r * 2); return true; });
+      ctx.globalAlpha = 1;
+      // krill (drawn before the wave so it sits "in" the water line)
+      const S = size(), img = SKIN_IMG[state.skin] || SKIN_IMG.red, bob = phase === "perch" ? Math.sin(t * 1.6) * 3 : 0;
+      if (skinReady(img)) {
+        ctx.save(); ctx.translate(Math.round(w / 2), Math.round(sc.ky + bob)); ctx.rotate(sc.tilt + (phase === "perch" ? Math.sin(t * 1.2) * 0.05 : 0));
+        const squash = 1 + Math.sin(t * 6) * 0.03; ctx.drawImage(img, -S / 2, -S / 2 * squash, S, S * squash); ctx.restore();
+      }
+      ctx.fillStyle = "#4fa6c8";
+      for (let x = 0; x < w; x += 8) ctx.fillRect(x, surf - 2 + Math.round(Math.sin(x / 30 + t * 2) * 2), 8, 4);
+      // ripples and droplets from the landing
+      ripples = ripples.filter(r => {
+        if (r.delay > 0) { r.delay -= dt; return true; }
+        r.r += 140 * dt; r.a -= dt * 1.1; if (r.a <= 0) return false;
+        ctx.globalAlpha = r.a; ctx.strokeStyle = "#dbf0f1"; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.ellipse(r.x, surf, r.r, r.r * 0.22, 0, 0, Math.PI * 2); ctx.stroke(); ctx.lineWidth = 1; return true;
+      });
+      ctx.globalAlpha = 1; ctx.fillStyle = "#dbf0f1";
+      drops = drops.filter(d => { d.vy += 900 * dt; d.x += d.vx * dt; d.y += d.vy * dt; if (d.y > surf + 4) return false; ctx.fillRect(Math.round(d.x), Math.round(d.y), d.s, d.s); return true; });
+    };
+    const step = () => {
+      const k = t - t0;
+      if (phase === "fall") {
+        const f = Math.min(1, k / 0.55); sc.ky = from.ky + (sc.surf - from.ky) * f * f; sc.tilt = 0.35 * f;
+        if (f >= 1) { phase = "dip"; t0 = t; from = { ky: sc.ky }; splashAt(w / 2, sc.surf); }
+      } else if (phase === "dip") {
+        const f = Math.min(1, k / 0.45); sc.ky = from.ky + h * 0.13 * out(f); sc.tilt = 0.35 * (1 - f);
+        if (Math.random() < 0.5) bubbles.push({ x: w / 2 - 20 + Math.random() * 40, y: sc.ky, r: 1 + Math.random() * 3, a: 1 });
+        if (f >= 1) { phase = "buoy"; t0 = t; from = { ky: sc.ky }; }
+      } else if (phase === "buoy") {
+        const f = Math.min(1, k / 0.6); sc.ky = from.ky - h * 0.07 * ease(f); sc.tilt = -0.12 * Math.sin(f * Math.PI);
+        if (f >= 1) { phase = "sink"; t0 = t; from = { ky: sc.ky, surf: sc.surf }; sfx("blub"); }
+      } else if (phase === "sink") {
+        const f = Math.min(1, k / 1.6), e = ease(f), Y = subY(), endSurf = Y - endDepth() * ppm();
+        sc.ky = from.ky + (Y - from.ky) * e; sc.surf = from.surf + (endSurf - from.surf) * e; sc.tilt = 0.2 * Math.sin(f * Math.PI);
+        if (Math.random() < 0.35) bubbles.push({ x: w / 2 - 26 + Math.random() * 6, y: sc.ky + 4, r: 1 + Math.random() * 3, a: 1 });
+        if (f >= 1 && !done) {
+          done = true;
+          sea.depth = endDepth(); sea.target = state.depth; // the Sea floats the krill back up from here
+          splash.classList.add("gone"); setTimeout(() => splash.remove(), 520);
+        }
+      }
+    };
+    const loop = now => {
+      if (!splash.isConnected) return;
+      const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now; t += dt;
+      step(); draw(dt); requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+    const go = splash.querySelector(".sp-start");
+    setTimeout(() => splash.classList.add("ready"), sea.reduced ? 0 : 1100);
+    go.addEventListener("click", () => {
+      splash.classList.add("sinking");
+      if (sea.reduced) { splash.classList.add("gone"); setTimeout(() => splash.remove(), 520); return; }
+      phase = "fall"; t0 = t; from = { ky: sc.ky };
+    }, { once: true });
+  }
+}
 
 if (/[?&]test\b/.test(location.search)) {
   window.__krillComm = window.__econDive = { get state() { return state; }, weeks: WEEKS, current: () => state.round && viewQuestion(WEEKS, state.round), answer, next, begin, home: renderHome, daily: () => { startDaily(state, WEEKS); renderQuestion(); }, get screen() { return screen; } };

@@ -85,11 +85,10 @@ figcaption{margin-top:6px}
 .zones li.reached{border-color:var(--gold);color:var(--foam)}.zones li.reached span{color:var(--gold)}
 #hud.solid{background:#050a14f2;box-shadow:0 3px 0 #050a14aa}
 .zone-banner .creature{float:right;margin:0 0 4px 10px;max-width:40%;height:auto}
-#hud{text-shadow:0 2px 0 #000,0 0 4px #000}
+#hud{text-shadow:0 2px 0 #000}
 .zones li span{white-space:nowrap}
 /* boss question */
-#card.boss{border-color:var(--pink);background:#1c0812f0;box-shadow:0 0 0 3px #ff5d8f33,0 -6px 0 #050a14aa;animation:boss-pulse 1.6s ease-in-out infinite}
-@keyframes boss-pulse{50%{box-shadow:0 0 0 6px #ff5d8f22,0 -6px 0 #050a14aa}}
+#card.boss{border-color:var(--pink);background:#1c0812f0;box-shadow:0 -6px 0 #050a14aa}
 .boss-tag{margin:0 0 8px;padding:4px 10px;border:2px solid var(--pink);color:var(--pink);background:#2a0a16;letter-spacing:1px;display:inline-block}
 @media (prefers-reduced-motion:reduce){#card.boss{animation:none}}
 /* daily dive */
@@ -115,8 +114,7 @@ button.daily:hover{background:#2a2510}
 .skin span{color:var(--muted);font-size:.75rem}
 .skin.on{border:2px solid var(--cyan);background:#10294a}.skin.on span{color:var(--cyan)}
 .skin:disabled{opacity:.6;cursor:default}.skin:disabled img{filter:brightness(0) opacity(.45)}
-.skin-glow:not(:disabled) img{filter:hue-rotate(180deg) drop-shadow(0 0 6px #4de3ff)}
-.skin-legend:not(:disabled) img{filter:drop-shadow(0 0 6px #ffd166)}
+.skin-glow:not(:disabled) img{filter:hue-rotate(180deg)}
 .skin-ghost:not(:disabled) img{opacity:.8}
 @media (max-width:420px){.treasure{grid-template-columns:repeat(4,1fr)}.treasure li{font-size:.7rem}}
 /* no-math mode */
@@ -167,3 +165,37 @@ button.daily:hover{background:#12264a}
 .nm-btn{position:relative}
 .nm-btn::after{content:attr(data-tip);position:absolute;left:50%;top:calc(100% + 8px);transform:translateX(-50%);padding:4px 8px;background:#050a14;border:2px solid var(--cyan);color:var(--foam);font-size:.85rem;letter-spacing:1px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .12s}
 .nm-btn:hover::after,.nm-btn:focus-visible::after{opacity:1}
+.sp-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* Loading screen: the game's sky with drifting clouds; START sinks the camera into the sea. */
+#splash{--sea:8dvh;position:fixed;inset:0;z-index:50;overflow:hidden;font-family:var(--pixel);transition:opacity .5s}
+#splash.gone{opacity:0;pointer-events:none}
+.sp-ui{position:absolute;left:0;right:0;top:0;bottom:var(--sea);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:72px 16px 0;transition:opacity .35s}
+#splash.sinking .sp-ui{opacity:0}
+.sp-card{width:min(520px,100%);padding:22px 20px 18px;background:#08142aeb;border:3px solid var(--cyan);box-shadow:6px 6px 0 #050a14aa;text-align:center;animation:sp-drop .7s cubic-bezier(.2,1.6,.4,1) both}
+.sp-card .logo{margin:0 0 4px}
+.sp-card .tag{margin:0 0 14px;color:var(--muted);font-size:.95rem;letter-spacing:1px}
+.sp-start{margin:0;font-family:var(--pixel);cursor:pointer;opacity:0;transform:translateY(8px);transition:opacity .25s,transform .25s;pointer-events:none}
+#splash.ready .sp-start{opacity:1;transform:none;pointer-events:auto}
+.sp-start:active{transform:translateY(2px)}
+.sp-note{position:absolute;left:0;right:0;bottom:0;height:var(--sea);display:flex;align-items:center;justify-content:center;margin:0;padding:0 24px env(safe-area-inset-bottom);line-height:1.3;color:var(--foam);font-size:1rem;letter-spacing:1px;text-align:center;text-shadow:2px 2px 0 #050a14;transition:opacity .35s}
+#splash.sinking .sp-note{opacity:0}
+@keyframes sp-drop{from{opacity:0;transform:translateY(-24px)}}
+@media (prefers-reduced-motion:reduce){.sp-card{animation:none}}
+/* HUD title uses the same logo treatment as the home card; crisp pixel outline instead of a blurred glow. */
+#hud{text-shadow:1px 1px 0 #050a14,-1px -1px 0 #050a14,1px -1px 0 #050a14,-1px 1px 0 #050a14,0 2px 0 #050a14}
+#hud .hud-logo{color:var(--foam);letter-spacing:2px;text-shadow:2px 0 var(--pink),-2px 0 var(--cyan),0 2px 0 #050a14}
+#hud .hud-logo em{font-style:normal;color:var(--gold);margin-left:4px}
+#hud span{text-shadow:1px 1px 0 #050a14}
+html:has(#splash){overflow:hidden}
+@media (max-width:600px){#splash{--sea:max(112px,14dvh)}.sp-note{font-size:1.05rem}}
+/* Hover: the cyan-outlined buttons and the lecture list get a yellow outline (mouse and trackpad only). */
+@media (hover:hover){
+  .quiet:hover,button.daily:hover,.week:hover{border-color:var(--gold)}
+  .primary:hover{background:#2fbfdc;border-color:#2fbfdc}
+}
+/* Logo legibility: lighter colour split on KRILL; COMM drops the split for a clean, solid shadow. */
+.logo{text-shadow:2px 0 var(--pink),-2px 0 var(--cyan)}
+.logo span{text-shadow:3px 3px 0 #050a14}
+#hud .hud-logo{text-shadow:1px 0 var(--pink),-1px 0 var(--cyan),0 2px 0 #050a14}
+#hud .hud-logo em{text-shadow:2px 2px 0 #050a14}
+.primary:active{background:#25a6c0;border-color:#25a6c0;transform:translateY(1px)}

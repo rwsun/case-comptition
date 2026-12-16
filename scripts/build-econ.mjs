@@ -27,9 +27,16 @@ const css = (await read('style.css')).replace("url('../public/assets/vt323-latin
 let html = await read('index.html');
 html = html.replace('<link rel="stylesheet" href="style.css">', `<style>\n${css}</style>`)
   .replace('<script type="module" src="app.mjs"></script>', `<script>\n"use strict";\n${parts.join('\n')}\n</script>`);
-// Inline the krill art (costumes and favicon) so the page needs no other files.
+// Inline the krill art (costumes and favicon) so the page needs no other files. The pixel SVGs are one
+// <path> per run of pixels; merging runs by colour and skipping base64 cuts them to about a third.
+const packSvg = svg => {
+  const runs = new Map();
+  const body = svg.replace(/<path fill="([^"]+)" d="([^"]+)"\/>/g, (_, fill, d) => { runs.set(fill, (runs.get(fill) || '') + d); return ''; });
+  const merged = body.replace('</svg>', [...runs].map(([fill, d]) => `<path fill="${fill}" d="${d}"/>`).join('') + '</svg>');
+  return 'data:image/svg+xml,' + merged.replace(/\s*\n\s*/g, '').replace(/"/g, "'").replace(/%/g, '%25').replace(/#/g, '%23').replace(/</g, '%3C').replace(/>/g, '%3E');
+};
 for (const name of new Set(html.match(/\.\.\/public\/assets\/[\w-]+\.svg/g) || [])) {
-  const uri = 'data:image/svg+xml;base64,' + (await readFile(new URL('../public/assets/' + name.split('/').pop(), import.meta.url))).toString('base64');
+  const uri = packSvg(await readFile(new URL('../public/assets/' + name.split('/').pop(), import.meta.url), 'utf8'));
   html = html.split(name).join(uri);
 }
 if (html.includes('../public/assets/')) throw new Error('A local asset path was left in the bundle');
