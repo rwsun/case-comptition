@@ -315,7 +315,7 @@ function currentWeekIndex() {
 }
 
 const muteIcon = () => `<button class="hud-btn" data-hud="mute" aria-label="${muted ? "Turn sound on" : "Turn sound off"}" aria-pressed="${muted}">${muted ? "♪×" : "♪"}</button>`;
-const nmBtn = () => screen !== "home" ? "" : `<button class="hud-btn nm-btn ${state.nomath ? "on" : ""}" data-hud="nomath" aria-pressed="${!!state.nomath}" aria-label="No-math mode"><span class="nm-switch" aria-hidden="true"></span>NO MATH</button>`;
+const nmBtn = () => screen !== "home" ? "" : `<button class="hud-btn nm-btn ${state.nomath ? "on" : ""}" data-hud="nomath" aria-pressed="${!!state.nomath}" aria-label="Treadmill mode: no math" data-tip="No math!"><span class="nm-switch" aria-hidden="true"></span>TREADMILL</button>`;
 const homeBtn = () => screen === "home" ? "" : `<button class="hud-btn" data-hud="home" aria-label="Back to the main screen">⌂<span class="hb-label"> Home</span></button>`;
 
 function setHud() {

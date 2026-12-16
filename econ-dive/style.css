@@ -71,7 +71,7 @@ figcaption{margin-top:6px}
   .qtable{margin-left:auto;margin-right:auto}
   .options,.weeks,.missed,.rules,.feedback{text-align:left}
   .feedback{max-width:600px;margin-left:auto;margin-right:auto}
-  .primary,.quiet{max-width:480px;margin-left:auto;margin-right:auto}
+  .primary,.quiet,.daily{max-width:480px;margin-left:auto;margin-right:auto}
 }
 #hud .hud-week b{white-space:nowrap}
 @media (max-width:480px){.hb-label{display:none}.hud-btn{padding:4px 7px}}
@@ -161,5 +161,9 @@ button.daily:hover{background:#12264a}
 .nm-btn.on{border-color:var(--green);color:var(--green)}
 .nm-btn.on .nm-switch{border-color:var(--green)}.nm-btn.on .nm-switch::after{left:12px;background:var(--green)}
 .nm-mark{font-family:var(--pixel);font-size:.75rem;color:var(--green);border:1px solid var(--green);padding:0 3px;margin-right:6px}
-.daily{max-width:480px;margin-left:auto;margin-right:auto}
+.daily{margin-left:auto;margin-right:auto}
 .wk-head{list-style:none;margin:14px 0 4px;color:var(--muted);font-family:var(--pixel);font-size:.85rem;letter-spacing:2px}
+/* Hover pop-up on the Treadmill switch. */
+.nm-btn{position:relative}
+.nm-btn::after{content:attr(data-tip);position:absolute;left:50%;top:calc(100% + 8px);transform:translateX(-50%);padding:4px 8px;background:#050a14;border:2px solid var(--cyan);color:var(--foam);font-size:.85rem;letter-spacing:1px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .12s}
+.nm-btn:hover::after,.nm-btn:focus-visible::after{opacity:1}
