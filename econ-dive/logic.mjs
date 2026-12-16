@@ -52,7 +52,7 @@ export const SKINS = [
 ];
 export const skinUnlocked = (state, id) => { const k = SKINS.find(x => x.id === id); return !!k && state.best >= k.m; };
 
-// Daily dive: 5 questions from every unlocked week, picked by the date so each day is new.
+// Daily dive: 5 questions from every week, picked by the date so each day is new.
 export const DAILY_SIZE = 5;
 export const dayKey = (date = new Date()) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 const prevDay = key => new Date(Date.parse(key + "T12:00:00Z") - 86400000).toISOString().slice(0, 10);
@@ -69,7 +69,7 @@ export function dailyStreak(state, today = dayKey()) {
 export function startDaily(state, weeks, today = dayKey()) {
   if (state.daily && state.daily.last === today) throw new Error("Today's daily dive is done");
   const rng = seededRng("krillcomm-daily-" + today), pool = [];
-  for (let w = 0; w <= Math.min(state.unlocked, weeks.length - 1); w++) weeks[w].slots.forEach((_, slot) => pool.push({ w, slot }));
+  weeks.forEach((week, w) => week.slots.forEach((_, slot) => pool.push({ w, slot })));
   const items = shuffled(pool, rng).slice(0, DAILY_SIZE).map(({ w, slot }) => {
     const variants = weeks[w].slots[slot], variant = Math.floor(rng() * variants.length);
     return { week: w, slot, variant, perm: variants[variant].a != null ? [0, 1, 2, 3] : shuffled([0, 1, 2, 3], rng) };
@@ -79,7 +79,7 @@ export function startDaily(state, weeks, today = dayKey()) {
 }
 
 export function freshState() {
-  return { v: 1, unlocked: 0, cleared: {}, treasure: {}, skin: "red", daily: null, depth: 0, best: 0, combo: 0, last: {}, attempts: {}, round: null, stats: { answered: 0, correct: 0 } };
+  return { v: 1, cleared: {}, treasure: {}, skin: "red", daily: null, depth: 0, best: 0, combo: 0, last: {}, attempts: {}, round: null, stats: { answered: 0, correct: 0 } };
 }
 
 export function loadState(storage) {
@@ -201,7 +201,7 @@ export function roundComplete(state) {
   return !!state.round && state.round.answers.length === state.round.items.length;
 }
 
-// Close a finished round: 10/10 unlocks the next week; anything less repeats the week with new variants.
+// Close a finished round: 10/10 clears the week (every week is always open); anything less repeats the week with new variants.
 export function finishRound(state, weeks) {
   const round = state.round;
   if (!round || round.answers.length !== round.items.length) throw new Error("Round is not finished");
@@ -222,7 +222,6 @@ export function finishRound(state, weeks) {
     if (!state.treasure[week.id] && TREASURES[week.id]) treasure = { week: week.id, ...TREASURES[week.id] };
     state.treasure[week.id] = true;
     state.cleared[week.id] = true;
-    state.unlocked = Math.max(state.unlocked, Math.min(round.week + 1, weeks.length - 1));
   } else {
     state.attempts[week.id] = (state.attempts[week.id] || 0) + 1;
   }
@@ -232,7 +231,7 @@ export function finishRound(state, weeks) {
 }
 
 export function startRound(state, weeks, weekIndex, rng = Math.random) {
-  if (weekIndex > state.unlocked) throw new Error("Week is locked");
+  if (!weeks[weekIndex]) throw new Error("No such week");
   state.round = buildRound(weeks, weekIndex, state, rng);
   return state.round;
 }

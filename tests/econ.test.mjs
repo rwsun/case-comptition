@@ -70,15 +70,15 @@ test('grading: correct sinks most, near rises a little, far rises more', () => {
   assert.equal(state.depth, Math.max(0, before + DEPTH_STEP.far));
 });
 
-test('round logic: all 10 right moves to the next week', () => {
+test('round logic: all 10 right clears the week and points to the next one; every week is open', () => {
   const state = freshState(), rng = seeded(11);
   const { summary } = playRound(state, 0, rng, right);
   assert.equal(summary.passed, true);
   assert.equal(summary.score, 10);
-  assert.equal(state.unlocked, 1);
   assert.equal(state.cleared[12], true);
   assert.equal(summary.nextWeek, 1);
-  assert.throws(() => startRound(state, WEEKS, 2, rng), /locked/);
+  for (let w = 0; w < WEEKS.length; w++) assert.equal(startRound(freshState(), WEEKS, w, rng).week, w, 'a fresh player can start any week');
+  assert.throws(() => startRound(state, WEEKS, WEEKS.length, rng), /No such week/);
 });
 
 test('round logic: one wrong repeats the week with different questions on the same concepts', () => {
@@ -89,7 +89,7 @@ test('round logic: one wrong repeats the week with different questions on the sa
   assert.equal(first.summary.score, 9);
   assert.equal(first.summary.missed.length, 1);
   assert.equal(first.summary.nextWeek, 0);
-  assert.equal(state.unlocked, 0);
+  assert.equal(state.cleared[12], undefined);
   const slots = ids => ids.map(id => id.split('-').slice(0, 2).join('-')).sort();
   for (let attempt = 0; attempt < 20; attempt++) {
     const prev = playRound(state, 0, rng, wrongOnce);
@@ -197,7 +197,7 @@ test('depth zones: each zone is announced once, the first time the sub passes it
 
 test('boss question: every week round ends on its hardest concept, and beating it sinks a bonus', () => {
   for (let w = 0; w < WEEKS.length; w++) {
-    const state = freshState(); state.unlocked = WEEKS.length - 1;
+    const state = freshState();
     const round = startRound(state, WEEKS, w, seeded(w + 30));
     assert.equal(round.items.length, ROUND_SIZE);
     assert.equal(round.items.at(-1).slot, bossSlot(WEEKS[w]));
@@ -222,13 +222,13 @@ test('treasure: a perfect round drops the week treasure once; old saves get trea
   assert.deepEqual(loaded.treasure, { 12: true, 13: true });
 });
 
-test('daily dive: 5 questions from unlocked weeks, same for a given day, once a day, with a streak', () => {
-  const state = freshState(); state.unlocked = 2;
+test('daily dive: 5 questions from all weeks, same for a given day, once a day, with a streak', () => {
+  const state = freshState();
   const a = startDaily(state, WEEKS, '2026-12-14');
   assert.equal(a.items.length, DAILY_SIZE);
-  assert.ok(a.items.every(i => i.week <= 2));
+  assert.ok(a.items.every(i => i.week >= 0 && i.week < WEEKS.length));
   assert.equal(new Set(a.items.map(i => i.week + '-' + i.slot)).size, DAILY_SIZE);
-  const again = startDaily({ ...freshState(), unlocked: 2 }, WEEKS, '2026-12-14');
+  const again = startDaily(freshState(), WEEKS, '2026-12-14');
   assert.deepEqual(again.items, a.items, 'same day, same questions');
   const play = day => { startDaily(state, WEEKS, day); for (let k = 0; k < DAILY_SIZE; k++) { answerCurrent(state, WEEKS, viewQuestion(WEEKS, state.round).correct); advance(state); } return finishRound(state, WEEKS); };
   state.round = null;
@@ -239,7 +239,7 @@ test('daily dive: 5 questions from unlocked weeks, same for a given day, once a 
   assert.equal(dailyStreak(state, '2026-12-17'), 0, 'a missed day breaks it');
   assert.equal(play('2026-12-18').streak, 1);
   assert.equal(state.daily.bestStreak, 2);
-  assert.equal(state.unlocked, 2, 'the daily dive never unlocks weeks');
+  assert.deepEqual(state.cleared, {}, 'the daily dive never clears weeks');
   assert.equal(seededRng('x')(), seededRng('x')());
 });
 

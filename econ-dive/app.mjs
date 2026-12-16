@@ -302,8 +302,8 @@ const weekLabel = w => w.id === 19 ? "LECTURE 19" : `WEEK ${w.id}`;
 let screen = "home", lastResult = null, lastSummary = null;
 
 function currentWeekIndex() {
-  for (let k = 0; k <= state.unlocked; k++) if (!state.cleared[WEEKS[k].id]) return k;
-  return state.unlocked;
+  const k = WEEKS.findIndex(w => !state.cleared[w.id]);
+  return k < 0 ? 0 : k;
 }
 
 const muteIcon = () => `<button class="hud-btn" data-hud="mute" aria-label="${muted ? "Turn sound on" : "Turn sound off"}" aria-pressed="${muted}">${muted ? "♪×" : "♪"}</button>`;
@@ -332,7 +332,7 @@ function renderHome() {
   const today = dayKey(), streak = dailyStreak(state, today), doneToday = state.daily?.last === today;
   const daily = doneToday
     ? `<div class="daily done-today"><p class="daily-title">☀ DAILY DIVE · DONE TODAY · ${state.daily.score}/${state.daily.total}</p><p class="explain">🔥 ${streak}-day streak. A new dive opens tomorrow.</p></div>`
-    : `<button class="daily" data-go="daily"><span class="daily-title">☀ DAILY DIVE · ${DAILY_SIZE} questions from every week you've unlocked</span><span class="explain">${streak ? `🔥 ${streak}-day streak. Dive today to keep it.` : "Start a streak: one dive a day."}</span></button>`;
+    : `<button class="daily" data-go="daily"><span class="daily-title">☀ DAILY DIVE · ${DAILY_SIZE} questions mixed from every week</span><span class="explain">${streak ? `🔥 ${streak}-day streak. Dive today to keep it.` : "Start a streak: one dive a day."}</span></button>`;
   const skinPick = SKINS.map(k => {
     const open = skinUnlocked(state, k.id);
     return `<button class="skin ${state.skin === k.id ? "on" : ""} skin-${k.id}" data-skin="${k.id}" ${open ? "" : "disabled"} aria-pressed="${state.skin === k.id}">
@@ -347,8 +347,8 @@ function renderHome() {
     <p class="tag">COMM 171 · Lectures 12–19 · post-midterm final review</p>
     ${resume}${start}${daily}
     <ul class="weeks">${WEEKS.map((w, k) => {
-      const locked = k > state.unlocked, done = state.cleared[w.id];
-      return `<li><button class="week ${done ? "cleared" : ""}" data-week="${k}" ${locked ? "disabled" : ""}><span class="wk">${weekLabel(w)}</span><span class="wt">${escapeHtml(w.title)}</span><span class="ws">${done ? "✓" : locked ? "🔒" : "▶"}</span></button></li>`;
+      const done = state.cleared[w.id];
+      return `<li><button class="week ${done ? "cleared" : ""}" data-week="${k}"><span class="wk">${weekLabel(w)}</span><span class="wt">${escapeHtml(w.title)}</span><span class="ws">${done ? "✓" : "▶"}</span></button></li>`;
     }).join("")}</ul>
     <p class="qmeta">TREASURE · ${Object.keys(TREASURES).filter(id => state.treasure[id]).length}/${WEEKS.length} · a perfect round on a week finds its treasure</p>
     <ul class="treasure">${treasures}</ul>
@@ -358,9 +358,9 @@ function renderHome() {
     <ul class="zones">${ZONES.map(z => state.best >= z.m ? `<li class="reached"><b>${escapeHtml(z.name)}</b><span>${metres(z.m)}</span></li>` : `<li><b>???</b><span>${metres(z.m)}</span></li>`).join("")}</ul>
     <details class="rules"><summary>How it works</summary>
       <p>Rounds of 10 questions on one week. Right answers sink you ${DEPTH_STEP.correct} m, and every right answer in a row sinks ${COMBO.step} m more (combo dive, up to +${COMBO.step * COMBO.cap} m). A near miss rises ${-DEPTH_STEP.near} m; a far-off answer rises ${-DEPTH_STEP.far} m.</p>
-      <p>Get all 10 right to unlock the next week and find its treasure. Miss any and the week repeats with different questions on the same concepts.</p>
+      <p>Every week is open: start anywhere. Get all 10 right to clear a week and find its treasure. Miss any and the week repeats with different questions on the same concepts.</p>
       <p>Question 10 is the boss: the week's hardest concept. Beat it for a ${BOSS_BONUS} m bonus.</p>
-      <p>The daily dive mixes ${DAILY_SIZE} questions from every week you've unlocked. Play one a day to keep your streak.</p>
+      <p>The daily dive mixes ${DAILY_SIZE} questions from every week. Play one a day to keep your streak.</p>
       <p>Progress saves on this device. Keys: 1–4 or A–D to answer, Enter for next.</p></details>
     <button class="text-button" data-go="reset">Reset progress</button>`);
 }
@@ -458,7 +458,7 @@ function renderRoundEnd(s) {
       <button class="quiet" data-go="home">Week map</button>`);
   } else {
     show(`<h2 class="big">${s.score}/${s.total}</h2>
-      <p>You need 10/10 to go deeper. ${weekLabel(w)} repeats with different questions on the same concepts.</p>
+      <p>You need 10/10 to clear ${weekLabel(w)}. Retry it with different questions on the same concepts, or pick any other week.</p>
       <p class="qmeta">REVIEW WHAT YOU MISSED</p>
       <ul class="missed">${s.missed.map(v => `<li><p>${escapeHtml(v.text)}</p><p class="answer">${escapeHtml(v.options[v.correct])}</p><p class="explain">${escapeHtml(v.explanation)}</p></li>`).join("")}</ul>
       <button class="primary" data-week="${s.nextWeek}">Retry ${weekLabel(w)} with new questions ▼</button>

@@ -661,10 +661,10 @@ const W14 = [
       o: ["Households spend more on domestic air travel", "A family sells its 2018 car to another family",
           "More parents stay home to raise their children instead of using paid childcare", "Households buy more imported phones"], n: [3],
       e: "Domestic air travel is new domestic production. Used cars were counted when made, home care is unpaid, and imports are subtracted." },
-    { q: "Which of the following is NOT counted in this year’s GDP?",
-      o: ["Mila sells her used 2019 laptop to a friend", "A Canadian brewery exports beer to the U.S.",
-          "A Montreal bakery sells bread to customers", "The province pays nurses’ salaries"], n: [2],
-      e: "A used good was counted in the year it was made. Exports, final sales and government-paid services are all in GDP." },
+    { q: "Which of the following should NOT be included in Canada’s GDP calculations?",
+      o: ["A Halden hospital’s spending on gloves and syringes used in patient care", "A Canadian brewery exports beer to the U.S.",
+          "A Montreal bakery sells bread to local customers", "Households buy groceries at their local farmers’ market"], n: [1],
+      e: "Gloves and syringes are intermediate goods used up in hospital care, which is already counted. Exports and final sales count." },
   ],
   [ // 6 · price indexes (P14 Q12, Q17)
     { q: "Which indicator does this formula represent? (Cost of the market basket of a typical urban family in a given year ÷ cost of that basket in the base year) × 100",
@@ -767,10 +767,11 @@ const W15 = [
       o: ["A discouraged worker, not counted in the labor force", "Unemployed, because he wants a job",
           "Underemployed, because he works fewer hours than he wants", "Frictionally unemployed"], n: [1],
       e: "He is not actively searching, so he is outside the labor force and not in the unemployment rate: a discouraged worker." },
-    { q: "Why can the official unemployment rate understate how hard it is to find a job?",
-      o: ["Discouraged workers and underemployed part-timers are not counted as unemployed", "Students are counted as unemployed",
-          "Retirees are counted in the labor force", "Part-time workers are counted as unemployed"], n: [1],
-      e: "Discouraged workers have left the labor force and part-timers wanting more hours count as employed, so neither shows up." },
+    { q: "Which of the following people is a discouraged worker?",
+      o: ["A graduate in Halden who sent out 50 résumés, then stopped applying because “no one is hiring”",
+          "A parent who paused their job search for a month because of childcare issues",
+          "A part-time cashier who wants a full-time job", "A worker who quit to look for a job closer to home and is still searching"], n: [1],
+      e: "A discouraged worker wants a job but stopped looking because they believe none is available. The searching worker is unemployed." },
   ],
   [ // 4 · frictional unemployment (P15 Q6)
     { q: "Jasmine recently moved to Florida because she loves the warm climate. Being new to the area, she will spend a few weeks looking for a new job. This is an example of:",
@@ -1015,20 +1016,21 @@ const W16 = [
       g: { t: "adas", from: "rec", sras: 1 },
       e: "Lower nominal wages cut production costs at every price level, so SRAS shifts right. It is a shift, not a movement." },
   ],
-  [ // 10 · demand shocks vs supply shocks
-    { q: "Which shock moves the aggregate price level and real GDP in OPPOSITE directions?",
-      o: ["A supply shock", "A demand shock", "Either kind of shock", "Neither kind of shock"], n: [1],
-      e: "Supply shocks move the economy along AD: P and Y move in opposite directions. Demand shocks move along SRAS: same direction." },
-    { q: "Draw the AD–SRAS graph first. A stock market boom makes households wealthier and they spend more at every price level. In the short run:",
-      d: 1, o: ["Positive demand shock: P rises and real GDP rises", "Positive demand shock: P falls and real GDP rises",
-                "Positive supply shock: P falls and real GDP rises", "Negative demand shock: P falls and real GDP falls"], n: [1],
-      g: { t: "adas", from: "lr", ad: 1 },
-      e: "Higher spending at every P shifts AD right: the economy moves up along SRAS to higher P and higher Y." },
-    { q: "Between two years the CPI fell and real GDP fell. Which shock is consistent with both changes?",
-      o: ["A negative demand shock (AD shifts left)", "A negative supply shock (SRAS shifts left)",
-          "A positive supply shock (SRAS shifts right)", "A positive demand shock (AD shifts right)"], n: [1],
+  [ // 10 · what shifts AD and SRAS (2022 Q11, 2024 Q11, 2022 Q4)
+    { q: "Which shock would cause a rightward shift in the short-run aggregate supply (SRAS) curve?",
+      o: ["A decrease in the price of oil", "An increase in nominal wages", "Any expansionary fiscal policy", "Any expansionary monetary policy"], n: [1],
+      g: { t: "adas", from: "lr", sras: 1 },
+      e: "Cheaper oil lowers production costs at every price level, so SRAS shifts right. Higher wages shift it left; policy shifts AD." },
+    { q: "Which of the following will cause the aggregate demand (AD) curve to shift to the left?",
+      o: ["A looming recession that threatens thousands of jobs across the economy", "A decrease in the aggregate price level",
+          "Expansionary monetary policy", "An increase in commodity prices"], n: [3],
       g: { t: "adas", from: "lr", ad: -1 },
-      e: "P and Y moved in the same direction (both down), so AD shifted left. A supply shock would move them in opposite directions." },
+      e: "Worried households cut spending at every price level: AD shifts left. A price-level change is a movement along AD; commodity prices shift SRAS." },
+    { q: "Stagflation involves:",
+      o: ["Inflation, unemployment and slow economic growth", "Deflation, unemployment and slow economic growth",
+          "Zero inflation, unemployment and zero economic growth", "Disinflation, unemployment and negative economic growth"], n: [3],
+      g: { t: "adas", from: "lr", sras: -1 },
+      e: "Stagflation is rising prices with falling output and rising unemployment, typically from a negative supply shock (SRAS shifts left)." },
   ],
 ];
 
@@ -1322,19 +1324,19 @@ const W18 = [
       g: { t: "adas", from: "rec", ad: "toYP" },
       e: "A recessionary gap calls for more AD: buying bonds shifts MS right, lowers r and raises I and C." },
   ],
-  [ // 10 · fiscal vs monetary tools
-    { q: "Which of the following is monetary policy rather than fiscal policy?",
-      o: ["The central bank buys government bonds to lower interest rates", "The government cuts income taxes",
-          "The government spends more on highways", "The government extends unemployment benefits"], n: [1],
-      e: "Monetary policy is run by the central bank through the money supply and interest rates. Taxes, spending and transfers are fiscal." },
-    { q: "Both an increase in government purchases and a cut in interest rates by the central bank:",
-      o: ["Shift AD to the right", "Shift SRAS to the right", "Shift AD to the left", "Shift LRAS to the right"], n: [1],
-      g: { t: "adas", from: "rec", ad: 1 },
-      e: "Fiscal expansion raises G directly; monetary expansion lowers r, raising I and C. Either way AD shifts right." },
-    { q: "Who makes monetary policy in Canada, and with which main tool?",
-      o: ["The Bank of Canada, by moving the interest rate through the money supply", "Parliament, by changing taxes and spending",
-          "The Bank of Canada, by setting tax rates", "Commercial banks, by setting their own interest rates"], n: [2],
-      e: "The central bank (Bank of Canada; the Fed in the U.S.) conducts monetary policy by moving the interest rate." },
+  [ // 10 · naming monetary policy and using it on output gaps
+    { q: "Central bank actions that raise interest rates in order to reduce aggregate demand are referred to as:",
+      o: ["Contractionary monetary policy", "Expansionary monetary policy", "Contractionary fiscal policy", "Expansionary fiscal policy"], n: [1, 2],
+      e: "The central bank sets monetary policy. Raising interest rates to cut spending is contractionary; fiscal policy uses spending and taxes." },
+    { q: "Draw the AD–SRAS–LRAS graph first. Short-run output is to the left of LRAS. Which monetary policy does the model recommend, and what does it do?",
+      d: 1, o: ["Expansionary: lower interest rates shift AD right, closing the recessionary gap", "Contractionary: higher interest rates shift AD left, closing the gap",
+                "Expansionary: lower interest rates shift SRAS right, closing the gap", "Contractionary: higher interest rates shift LRAS right"], n: [2],
+      g: { t: "adas", from: "rec", ad: "toYP" },
+      e: "Output below potential is a recessionary gap. Lower r raises investment and consumer spending, so AD shifts right toward YP." },
+    { q: "During a recessionary gap, the central bank lowers interest rates. This: (a) shifts AD to the right; (b) raises the price level; (c) raises real GDP; (d) shifts SRAS to the right.",
+      a: 1, o: ["Only (a)", "Only (a), (b) and (c)", "Only (a) and (c)", "All of (a), (b), (c) and (d)"], n: [2],
+      g: { t: "adas", from: "rec", ad: "toYP" },
+      e: "Lower r shifts AD right: the economy moves up along SRAS, so both P and Y rise. SRAS does not shift; it is not a cost change." },
   ],
 ];
 
@@ -1653,7 +1655,7 @@ const SKINS = [
 ];
 const skinUnlocked = (state, id) => { const k = SKINS.find(x => x.id === id); return !!k && state.best >= k.m; };
 
-// Daily dive: 5 questions from every unlocked week, picked by the date so each day is new.
+// Daily dive: 5 questions from every week, picked by the date so each day is new.
 const DAILY_SIZE = 5;
 const dayKey = (date = new Date()) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 const prevDay = key => new Date(Date.parse(key + "T12:00:00Z") - 86400000).toISOString().slice(0, 10);
@@ -1670,7 +1672,7 @@ function dailyStreak(state, today = dayKey()) {
 function startDaily(state, weeks, today = dayKey()) {
   if (state.daily && state.daily.last === today) throw new Error("Today's daily dive is done");
   const rng = seededRng("krillcomm-daily-" + today), pool = [];
-  for (let w = 0; w <= Math.min(state.unlocked, weeks.length - 1); w++) weeks[w].slots.forEach((_, slot) => pool.push({ w, slot }));
+  weeks.forEach((week, w) => week.slots.forEach((_, slot) => pool.push({ w, slot })));
   const items = shuffled(pool, rng).slice(0, DAILY_SIZE).map(({ w, slot }) => {
     const variants = weeks[w].slots[slot], variant = Math.floor(rng() * variants.length);
     return { week: w, slot, variant, perm: variants[variant].a != null ? [0, 1, 2, 3] : shuffled([0, 1, 2, 3], rng) };
@@ -1680,7 +1682,7 @@ function startDaily(state, weeks, today = dayKey()) {
 }
 
 function freshState() {
-  return { v: 1, unlocked: 0, cleared: {}, treasure: {}, skin: "red", daily: null, depth: 0, best: 0, combo: 0, last: {}, attempts: {}, round: null, stats: { answered: 0, correct: 0 } };
+  return { v: 1, cleared: {}, treasure: {}, skin: "red", daily: null, depth: 0, best: 0, combo: 0, last: {}, attempts: {}, round: null, stats: { answered: 0, correct: 0 } };
 }
 
 function loadState(storage) {
@@ -1802,7 +1804,7 @@ function roundComplete(state) {
   return !!state.round && state.round.answers.length === state.round.items.length;
 }
 
-// Close a finished round: 10/10 unlocks the next week; anything less repeats the week with new variants.
+// Close a finished round: 10/10 clears the week (every week is always open); anything less repeats the week with new variants.
 function finishRound(state, weeks) {
   const round = state.round;
   if (!round || round.answers.length !== round.items.length) throw new Error("Round is not finished");
@@ -1823,7 +1825,6 @@ function finishRound(state, weeks) {
     if (!state.treasure[week.id] && TREASURES[week.id]) treasure = { week: week.id, ...TREASURES[week.id] };
     state.treasure[week.id] = true;
     state.cleared[week.id] = true;
-    state.unlocked = Math.max(state.unlocked, Math.min(round.week + 1, weeks.length - 1));
   } else {
     state.attempts[week.id] = (state.attempts[week.id] || 0) + 1;
   }
@@ -1833,7 +1834,7 @@ function finishRound(state, weeks) {
 }
 
 function startRound(state, weeks, weekIndex, rng = Math.random) {
-  if (weekIndex > state.unlocked) throw new Error("Week is locked");
+  if (!weeks[weekIndex]) throw new Error("No such week");
   state.round = buildRound(weeks, weekIndex, state, rng);
   return state.round;
 }
@@ -2236,8 +2237,8 @@ const weekLabel = w => w.id === 19 ? "LECTURE 19" : `WEEK ${w.id}`;
 let screen = "home", lastResult = null, lastSummary = null;
 
 function currentWeekIndex() {
-  for (let k = 0; k <= state.unlocked; k++) if (!state.cleared[WEEKS[k].id]) return k;
-  return state.unlocked;
+  const k = WEEKS.findIndex(w => !state.cleared[w.id]);
+  return k < 0 ? 0 : k;
 }
 
 const muteIcon = () => `<button class="hud-btn" data-hud="mute" aria-label="${muted ? "Turn sound on" : "Turn sound off"}" aria-pressed="${muted}">${muted ? "♪×" : "♪"}</button>`;
@@ -2266,7 +2267,7 @@ function renderHome() {
   const today = dayKey(), streak = dailyStreak(state, today), doneToday = state.daily?.last === today;
   const daily = doneToday
     ? `<div class="daily done-today"><p class="daily-title">☀ DAILY DIVE · DONE TODAY · ${state.daily.score}/${state.daily.total}</p><p class="explain">🔥 ${streak}-day streak. A new dive opens tomorrow.</p></div>`
-    : `<button class="daily" data-go="daily"><span class="daily-title">☀ DAILY DIVE · ${DAILY_SIZE} questions from every week you've unlocked</span><span class="explain">${streak ? `🔥 ${streak}-day streak. Dive today to keep it.` : "Start a streak: one dive a day."}</span></button>`;
+    : `<button class="daily" data-go="daily"><span class="daily-title">☀ DAILY DIVE · ${DAILY_SIZE} questions mixed from every week</span><span class="explain">${streak ? `🔥 ${streak}-day streak. Dive today to keep it.` : "Start a streak: one dive a day."}</span></button>`;
   const skinPick = SKINS.map(k => {
     const open = skinUnlocked(state, k.id);
     return `<button class="skin ${state.skin === k.id ? "on" : ""} skin-${k.id}" data-skin="${k.id}" ${open ? "" : "disabled"} aria-pressed="${state.skin === k.id}">
@@ -2281,8 +2282,8 @@ function renderHome() {
     <p class="tag">COMM 171 · Lectures 12–19 · post-midterm final review</p>
     ${resume}${start}${daily}
     <ul class="weeks">${WEEKS.map((w, k) => {
-      const locked = k > state.unlocked, done = state.cleared[w.id];
-      return `<li><button class="week ${done ? "cleared" : ""}" data-week="${k}" ${locked ? "disabled" : ""}><span class="wk">${weekLabel(w)}</span><span class="wt">${escapeHtml(w.title)}</span><span class="ws">${done ? "✓" : locked ? "🔒" : "▶"}</span></button></li>`;
+      const done = state.cleared[w.id];
+      return `<li><button class="week ${done ? "cleared" : ""}" data-week="${k}"><span class="wk">${weekLabel(w)}</span><span class="wt">${escapeHtml(w.title)}</span><span class="ws">${done ? "✓" : "▶"}</span></button></li>`;
     }).join("")}</ul>
     <p class="qmeta">TREASURE · ${Object.keys(TREASURES).filter(id => state.treasure[id]).length}/${WEEKS.length} · a perfect round on a week finds its treasure</p>
     <ul class="treasure">${treasures}</ul>
@@ -2292,9 +2293,9 @@ function renderHome() {
     <ul class="zones">${ZONES.map(z => state.best >= z.m ? `<li class="reached"><b>${escapeHtml(z.name)}</b><span>${metres(z.m)}</span></li>` : `<li><b>???</b><span>${metres(z.m)}</span></li>`).join("")}</ul>
     <details class="rules"><summary>How it works</summary>
       <p>Rounds of 10 questions on one week. Right answers sink you ${DEPTH_STEP.correct} m, and every right answer in a row sinks ${COMBO.step} m more (combo dive, up to +${COMBO.step * COMBO.cap} m). A near miss rises ${-DEPTH_STEP.near} m; a far-off answer rises ${-DEPTH_STEP.far} m.</p>
-      <p>Get all 10 right to unlock the next week and find its treasure. Miss any and the week repeats with different questions on the same concepts.</p>
+      <p>Every week is open: start anywhere. Get all 10 right to clear a week and find its treasure. Miss any and the week repeats with different questions on the same concepts.</p>
       <p>Question 10 is the boss: the week's hardest concept. Beat it for a ${BOSS_BONUS} m bonus.</p>
-      <p>The daily dive mixes ${DAILY_SIZE} questions from every week you've unlocked. Play one a day to keep your streak.</p>
+      <p>The daily dive mixes ${DAILY_SIZE} questions from every week. Play one a day to keep your streak.</p>
       <p>Progress saves on this device. Keys: 1–4 or A–D to answer, Enter for next.</p></details>
     <button class="text-button" data-go="reset">Reset progress</button>`);
 }
@@ -2392,7 +2393,7 @@ function renderRoundEnd(s) {
       <button class="quiet" data-go="home">Week map</button>`);
   } else {
     show(`<h2 class="big">${s.score}/${s.total}</h2>
-      <p>You need 10/10 to go deeper. ${weekLabel(w)} repeats with different questions on the same concepts.</p>
+      <p>You need 10/10 to clear ${weekLabel(w)}. Retry it with different questions on the same concepts, or pick any other week.</p>
       <p class="qmeta">REVIEW WHAT YOU MISSED</p>
       <ul class="missed">${s.missed.map(v => `<li><p>${escapeHtml(v.text)}</p><p class="answer">${escapeHtml(v.options[v.correct])}</p><p class="explain">${escapeHtml(v.explanation)}</p></li>`).join("")}</ul>
       <button class="primary" data-week="${s.nextWeek}">Retry ${weekLabel(w)} with new questions ▼</button>
