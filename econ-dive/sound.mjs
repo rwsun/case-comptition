@@ -14,6 +14,7 @@ export const SOUND_CUES = {
   big: [{ from: 80, to: 45, duration: .6, volume: .38 }, { noise: true, duration: .7, lowpass: 900, sweep: 200, volume: .18, delay: .02 }, { from: 523, duration: .4, volume: .09, type: 'triangle', delay: .15 }],
   krillion: [{ from: 60, to: 40, duration: 1.2, volume: .34 }, ...[784, 988, 1175, 1568].map((from, i) => ({ from, duration: .7, volume: .15, type: 'triangle', lowpass: 3000, delay: i * .13 })), { noise: true, duration: 1.4, lowpass: 2500, highpass: 1200, volume: .05, delay: .3 }],
   miss: [{ from: 220, to: 52, duration: .7, volume: .24 }, { noise: true, duration: .5, lowpass: 400, volume: .14, delay: .05 }],
+  tap: [{ from: 640, to: 430, duration: .06, attack: .002, volume: .14, type: 'triangle', lowpass: 2400 }, { noise: true, duration: .03, lowpass: 2000, highpass: 900, volume: .04 }],
   tick: [{ from: 880, duration: .07, volume: .16 }, { from: 880, duration: .05, volume: .06, delay: .12 }],
   surface: [{ noise: true, duration: 1.6, lowpass: 300, sweep: 3000, volume: .16 }, { from: 80, to: 600, duration: 1.5, volume: .08 }],
 };

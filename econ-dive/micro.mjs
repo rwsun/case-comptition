@@ -554,7 +554,7 @@ const M5 = [
   [ // 10 · long-run adjustment, fill in the blanks (2025 Q18.3, mock Q18.3)
     { q: "Complete the sentence: “In response to economic profits, firms will ___, the market supply curve will shift ___, and the price will move ___ until each firm earns ___ profit.”",
       o: ["enter; rightward; down; zero", "exit; leftward; up; zero", "enter; rightward; up; positive", "enter; leftward; down; zero"], n: [3],
-      e: "Profits → entry → market supply shifts right → the price falls until it equals minimum ATC: zero economic profit." },
+      e: "Profits attract entry, market supply shifts right, and the price falls until it equals minimum ATC: zero economic profit." },
     { q: "Farms left the milk market after demand fell, and it settled at zero profit. Years later demand returns to its original level. In the long run, farms will:",
       o: ["Enter the market", "Exit the market", "Neither enter nor exit", "Shut down temporarily"], n: [1],
       e: "Higher demand lifts the price above min ATC: profits. Profits attract entry until the price is back at minimum ATC." },
