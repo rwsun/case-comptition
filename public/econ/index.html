@@ -3246,13 +3246,6 @@ function renderHome() {
     <div class="skins">${skinPick}</div>
     <p class="qmeta">ZONES REACHED · ${ZONES.filter(z => state.best >= z.m).length}/${ZONES.length}</p>
     <ul class="zones">${ZONES.map(z => state.best >= z.m ? `<li class="reached"><b>${escapeHtml(z.name)}</b><span>${metres(z.m)}</span></li>` : `<li><b>???</b><span>${metres(z.m)}</span></li>`).join("")}</ul>
-    <details class="rules"><summary>How it works</summary>
-      <p>Rounds of 10 questions on one week. Right answers sink you ${DEPTH_STEP.correct} m, and every right answer in a row sinks ${COMBO.step} m more (combo dive, up to +${COMBO.step * COMBO.cap} m). A near miss rises ${-DEPTH_STEP.near} m; a far-off answer rises ${-DEPTH_STEP.far} m.</p>
-      <p>Every week is open: start anywhere. Get all 10 right to clear a week and find its treasure. Miss any and the week repeats with different questions on the same concepts.</p>
-      <p>No-math mode swaps in concept-only questions (no tables or calculations). A perfect no-math round marks the week NM; only a full round clears it and finds its treasure.</p>
-      <p>Question 10 is the boss: the week's hardest concept. Beat it for a ${BOSS_BONUS} m bonus.</p>
-      <p>The daily dive mixes ${DAILY_SIZE} questions from every week. Play one a day to keep your streak.</p>
-      <p>Progress saves on this device. Keys: 1–4 or A–D to answer, Enter for next.</p></details>
     <button class="text-button" data-go="reset">Reset progress</button>`);
 }
 
