@@ -23,6 +23,14 @@ const LANDMARKS = [[200, "SUNLIGHT FADES"], [1000, "THE MIDNIGHT ZONE"], [4000, 
 
 // Pixel creatures for the depth zones (facing right; "." is transparent).
 const CREATURES = {
+  sanddollar: { pal: { s: "#e8dcc0", d: "#b8a888" }, rows: ["..ssss..", ".ssddss.", "ssdssdss", "sdsddsds", "ssdssdss", ".ssddss.", "..ssss.."] },
+  conch: { pal: { p: "#f5b8a0", P: "#d98870", w: "#fff0e0" }, rows: ["....pp..", "...pppp.", "..pPpPpp", ".pppPppw", "pPpppww.", ".ppww...", "..w....."] },
+  starfish: { pal: { o: "#ff9a5a", O: "#d9683a" }, rows: ["...o...", "...o...", "ooOOOoo", ".oOoOo.", "..ooo..", ".oo.oo.", "oo...oo"] },
+  key: { pal: { s: "#d8dee8", S: "#9aa4b4" }, rows: [".sss.....", "s...s....", "s...sssss", "s...sS.S.", ".sss.S.S."] },
+  gem: { pal: { g: "#3ddc84", G: "#1f9e5a", w: "#c8ffe0" }, rows: [".gggg.", "gwgggg", "GggggG", ".GggG.", "..GG.."] },
+  seachart: { pal: { p: "#e8d8a8", P: "#c0a870", r: "#ff5d8f", b: "#4a8ad8" }, rows: ["pppppppp", "pbbpPppp", "pbppprpp", "ppPpprrp", "pppbbppp", "pPppbbpp", "PPPPPPPP"] },
+  sun: { pal: { y: "#ffd166", Y: "#f0a830", w: "#fff3c4" }, rows: [
+    "....y....", ".y..y..y.", "..yYYYy..", "..YwwyY..", "yyYwyyYyy", "..YyyyY..", "..yYYYy..", ".y..y..y.", "....y...."] },
   lanternfish: { pal: { b: "#3f6fb8", l: "#7fa8e8", y: "#ffe36b", w: "#e8f1ff", k: "#0b1a2c" }, rows: [
     "....bbbbbb...", "b.bbbbbbbbbb.", "bbbllllbbbwkb", "bbbbbbbbbbbbb", "b.bybybybybb.", "....bbbbbb..."] },
   anglerfish: { pal: { d: "#5a4a6e", D: "#3d3150", y: "#ffe36b", t: "#e8f1ff", k: "#0b1a2c", w: "#e8f1ff" }, rows: [
@@ -298,7 +306,7 @@ const treasureSound = async () => {
 const LETTERS = ["A", "B", "C", "D"];
 const escapeHtml = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const metres = d => (d ? "−" : "") + Math.round(d).toLocaleString("en-US") + " m";
-const weekLabel = w => w.id === 19 ? "LECTURE 19" : `WEEK ${w.id}`;
+const weekLabel = w => w.label || (w.id === 19 ? "LECTURE 19" : `WEEK ${w.id}`);
 let screen = "home", lastResult = null, lastSummary = null;
 
 function currentWeekIndex() {
@@ -307,18 +315,19 @@ function currentWeekIndex() {
 }
 
 const muteIcon = () => `<button class="hud-btn" data-hud="mute" aria-label="${muted ? "Turn sound on" : "Turn sound off"}" aria-pressed="${muted}">${muted ? "♪×" : "♪"}</button>`;
+const nmBtn = () => screen !== "home" ? "" : `<button class="hud-btn nm-btn ${state.nomath ? "on" : ""}" data-hud="nomath" aria-pressed="${!!state.nomath}" aria-label="No-math mode"><span class="nm-switch" aria-hidden="true"></span>NO MATH</button>`;
 const homeBtn = () => screen === "home" ? "" : `<button class="hud-btn" data-hud="home" aria-label="Back to the main screen">⌂<span class="hb-label"> Home</span></button>`;
 
 function setHud() {
   const r = state.round;
   if (r && (screen === "q" || screen === "fb")) {
     const w = WEEKS[r.week];
-    const title = r.daily ? `<b>DAILY DIVE</b><span>${dailyStreak(state) ? `🔥 ${dailyStreak(state)}-day streak · ` : ""}${r.daily}</span>` : `<b>${weekLabel(w)}</b><span>${r.nomath ? "🧠 no math · " : ""}${escapeHtml(w.title)}${r.attempt > 1 ? ` · try ${r.attempt}` : ""}</span>`;
+    const title = r.daily ? `<b>DAILY DIVE</b><span>${dailyStreak(state) ? `${dailyStreak(state)}-day streak · ` : ""}${r.daily}</span>` : `<b>${weekLabel(w)}</b><span>${r.nomath ? "no math · " : ""}${escapeHtml(w.title)}${r.attempt > 1 ? ` · try ${r.attempt}` : ""}</span>`;
     hud.innerHTML = `<div class="hud-tools">${homeBtn()}${muteIcon()}</div><div class="hud-week">${title}</div>
       <div class="hud-q"><b>Q ${Math.min(r.i + 1, r.items.length)}/${r.items.length}</b><span>${r.answers.filter(a => a.grade === "correct").length} right${state.combo >= 2 ? ` · <i class="combo">×${state.combo}</i>` : ""}</span></div>
       <div class="hud-depth"><b>${metres(state.depth)}</b><span>depth</span></div>`;
   } else {
-    hud.innerHTML = `<div class="hud-tools">${homeBtn()}${muteIcon()}</div><div class="hud-week"><b>KRILLCOMM</b><span>COMM 171 final review</span></div>
+    hud.innerHTML = `<div class="hud-tools">${homeBtn()}${muteIcon()}${nmBtn()}</div><div class="hud-week"><b>KRILLCOMM</b><span>COMM 171 final review</span></div>
       <div class="hud-depth"><b>${metres(state.depth)}</b><span>best ${metres(state.best)}</span></div>`;
   }
 }
@@ -331,8 +340,8 @@ function renderHome() {
   const resume = r ? `<button class="primary" data-go="resume">Resume ${r.daily ? "DAILY DIVE" : weekLabel(WEEKS[r.week])} · Q ${Math.min(r.i + 1, r.items.length)}/${r.items.length} ▼</button>` : "";
   const today = dayKey(), streak = dailyStreak(state, today), doneToday = state.daily?.last === today;
   const daily = doneToday
-    ? `<div class="daily done-today"><p class="daily-title">☀ DAILY DIVE · DONE TODAY · ${state.daily.score}/${state.daily.total}</p><p class="explain">🔥 ${streak}-day streak. A new dive opens tomorrow.</p></div>`
-    : `<button class="daily" data-go="daily"><span class="daily-title">☀ DAILY DIVE · ${DAILY_SIZE} questions mixed from every week</span><span class="explain">${streak ? `🔥 ${streak}-day streak. Dive today to keep it.` : "Start a streak: one dive a day."}</span></button>`;
+    ? `<div class="daily done-today">${creatureSvg("sun", 4)}<span class="daily-title">DAILY DIVE</span><span class="daily-meta">done · ${streak}-day streak</span></div>`
+    : `<button class="daily" data-go="daily">${creatureSvg("sun", 4)}<span class="daily-title">DAILY DIVE</span><span class="daily-meta">${streak ? `${streak}-day streak` : `${DAILY_SIZE} mixed`}</span></button>`;
   const skinPick = SKINS.map(k => {
     const open = skinUnlocked(state, k.id);
     return `<button class="skin ${state.skin === k.id ? "on" : ""} skin-${k.id}" data-skin="${k.id}" ${open ? "" : "disabled"} aria-pressed="${state.skin === k.id}">
@@ -343,13 +352,13 @@ function renderHome() {
   const allDone = WEEKS.every(w => state.cleared[w.id]);
   const start = allDone ? `<p class="done">All weeks cleared. Replay any week below.</p>` :
     `<button class="${r ? "quiet" : "primary"}" data-week="${cur}">${r ? "Start fresh: " : "Dive: "}${weekLabel(WEEKS[cur])}${state.nomath ? " · no math" : ""} ▼</button>`;
-  const nmToggle = `<button class="nm-toggle ${state.nomath ? "on" : ""}" data-go="nomath" aria-pressed="${!!state.nomath}"><span class="nm-switch" aria-hidden="true"></span><span><b>🧠 No-math mode · ${state.nomath ? "ON" : "OFF"}</b><span class="explain">Concept questions only, no calculations. Good for the treadmill.</span></span></button>`;
   show(`<h1 class="logo">KRILL<span>COMM</span></h1>
-    <p class="tag">COMM 171 · Lectures 12–19 · post-midterm final review</p>
-    ${nmToggle}${resume}${start}${daily}
+    <p class="tag">COMM 171 · Lectures 1–19 · cumulative final review</p>
+    ${resume}${start}${daily}
     <ul class="weeks">${WEEKS.map((w, k) => {
+      const head = k === 0 ? `<li class="wk-head">BEFORE THE MIDTERM · MICRO</li>` : w.pre || !WEEKS[k - 1].pre ? "" : `<li class="wk-head">AFTER THE MIDTERM · TRADE AND MACRO</li>`;
       const done = state.cleared[w.id];
-      return `<li><button class="week ${done ? "cleared" : ""}" data-week="${k}"><span class="wk">${weekLabel(w)}</span><span class="wt">${escapeHtml(w.title)}</span><span class="ws">${state.nmCleared?.[w.id] ? `<i class="nm-mark" title="No-math round cleared">🧠</i>` : ""}${done ? "✓" : "▶"}</span></button></li>`;
+      return `${head}<li><button class="week ${done ? "cleared" : ""}" data-week="${k}"><span class="wk">${weekLabel(w)}</span><span class="wt">${escapeHtml(w.title)}</span><span class="ws">${state.nmCleared?.[w.id] ? `<i class="nm-mark" title="No-math round cleared">NM</i>` : ""}${done ? "✓" : "▶"}</span></button></li>`;
     }).join("")}</ul>
     <p class="qmeta">TREASURE · ${Object.keys(TREASURES).filter(id => state.treasure[id]).length}/${WEEKS.length} · a perfect round on a week finds its treasure</p>
     <ul class="treasure">${treasures}</ul>
@@ -360,7 +369,7 @@ function renderHome() {
     <details class="rules"><summary>How it works</summary>
       <p>Rounds of 10 questions on one week. Right answers sink you ${DEPTH_STEP.correct} m, and every right answer in a row sinks ${COMBO.step} m more (combo dive, up to +${COMBO.step * COMBO.cap} m). A near miss rises ${-DEPTH_STEP.near} m; a far-off answer rises ${-DEPTH_STEP.far} m.</p>
       <p>Every week is open: start anywhere. Get all 10 right to clear a week and find its treasure. Miss any and the week repeats with different questions on the same concepts.</p>
-      <p>No-math mode swaps in concept-only questions (no tables or calculations). A perfect no-math round earns the week a 🧠; only a full round clears it and finds its treasure.</p>
+      <p>No-math mode swaps in concept-only questions (no tables or calculations). A perfect no-math round marks the week NM; only a full round clears it and finds its treasure.</p>
       <p>Question 10 is the boss: the week's hardest concept. Beat it for a ${BOSS_BONUS} m bonus.</p>
       <p>The daily dive mixes ${DAILY_SIZE} questions from every week. Play one a day to keep your streak.</p>
       <p>Progress saves on this device. Keys: 1–4 or A–D to answer, Enter for next.</p></details>
@@ -377,8 +386,8 @@ function begin(k) {
 function questionBlock(v, withFigure = true) {
   const table = v.table ? `<table class="qtable">${v.table.map((row, i) => `<tr>${row.map(c => i ? `<td>${escapeHtml(c)}</td>` : `<th>${escapeHtml(c)}</th>`).join("")}</tr>`).join("")}</table>` : "";
   const fig = withFigure && v.qgraph ? `<figure class="qfig">${renderGraph(v.qgraph).svg}</figure>` : "";
-  return `${v.boss ? `<p class="boss-tag">⚠ BOSS QUESTION · beat it for +${BOSS_BONUS} m</p>` : ""}<p class="qmeta">${weekLabel(v.week)} · QUESTION ${v.number} OF ${v.total}</p>
-    ${v.draw ? `<p class="draw-tag">${state.round?.nomath ? "✎ Picture this graph in your head, then pick the answer." : "✎ Draw this graph on paper first, then pick the answer."}</p>` : ""}
+  return `${v.boss ? `<p class="boss-tag">BOSS QUESTION · beat it for +${BOSS_BONUS} m</p>` : ""}<p class="qmeta">${weekLabel(v.week)} · QUESTION ${v.number} OF ${v.total}</p>
+    ${v.draw ? `<p class="draw-tag">${state.round?.nomath ? "Picture this graph in your head, then pick the answer." : "Draw this graph on paper first, then pick the answer."}</p>` : ""}
     <h2 class="qtext">${escapeHtml(v.text)}</h2>${table}${fig}`;
 }
 
@@ -406,12 +415,12 @@ function renderFeedback(res) {
   screen = "fb"; lastResult = res;
   const { view: v, grade, delta, combo = 0, lostCombo = 0, zones = [], skins = [], bossBeaten = false } = res;
   const chosen = state.round.answers[state.round.i].choice;
-  const head = grade === "correct" ? `✓ ${bossBeaten ? "BOSS BEATEN" : "Correct"} · sank ${delta} m${combo >= 2 ? ` <span class="combo">COMBO ×${combo}</span>` : ""}`
-    : grade === "near" ? `≈ Close · rose ${-delta} m` : `✗ Not quite · rose ${-delta} m`;
+  const head = grade === "correct" ? `${bossBeaten ? "BOSS BEATEN" : "Correct"} · sank ${delta} m${combo >= 2 ? ` <span class="combo">COMBO ×${combo}</span>` : ""}`
+    : grade === "near" ? `Close · rose ${-delta} m` : `Not quite · rose ${-delta} m`;
   const comboNote = grade === "correct" && combo >= 2 && combo <= COMBO.cap ? `<p class="explain">Next right answer sinks ${Math.min(combo, COMBO.cap) * COMBO.step + DEPTH_STEP.correct} m.</p>`
     : lostCombo >= 3 ? `<p class="explain">Combo ×${lostCombo} lost. Get one right to start a new one.</p>` : "";
-  const skinBanner = skins.map(k => `<div class="zone-banner"><img class="creature" src="${SKIN_SRC[k.id === "glow" ? "red" : k.id]}" alt="" width="64" height="64" style="${k.id === "glow" ? "filter:hue-rotate(180deg)" : ""}"><p class="zone-title">★ NEW COSTUME · ${escapeHtml(k.name.toUpperCase())}</p><p class="explain">Your krill is wearing it now. Switch costumes on the home screen.</p></div>`).join("");
-  const zoneBanner = skinBanner + zones.map(z => `<div class="zone-banner">${creatureSvg(z.creature)}<p class="zone-title">★ NEW ZONE · ${escapeHtml(z.name.toUpperCase())} · ${metres(z.m)}</p><p class="explain">${escapeHtml(z.fact)}</p></div>`).join("");
+  const skinBanner = skins.map(k => `<div class="zone-banner"><img class="creature" src="${SKIN_SRC[k.id === "glow" ? "red" : k.id]}" alt="" width="64" height="64" style="${k.id === "glow" ? "filter:hue-rotate(180deg)" : ""}"><p class="zone-title">NEW COSTUME · ${escapeHtml(k.name.toUpperCase())}</p><p class="explain">Your krill is wearing it now. Switch costumes on the home screen.</p></div>`).join("");
+  const zoneBanner = skinBanner + zones.map(z => `<div class="zone-banner">${creatureSvg(z.creature)}<p class="zone-title">NEW ZONE · ${escapeHtml(z.name.toUpperCase())} · ${metres(z.m)}</p><p class="explain">${escapeHtml(z.fact)}</p></div>`).join("");
   const graph = renderGraph(v.graph || v.qgraph);
   const last = state.round.i === state.round.items.length - 1;
   show(`${questionBlock(v, !v.graph)}
@@ -439,7 +448,7 @@ function renderRoundEnd(s) {
   screen = "end";
   if (s.daily) {
     show(`<h2 class="big">DAILY DIVE ${s.score}/${s.total}</h2>
-      <p class="score">🔥 ${s.streak}-day streak</p>
+      <p class="score">${s.streak}-day streak</p>
       <p>${s.streak > 1 ? `That's ${s.streak} days in a row.` : "Day one of your streak."} Come back tomorrow for a new mix${s.bestStreak > s.streak ? ` (best streak: ${s.bestStreak} days)` : ""}.</p>
       ${s.missed.length ? `<p class="qmeta">REVIEW WHAT YOU MISSED</p><ul class="missed">${s.missed.map(v => `<li><p>${escapeHtml(v.text)}</p><p class="answer">${escapeHtml(v.options[v.correct])}</p><p class="explain">${escapeHtml(v.explanation)}</p></li>`).join("")}</ul>` : ""}
       <button class="primary" data-go="home">Back to the week map</button>`);
@@ -448,19 +457,19 @@ function renderRoundEnd(s) {
   if (s.nomath) {
     const w = WEEKS[s.nextWeek], here = WEEKS[s.week];
     show(s.passed
-      ? `<h2 class="big">🧠 CONCEPTS CLEARED</h2><p class="score">${s.score}/${s.total}</p>
+      ? `<h2 class="big">CONCEPTS CLEARED</h2><p class="score">${s.score}/${s.total}</p>
         <p>${weekLabel(here)} concepts are solid. Play a full round (no-math off) to clear the week and find its treasure.</p>
         <button class="primary" data-week="${s.nextWeek}">Next: ${weekLabel(w)} · no math ▼</button>
         <button class="quiet" data-go="home">Week map</button>`
       : `<h2 class="big">${s.score}/${s.total}</h2>
-        <p>10/10 earns the 🧠. ${weekLabel(w)} repeats with different concept questions.</p>
+        <p>10/10 marks the week NM. ${weekLabel(w)} repeats with different concept questions.</p>
         <p class="qmeta">REVIEW WHAT YOU MISSED</p>
         <ul class="missed">${s.missed.map(v => `<li><p>${escapeHtml(v.text)}</p><p class="answer">${escapeHtml(v.options[v.correct])}</p><p class="explain">${escapeHtml(v.explanation)}</p></li>`).join("")}</ul>
         <button class="primary" data-week="${s.nextWeek}">Retry ${weekLabel(w)} · no math ▼</button>
         <button class="quiet" data-go="home">Week map</button>`);
     return;
   }
-  const found = s.treasure ? `<div class="treasure-found">${creatureSvg(s.treasure.sprite, 9)}<p class="zone-title">✦ TREASURE FOUND ✦</p><p>${escapeHtml(s.treasure.name)}</p><p class="explain">${Object.keys(state.treasure).length}/${WEEKS.length} treasures collected.</p></div>` : "";
+  const found = s.treasure ? `<div class="treasure-found">${creatureSvg(s.treasure.sprite, 9)}<p class="zone-title">TREASURE FOUND</p><p>${escapeHtml(s.treasure.name)}</p><p class="explain">${Object.keys(state.treasure).length}/${WEEKS.length} treasures collected.</p></div>` : "";
   const w = WEEKS[s.nextWeek], prevWeek = s.passed ? WEEKS[Math.max(0, s.nextWeek - (s.finished ? 0 : 1))] : w;
   if (s.finished) {
     show(`<h2 class="big">DIVE COMPLETE</h2><p class="score">10/10 on the final mix</p>${found}
@@ -507,6 +516,7 @@ addEventListener("scroll", hudSolid, { passive: true }); addEventListener("resiz
 hud.addEventListener("click", e => {
   const b = e.target.closest("button[data-hud]"); if (!b) return;
   if (b.dataset.hud === "home") renderHome();
+  else if (b.dataset.hud === "nomath") { state.nomath = !state.nomath; sfx("blub"); renderHome(); }
   else { muted = !muted; sound.mute(muted); try { store?.setItem("kc-muted", muted ? "1" : "0"); } catch { /* storage blocked */ } if (!muted) sfx("blub"); setHud(); }
 });
 addEventListener("keydown", e => {

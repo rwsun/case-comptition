@@ -5,6 +5,7 @@
 // n: indexes of near-miss options; every other wrong option is far off.
 // qg: graph shown WITH the question (as in the practice sheet). g: graph drawn after answering.
 // tb: a table shown with the question. d: the question asks the player to sketch a graph first.
+import { MICRO_WEEKS } from "./micro.mjs";
 import { banFigure, tariffGridFigure, lumberFigure, exportSubsidyFigure, importSubsidyFigure, vanillaFigure, lithiumFigure } from "./figures.mjs";
 
 const TARIFF = { t: "trade", mode: "tariff" };
@@ -1095,6 +1096,7 @@ const X14 = [
 ];
 
 export const WEEKS = [
+  ...MICRO_WEEKS,
   { id: 12, title: "International trade: who gains, who loses", slots: W12, extra: X12 },
   { id: 13, title: "Trade imbalances and exchange rates", slots: W13 },
   { id: 14, title: "GDP and the CPI", slots: W14, extra: X14 },

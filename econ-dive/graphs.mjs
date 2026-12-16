@@ -199,6 +199,19 @@ function plot(spec) {
     const cy = a.at ? Y(a.at[1]) : pts.reduce((t, p) => t + p[1], 0) / pts.length;
     body += text(cx, cy - 0.2, a.l, hi.has(a.l) ? COL.c : COL.text, "middle", hi.has(a.l) ? 13 : 11);
   }
+  for (const b of spec.rects || []) body += poly([[X(b[0]), Y(b[2])], [X(b[1]), Y(b[2])], [X(b[1]), Y(b[3])], [X(b[0]), Y(b[3])]], colour(b[4]));
+  // Smooth curves through data points (Catmull-Rom), for U-shaped cost curves.
+  for (const c of spec.curves || []) {
+    const P = c.pts.map(([x, y]) => [gx(X(x)), gy(Y(y))]);
+    let d = `M${r1(P[0][0])},${r1(P[0][1])}`;
+    for (let k = 0; k < P.length - 1; k++) {
+      const p0 = P[k - 1] || P[k], p1 = P[k], p2 = P[k + 1], p3 = P[k + 2] || p2;
+      const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6], c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+      d += ` C${r1(c1[0])},${r1(c1[1])} ${r1(c2[0])},${r1(c2[1])} ${r1(p2[0])},${r1(p2[1])}`;
+    }
+    body += `<path d="${d}" fill="none" stroke="${colour(c.c)}" stroke-width="2.2"/>`;
+    if (c.label) { const [lx, ly] = c.at || c.pts.at(-1); body += text(X(lx), Y(ly) + 0.25, c.label, colour(c.c), c.anchor || "start", 12); }
+  }
   for (const [x, y] of spec.vg || []) body += line(X(x), 0, X(x), Y(y), COL.muted, 'stroke-dasharray="3 3" stroke-width="1"');
   for (const [y, x] of spec.hg || []) body += line(0, Y(y), X(x), Y(y), COL.muted, 'stroke-dasharray="3 3" stroke-width="1"');
   for (const l of spec.lines || []) {

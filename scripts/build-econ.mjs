@@ -3,7 +3,7 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 
 const dir = new URL('../econ-dive/', import.meta.url);
 const read = name => readFile(new URL(name, dir), 'utf8');
-const modules = ['figures', 'questions', 'graphs', 'logic', 'sound'];
+const modules = ['figures', 'micro', 'questions', 'graphs', 'logic', 'sound'];
 
 // Each module runs in its own scope; imports become destructuring from that scope.
 function wrap(name, code) {

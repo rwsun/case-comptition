@@ -130,3 +130,36 @@ button.daily:hover{background:#2a2510}
 /* bigger targets while walking or running */
 body.nomath .option{min-height:62px;padding:14px;font-size:1.08rem}
 body.nomath .primary{min-height:60px;font-size:1.2rem}
+/* Readable text: Roboto for body copy; the pixel font stays on headers, labels and buttons. */
+:root{--sans:Roboto,system-ui,-apple-system,"Segoe UI","Helvetica Neue",Arial,sans-serif;--pixel:VT323,ui-monospace,monospace}
+#card{font-family:var(--sans);font-size:.78rem;line-height:1.45}
+#card .logo,#card .big,#card .score,#card .tag,#card .qmeta,#card .verdict,#card .letter,#card .zone-title,#card .daily-title,
+#card .boss-tag,#card .draw-tag,#card .primary,#card .quiet,#card .wk,#card .ws,#card summary,#card .text-button{font-family:var(--pixel);line-height:1.2}
+.qtext{font-size:.92rem;font-weight:500;line-height:1.4}
+.option{line-height:1.35}
+.explain{font-size:.72rem;line-height:1.45}
+.qtable{font-size:.74rem}
+.zones li{font-size:.7rem}
+.treasure li{font-size:.6rem}
+.skin{font-size:.66rem}.skin span{font-size:.58rem}
+.daily .explain,.nm-toggle .explain{font-size:.7rem}
+.nm-toggle b,.week .wt{font-family:var(--sans);font-weight:500}
+body.nomath .option{font-size:.88rem}
+@media (max-width:420px){.treasure li{font-size:.56rem}}
+/* Daily dive: a regular-size button, solid border, pixel icon (Puffer Party style). */
+.daily{flex-direction:row;align-items:center;justify-content:center;gap:12px;width:100%;min-height:50px;margin:8px 0;padding:8px 12px;border:2px solid var(--cyan);background:#0b1830;box-shadow:inset 0 0 0 3px #050a14;text-align:center;font-family:var(--pixel)}
+button.daily:hover{background:#12264a}
+.daily .creature{flex:none;width:36px;height:36px}
+.daily-title{color:var(--foam);font-size:1.1rem;letter-spacing:3px}
+.daily-meta{color:var(--muted);font-size:.85rem;letter-spacing:1px}
+.daily-meta::before{content:"";display:inline-block;width:8px;height:8px;margin-right:6px;background:var(--cyan);vertical-align:1px}
+.daily.done-today{opacity:.75}.daily.done-today .daily-meta::before{background:var(--green)}
+/* No-math switch in the top bar, next to the music button. */
+.nm-btn{display:inline-flex;align-items:center;gap:6px;font-family:var(--pixel);font-size:.85rem;letter-spacing:1px}
+.nm-btn .nm-switch{width:26px;height:16px;border-width:2px}
+.nm-btn .nm-switch::after{top:2px;left:2px;width:8px;height:8px}
+.nm-btn.on{border-color:var(--green);color:var(--green)}
+.nm-btn.on .nm-switch{border-color:var(--green)}.nm-btn.on .nm-switch::after{left:12px;background:var(--green)}
+.nm-mark{font-family:var(--pixel);font-size:.75rem;color:var(--green);border:1px solid var(--green);padding:0 3px;margin-right:6px}
+.daily{max-width:480px;margin-left:auto;margin-right:auto}
+.wk-head{list-style:none;margin:14px 0 4px;color:var(--muted);font-family:var(--pixel);font-size:.85rem;letter-spacing:2px}

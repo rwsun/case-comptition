@@ -21,7 +21,8 @@ function playRound(state, weekIndex, rng, pick) {
 const right = v => v.correct;
 
 test('bank: weeks in order, 10 slots, 3+ variants, well-formed questions', () => {
-  assert.deepEqual(WEEKS.map(w => w.id), [12, 13, 14, 15, 16, 17, 18, 19]);
+  assert.deepEqual(WEEKS.map(w => w.id), [2, 3, 4, 5, 7, 8, 12, 13, 14, 15, 16, 17, 18, 19]);
+  assert.deepEqual(WEEKS.filter(w => w.pre).map(w => w.id), [2, 3, 4, 5, 7, 8], 'pre-midterm weeks come first');
   for (const w of WEEKS) {
     assert.equal(w.slots.length, 10, `week ${w.id}`);
     for (const [s, variants] of w.slots.entries()) {
@@ -37,8 +38,9 @@ test('bank: weeks in order, 10 slots, 3+ variants, well-formed questions', () =>
       }
     }
   }
-  const unique = new Set(WEEKS.slice(0, 7).flatMap(w => w.slots.flat().map(q => q.q)));
-  assert.equal(unique.size, 7 * 10 * 3, 'every question in weeks 12–18 is distinct');
+  const bank = WEEKS.filter(w => w.id !== 19);
+  const unique = new Set(bank.flatMap(w => w.slots.flat().map(q => q.q)));
+  assert.equal(unique.size, bank.length * 10 * 3, 'every question outside the mixed review is distinct');
 });
 
 test('graphs: required types render with labels', () => {
@@ -75,7 +77,7 @@ test('round logic: all 10 right clears the week and points to the next one; ever
   const { summary } = playRound(state, 0, rng, right);
   assert.equal(summary.passed, true);
   assert.equal(summary.score, 10);
-  assert.equal(state.cleared[12], true);
+  assert.equal(state.cleared[WEEKS[0].id], true);
   assert.equal(summary.nextWeek, 1);
   for (let w = 0; w < WEEKS.length; w++) assert.equal(startRound(freshState(), WEEKS, w, rng).week, w, 'a fresh player can start any week');
   assert.throws(() => startRound(state, WEEKS, WEEKS.length, rng), /No such week/);
@@ -89,7 +91,7 @@ test('round logic: one wrong repeats the week with different questions on the sa
   assert.equal(first.summary.score, 9);
   assert.equal(first.summary.missed.length, 1);
   assert.equal(first.summary.nextWeek, 0);
-  assert.equal(state.cleared[12], undefined);
+  assert.equal(state.cleared[WEEKS[0].id], undefined);
   const slots = ids => ids.map(id => id.split('-').slice(0, 2).join('-')).sort();
   for (let attempt = 0; attempt < 20; attempt++) {
     const prev = playRound(state, 0, rng, wrongOnce);
@@ -157,7 +159,7 @@ test('site root serves Econ Dive and the krill game moves to /krill', async () =
 
 test('practice-style extras: question graphs, tables and draw prompts are well formed', () => {
   let qGraphs = 0, tables = 0, draws = 0;
-  for (const w of WEEKS.slice(0, 7)) for (const variants of w.slots) for (const q of variants) {
+  for (const w of WEEKS.filter(w => w.id !== 19)) for (const variants of w.slots) for (const q of variants) {
     if (q.qg) { qGraphs++; assert.ok(renderGraph(q.qg).svg.startsWith('<svg'), q.q); }
     if (q.tb) { tables++; assert.ok(q.tb.length >= 2 && q.tb.every(r => r.length === q.tb[0].length), q.q); }
     if (q.d) { draws++; assert.match(q.q, /^Draw/, 'a draw question says so up front'); assert.ok(q.g, 'a draw question shows the correct graph after'); }
@@ -269,10 +271,12 @@ test('no-math mode: 10 concept questions per round, no calculations, retries use
   const again = playRound(state, 0, seeded(2), right);
   assert.ok(again.seen.filter(id => first.seen.includes(id)).length <= 4, 'a retry mostly uses different questions');
   assert.equal(again.summary.passed, true);
-  assert.equal(state.nmCleared[12], true);
-  assert.equal(state.cleared[12], undefined, 'a no-math round does not clear the full week');
+  assert.equal(state.nmCleared[WEEKS[0].id], true);
+  assert.equal(state.cleared[WEEKS[0].id], undefined, 'a no-math round does not clear the full week');
   assert.equal(again.summary.treasure, null);
-  assert.ok(first.seen.concat(again.seen).some(id => id.includes('-x')) || conceptGroups(WEEKS[0]).length > 10);
+  const w12 = WEEKS.findIndex(w => w.id === 12), s12 = { ...freshState(), nomath: true };
+  const r1 = playRound(s12, w12, seeded(1), v => (v.correct + 1) % 4), r2 = playRound(s12, w12, seeded(2), right);
+  assert.ok(r1.seen.concat(r2.seen).some(id => id.includes('-x')), 'no-math rounds use the extra concept questions');
   const daily = startDaily(state, WEEKS, '2026-12-20');
   assert.ok(daily.nomath && daily.items.every((_, k) => !isMath(WEEKS[daily.items[k].week].slots[daily.items[k].slot][daily.items[k].variant])));
 });

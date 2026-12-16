@@ -32,6 +32,12 @@ export function bossSlot(week) {
 
 // Treasure: a perfect round on a week drops that week's treasure into the collection.
 export const TREASURES = {
+  2: { name: "Sand dollar", sprite: "sanddollar" },
+  3: { name: "Conch shell", sprite: "conch" },
+  4: { name: "Starfish", sprite: "starfish" },
+  5: { name: "Silver key", sprite: "key" },
+  7: { name: "Emerald", sprite: "gem" },
+  8: { name: "Old sea chart", sprite: "seachart" },
   12: { name: "Pirate doubloon", sprite: "coin" },
   13: { name: "Message in a bottle", sprite: "bottle" },
   14: { name: "Black pearl", sprite: "pearl" },
