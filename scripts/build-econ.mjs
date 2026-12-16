@@ -11,22 +11,33 @@ function wrap(name, code) {
   return `const __m_${name} = (() => {\n${code.replace(/^export\s+/gm, '')}\nreturn { ${exported.join(', ')} };\n})();`;
 }
 function rewriteImports(code) {
-  return code.replace(/^import\s*\{([^}]+)\}\s*from\s*["']\.\/(\w+)\.mjs["'];?/gm, (_, names, mod) => `const {${names}} = __m_${mod};`);
+  return code
+    .replace(/^import\s*\{([^}]+)\}\s*from\s*["']\.\/(\w+)\.mjs["'];?/gm, (_, names, mod) => `const {${names}} = __m_${mod};`)
+    .replace(/^import\s*\{([^}]+)\}\s*from\s*["']@vercel\/analytics["'];?/gm, (_, names) => `const {${names}} = __m_vercel_analytics;`);
+}
+// @vercel/analytics ships one plain ES module; its closing `export { ... }` block becomes the return value.
+async function vercelAnalytics() {
+  const code = (await readFile(new URL('../node_modules/@vercel/analytics/dist/index.mjs', import.meta.url), 'utf8'))
+    .replace(/^\/\/# sourceMappingURL=.*$/m, '');
+  const tail = code.match(/^export\s*\{([^}]*)\};?\s*$/m);
+  if (!tail) throw new Error('Unexpected @vercel/analytics module shape');
+  const names = tail[1].split(',').map(s => s.trim()).filter(s => s && !/\bas\s+default$/.test(s));
+  return `const __m_vercel_analytics = (() => {\n${code.replace(tail[0], '')}\nreturn { ${names.join(', ')} };\n})();`;
 }
 
-const parts = [];
+const parts = [await vercelAnalytics()];
 for (const name of modules) parts.push(wrap(name, rewriteImports(await read(name + '.mjs'))));
 const app = rewriteImports(await read('app.mjs'));
 if (/^\s*(import|export)\s/m.test(app)) throw new Error('Unbundled import/export left in app.mjs');
 parts.push(`(() => {\n${app}\n})();`);
-const missing = [...parts.join('\n').matchAll(/__m_(\w+)/g)].map(m => m[1]).filter(n => !modules.includes(n));
+const missing = [...parts.join('\n').matchAll(/__m_(\w+)/g)].map(m => m[1]).filter(n => !modules.includes(n) && n !== 'vercel_analytics');
 if (missing.length) throw new Error('Modules imported but not bundled: ' + [...new Set(missing)].join(', '));
 
 const font = (await readFile(new URL('../public/assets/vt323-latin-400-normal.woff2', import.meta.url))).toString('base64');
 const css = (await read('style.css')).replace("url('../public/assets/vt323-latin-400-normal.woff2')", `url(data:font/woff2;base64,${font})`);
 let html = await read('index.html');
 html = html.replace('<link rel="stylesheet" href="style.css">', `<style>\n${css}</style>`)
-  .replace('<script type="module" src="app.mjs"></script>', `<script>\n"use strict";\n${parts.join('\n')}\n</script>`);
+  .replace('<script type="module" src="app.mjs"></script>', () => `<script>\n"use strict";\n${parts.join('\n')}\n</script>`);
 // Inline the krill art (costumes and favicon) so the page needs no other files. The pixel SVGs are one
 // <path> per run of pixels; merging runs by colour and skipping base64 cuts them to about a third.
 const packSvg = svg => {

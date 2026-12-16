@@ -2,6 +2,9 @@ import { WEEKS } from "./questions.mjs";
 import { renderGraph } from "./graphs.mjs";
 import { Sound } from "./sound.mjs";
 import { loadState, saveState, clearState, startRound, viewQuestion, gradeChoice, answerCurrent, advance, finishRound, DEPTH_STEP, COMBO, ZONES, BOSS_BONUS, TREASURES, SKINS, skinUnlocked, startDaily, dailyStreak, dayKey, DAILY_SIZE } from "./logic.mjs";
+import { inject } from "@vercel/analytics";
+
+inject();
 
 // ---------- storage (localStorage may be blocked in sandboxed frames) ----------
 let store = null;

@@ -234,15 +234,6 @@ html:has(#splash){overflow:hidden}
   #card{padding:22px 18px calc(env(safe-area-inset-bottom) + 32px)}
 }
 </style>
-<script>
-/* Vercel Web Analytics (same loader as @vercel/analytics inject()). Only on the deployed site:
-   skipped on localhost and when embedded in a frame, where /_vercel/insights does not exist. */
-window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
-if (window.top === window && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) {
-  var vs = document.createElement("script"); vs.defer = true; vs.src = "/_vercel/insights/script.js";
-  vs.dataset.sdkn = "@vercel/analytics"; document.head.appendChild(vs);
-}
-</script>
 </head>
 <body>
 <div id="splash" role="dialog" aria-label="KrillComm">
@@ -257,6 +248,243 @@ if (window.top === window && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location
 <main id="card"></main>
 <script>
 "use strict";
+const __m_vercel_analytics = (() => {
+// src/queue.ts
+var initQueue = () => {
+  if (window.va) return;
+  window.va = function a(...params) {
+    if (!window.vaq) window.vaq = [];
+    window.vaq.push(params);
+  };
+};
+
+// package.json
+var name = "@vercel/analytics";
+var version = "2.0.1";
+
+// src/utils.ts
+function isBrowser() {
+  return typeof window !== "undefined";
+}
+function detectEnvironment() {
+  try {
+    const env = process.env.NODE_ENV;
+    if (env === "development" || env === "test") {
+      return "development";
+    }
+  } catch {
+  }
+  return "production";
+}
+function setMode(mode = "auto") {
+  if (mode === "auto") {
+    window.vam = detectEnvironment();
+    return;
+  }
+  window.vam = mode;
+}
+function getMode() {
+  const mode = isBrowser() ? window.vam : detectEnvironment();
+  return mode || "production";
+}
+function isProduction() {
+  return getMode() === "production";
+}
+function isDevelopment() {
+  return getMode() === "development";
+}
+function removeKey(key, { [key]: _, ...rest }) {
+  return rest;
+}
+function parseProperties(properties, options) {
+  if (!properties) return void 0;
+  let props = properties;
+  const errorProperties = [];
+  for (const [key, value] of Object.entries(properties)) {
+    if (typeof value === "object" && value !== null) {
+      if (options.strip) {
+        props = removeKey(key, props);
+      } else {
+        errorProperties.push(key);
+      }
+    }
+  }
+  if (errorProperties.length > 0 && !options.strip) {
+    throw Error(
+      `The following properties are not valid: ${errorProperties.join(
+        ", "
+      )}. Only strings, numbers, booleans, and null are allowed.`
+    );
+  }
+  return props;
+}
+function computeRoute(pathname, pathParams) {
+  if (!pathname || !pathParams) {
+    return pathname;
+  }
+  let result = pathname;
+  try {
+    const entries = Object.entries(pathParams);
+    for (const [key, value] of entries) {
+      if (!Array.isArray(value)) {
+        const matcher = turnValueToRegExp(value);
+        if (matcher.test(result)) {
+          result = result.replace(matcher, `/[${key}]`);
+        }
+      }
+    }
+    for (const [key, value] of entries) {
+      if (Array.isArray(value)) {
+        const matcher = turnValueToRegExp(value.join("/"));
+        if (matcher.test(result)) {
+          result = result.replace(matcher, `/[...${key}]`);
+        }
+      }
+    }
+    return result;
+  } catch {
+    return pathname;
+  }
+}
+function turnValueToRegExp(value) {
+  return new RegExp(`/${escapeRegExp(value)}(?=[/?#]|$)`);
+}
+function escapeRegExp(string) {
+  return string.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+function getScriptSrc(props) {
+  if (props.scriptSrc) {
+    return makeAbsolute(props.scriptSrc);
+  }
+  if (isDevelopment()) {
+    return "https://va.vercel-scripts.com/v1/script.debug.js";
+  }
+  if (props.basePath) {
+    return makeAbsolute(`${props.basePath}/insights/script.js`);
+  }
+  return "/_vercel/insights/script.js";
+}
+function loadProps(explicitProps, confString) {
+  var _a;
+  let props = explicitProps;
+  if (confString) {
+    try {
+      props = {
+        ...(_a = JSON.parse(confString)) == null ? void 0 : _a.analytics,
+        ...explicitProps
+      };
+    } catch {
+    }
+  }
+  setMode(props.mode);
+  const dataset = {
+    sdkn: name + (props.framework ? `/${props.framework}` : ""),
+    sdkv: version
+  };
+  if (props.disableAutoTrack) {
+    dataset.disableAutoTrack = "1";
+  }
+  if (props.viewEndpoint) {
+    dataset.viewEndpoint = makeAbsolute(props.viewEndpoint);
+  }
+  if (props.eventEndpoint) {
+    dataset.eventEndpoint = makeAbsolute(props.eventEndpoint);
+  }
+  if (props.sessionEndpoint) {
+    dataset.sessionEndpoint = makeAbsolute(props.sessionEndpoint);
+  }
+  if (isDevelopment() && props.debug === false) {
+    dataset.debug = "false";
+  }
+  if (props.dsn) {
+    dataset.dsn = props.dsn;
+  }
+  if (props.endpoint) {
+    dataset.endpoint = props.endpoint;
+  } else if (props.basePath) {
+    dataset.endpoint = makeAbsolute(`${props.basePath}/insights`);
+  }
+  return {
+    beforeSend: props.beforeSend,
+    src: getScriptSrc(props),
+    dataset
+  };
+}
+function makeAbsolute(url) {
+  return url.startsWith("http://") || url.startsWith("https://") || url.startsWith("/") ? url : `/${url}`;
+}
+
+// src/generic.ts
+function inject(props = {
+  debug: true
+}, confString) {
+  var _a;
+  if (!isBrowser()) return;
+  const { beforeSend, src, dataset } = loadProps(props, confString);
+  initQueue();
+  if (beforeSend) {
+    (_a = window.va) == null ? void 0 : _a.call(window, "beforeSend", beforeSend);
+  }
+  if (document.head.querySelector(`script[src*="${src}"]`)) return;
+  const script = document.createElement("script");
+  script.src = src;
+  for (const [key, value] of Object.entries(dataset)) {
+    script.dataset[key] = value;
+  }
+  script.defer = true;
+  script.onerror = () => {
+    const errorMessage = isDevelopment() ? "Please check if any ad blockers are enabled and try again." : "Be sure to enable Web Analytics for your project and deploy again. See https://vercel.com/docs/analytics/quickstart for more information.";
+    console.log(
+      `[Vercel Web Analytics] Failed to load script from ${src}. ${errorMessage}`
+    );
+  };
+  document.head.appendChild(script);
+}
+function track(name2, properties, options) {
+  var _a, _b;
+  if (!isBrowser()) {
+    const msg = "[Vercel Web Analytics] Please import `track` from `@vercel/analytics/server` when using this function in a server environment";
+    if (isProduction()) {
+      console.warn(msg);
+    } else {
+      throw new Error(msg);
+    }
+    return;
+  }
+  if (!properties) {
+    (_a = window.va) == null ? void 0 : _a.call(window, "event", { name: name2, options });
+    return;
+  }
+  try {
+    const props = parseProperties(properties, {
+      strip: isProduction()
+    });
+    (_b = window.va) == null ? void 0 : _b.call(window, "event", {
+      name: name2,
+      data: props,
+      options
+    });
+  } catch (err) {
+    if (err instanceof Error && isDevelopment()) {
+      console.error(err);
+    }
+  }
+}
+function pageview({
+  route,
+  path
+}) {
+  var _a;
+  (_a = window.va) == null ? void 0 : _a.call(window, "pageview", { route, path });
+}
+var generic_default = {
+  inject,
+  track,
+  computeRoute
+};
+
+return { computeRoute, inject, pageview, track };
+})();
 const __m_figures = (() => {
 // Practice-sheet figures, rebuilt as data so the game can draw them as inline SVG.
 // Each builder returns a `plot` spec for graphs.mjs; `hi` fills the areas named in the answer.
@@ -490,7 +718,7 @@ const POS_SUB = { ...POS, areas: [{ l: "SPE", p: [[0, 42], [12, 42], [12, 58], [
 
 // Public good: three towns' marginal benefit per km of sea wall; MC = $140.
 const WALL = [[110, 90, 70], [90, 80, 50], [70, 60, 30], [40, 40, 10]];
-const WALL_TB = [["km", "Avon MB", "Brill MB", "Cole MB"], ...WALL.map((r, k) => [`${k + 1}${["st", "nd", "rd", "th"][k]}`, ...r.map(v => `${v}`)])];
+const WALL_TB = [["km", "Avon MB", "Brill MB", "Cole MB"], ...WALL.map((r, k) => [`${k + 1}${["st", "nd", "rd", "th"][k]}`, ...r.map(v => `$${v}`)])];
 const WALL_BARS = { t: "plot", xr: 5, yr: 300, yl: "Marginal benefit ($)", xl: "Kilometres of wall",
   rects: WALL.flatMap((r, k) => { let y = 0; return r.map((v, j) => { const b = [k + 0.6, k + 1.4, y, y + v, ["#4de3ff88", "#ff5d8f88", "#ffd16688"][j]]; y += v; return b; }); }),
   lines: [{ a: [0, 140], b: [5, 140], c: "b", label: "MC = 140", at: [5, 152], anchor: "end", w: 1.8 }],
@@ -2960,6 +3188,9 @@ const { WEEKS } = __m_questions;
 const { renderGraph } = __m_graphs;
 const { Sound } = __m_sound;
 const { loadState, saveState, clearState, startRound, viewQuestion, gradeChoice, answerCurrent, advance, finishRound, DEPTH_STEP, COMBO, ZONES, BOSS_BONUS, TREASURES, SKINS, skinUnlocked, startDaily, dailyStreak, dayKey, DAILY_SIZE } = __m_logic;
+const { inject } = __m_vercel_analytics;
+
+inject();
 
 // ---------- storage (localStorage may be blocked in sandboxed frames) ----------
 let store = null;
