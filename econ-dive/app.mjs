@@ -336,7 +336,7 @@ function setHud() {
   }
 }
 
-function show(html, cls = "") { card.className = cls; document.body.classList.toggle("nomath", !!state.nomath); card.innerHTML = html; scrollTo(0, 0); setHud(); persist(); hudSolid(); }
+function show(html, cls = "") { card.className = cls; document.body.classList.toggle("nomath", !!state.nomath); card.innerHTML = html; card.classList.toggle("quiz", !!card.querySelector(".options")); scrollTo(0, 0); setHud(); persist(); hudSolid(); }
 
 function renderHome() {
   screen = "home";
