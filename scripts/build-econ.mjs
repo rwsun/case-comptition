@@ -1,5 +1,5 @@
 // Bundles econ-dive/ into one self-contained HTML file (no server, no network) for phones.
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, readdir, copyFile } from 'node:fs/promises';
 
 const dir = new URL('../econ-dive/', import.meta.url);
 const read = name => readFile(new URL(name, dir), 'utf8');
@@ -56,6 +56,8 @@ if (html.includes('src="app.mjs"') || html.includes('href="style.css"')) throw n
 await mkdir(new URL('dist/', dir), { recursive: true });
 await writeFile(new URL('dist/comm171-econ-dive.html', dir), html);
 await writeFile(new URL('dist/index.html', dir), html); // Vercel serves econ-dive/dist at /
+// Real icon files at the site root, so search engines and home screens can fetch them (the inline one can't be).
+for (const f of await readdir(new URL('icons/', dir))) await copyFile(new URL('icons/' + f, dir), new URL('dist/' + f, dir));
 await mkdir(new URL('../public/econ/', dir), { recursive: true });
 await writeFile(new URL('../public/econ/index.html', dir), html);
 console.log(`Built econ-dive/dist/comm171-econ-dive.html and public/econ/index.html (${(html.length / 1024).toFixed(0)} KB)`);
