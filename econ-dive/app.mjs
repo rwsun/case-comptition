@@ -360,7 +360,7 @@ function renderHome() {
   const start = allDone ? `<p class="done">All weeks cleared. Replay any week below.</p>` :
     `<button class="${r ? "quiet" : "primary"}" data-week="${cur}">${r ? "Start fresh: " : "Dive: "}${weekLabel(WEEKS[cur])}${state.nomath ? " · no math" : ""} ▼</button>`;
   show(`<h1 class="logo">KRILL<span>COMM</span></h1>
-    <p class="tag">COMM 171 final review, Lectures 1–19</p>
+    <p class="tag">A Krillion study game for Queen's Commerce COMM 171, Lectures 1–19</p>
     ${resume}${start}${daily}
     <ul class="weeks">${WEEKS.map((w, k) => {
       const head = k === 0 ? `<li class="wk-head">BEFORE THE MIDTERM: MICRO</li>` : w.pre || !WEEKS[k - 1].pre ? "" : `<li class="wk-head">AFTER THE MIDTERM: TRADE AND MACRO</li>`;

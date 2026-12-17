@@ -57,7 +57,8 @@ await mkdir(new URL('dist/', dir), { recursive: true });
 await writeFile(new URL('dist/comm171-econ-dive.html', dir), html);
 await writeFile(new URL('dist/index.html', dir), html); // Vercel serves econ-dive/dist at /
 // Real icon files at the site root, so search engines and home screens can fetch them (the inline one can't be).
-for (const f of await readdir(new URL('icons/', dir))) await copyFile(new URL('icons/' + f, dir), new URL('dist/' + f, dir));
+for (const sub of ['icons/', 'root/']) // root/ holds robots.txt and sitemap.xml
+  for (const f of await readdir(new URL(sub, dir))) await copyFile(new URL(sub + f, dir), new URL('dist/' + f, dir));
 await mkdir(new URL('../public/econ/', dir), { recursive: true });
 await writeFile(new URL('../public/econ/index.html', dir), html);
 console.log(`Built econ-dive/dist/comm171-econ-dive.html and public/econ/index.html (${(html.length / 1024).toFixed(0)} KB)`);
