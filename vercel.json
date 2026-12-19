@@ -2,6 +2,6 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "npm ci --omit=dev",
-  "buildCommand": "node scripts/build-econ.mjs",
-  "outputDirectory": "econ-dive/dist"
+  "buildCommand": "node scripts/build-econ.mjs && node scripts/build-ib.mjs",
+  "outputDirectory": "ib-dive/dist"
 }

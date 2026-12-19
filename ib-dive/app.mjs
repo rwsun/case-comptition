@@ -6,7 +6,10 @@ import { sizingStages, FACTS } from "./sizing.mjs";
 import { TMAY, WHY } from "./fit.mjs";
 import { LEARN } from "./learn.mjs";
 import { Sound } from "./sound.mjs";
+import { inject } from "@vercel/analytics";
 import { loadState, saveState, clearState, startLevel, startDaily, viewItem, viewTwin, answerMC, answerSay, answerTwin, advance, finishRound, recordSetItem, levelUnlocked, levelScore, sectionMastered, hasLevels, dueReviews, scoreRun, mockSummary, treasureFor, startReview, missedIds, viewById, checkTyped, parseItemId, INTERVALS, levelKey, gradeTicks, dayKey, addDays, DEPTH_STEP, COMBO, ZONES, BOSS_BONUS, SKINS, skinUnlocked, PASS, MASTER, DAILY_SIZE, RUN_PASS } from "./logic.mjs";
+
+inject(); // Vercel Web Analytics, as on the econ edition
 
 // ---------- storage (localStorage may be blocked in sandboxed frames) ----------
 let store = null;

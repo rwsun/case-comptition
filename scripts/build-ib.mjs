@@ -1,5 +1,6 @@
-// Bundles ib-dive/ into one self-contained HTML file (no server, no network), like build-econ.mjs.
-// Output stays in ib-dive/dist/: the IB edition is not wired into any deployed site yet.
+// Bundles ib-dive/ into one self-contained HTML file, like build-econ.mjs, and lays out the deployed site:
+// Vercel serves ib-dive/dist (see vercel.json), so the IB edition is the main page at /, and the econ edition
+// (built first by build-econ.mjs) is copied to /econ/.
 import { readFile, writeFile, mkdir, readdir, copyFile } from 'node:fs/promises';
 
 const dir = new URL('../ib-dive/', import.meta.url);
@@ -12,9 +13,19 @@ function wrap(name, code) {
   const exported = [...code.matchAll(/^export\s+(?:async\s+)?(?:function|const|let|class)\s+([A-Za-z_$][\w$]*)/gm)].map(m => m[1]);
   return `const __m_${name} = (() => {\n${code.replace(/^export\s+/gm, '')}\nreturn { ${exported.join(', ')} };\n})();`;
 }
-const rewriteImports = code => code.replace(/^import\s*\{([^}]+)\}\s*from\s*["']\.\/(\w+)\.mjs["'];?/gm, (_, names, mod) => `const {${names}} = __m_${mod};`);
+const rewriteImports = code => code
+  .replace(/^import\s*\{([^}]+)\}\s*from\s*["']\.\/(\w+)\.mjs["'];?/gm, (_, names, mod) => `const {${names}} = __m_${mod};`)
+  .replace(/^import\s*\{([^}]+)\}\s*from\s*["']@vercel\/analytics["'];?/gm, (_, names) => `const {${names}} = __m_vercel_analytics;`);
+// @vercel/analytics ships one plain ES module; its closing `export { ... }` block becomes the return value.
+async function vercelAnalytics() {
+  const code = (await readFile(new URL('../node_modules/@vercel/analytics/dist/index.mjs', import.meta.url), 'utf8')).replace(/^\/\/# sourceMappingURL=.*$/m, '');
+  const tail = code.match(/^export\s*\{([^}]*)\};?\s*$/m);
+  if (!tail) throw new Error('Unexpected @vercel/analytics module shape');
+  const names = tail[1].split(',').map(s => s.trim()).filter(s => s && !/\bas\s+default$/.test(s));
+  return `const __m_vercel_analytics = (() => {\n${code.replace(tail[0], '')}\nreturn { ${names.join(', ')} };\n})();`;
+}
 
-const parts = [], done = new Set();
+const parts = [await vercelAnalytics()], done = new Set(['vercel_analytics']);
 for (const name of modules) {
   const code = rewriteImports(await read(name + '.mjs'));
   if (/^\s*(import|export)\s*[{*]/m.test(code)) throw new Error(`Unsupported import/export form in ${name}.mjs`);
@@ -47,5 +58,15 @@ if (html.includes('src="app.mjs"') || html.includes('href="style.css"')) throw n
 
 await mkdir(new URL('dist/', dir), { recursive: true });
 await writeFile(new URL('dist/index.html', dir), html);
-for (const f of await readdir(new URL('icons/', dir))) await copyFile(new URL('icons/' + f, dir), new URL('dist/' + f, dir));
-console.log(`Built ib-dive/dist/index.html (${(html.length / 1024).toFixed(0)} KB)`);
+// Icons, robots.txt and sitemap.xml at the site root.
+for (const sub of ['icons/', 'root/'])
+  for (const f of await readdir(new URL(sub, dir))) await copyFile(new URL(sub + f, dir), new URL('dist/' + f, dir));
+// The econ edition moves from / to /econ/: point its canonical link, og:url and structured data there.
+const econDist = new URL('../econ-dive/dist/', import.meta.url);
+const econ = await readFile(new URL('index.html', econDist), 'utf8').catch(() => { throw new Error('Build the econ edition first: node scripts/build-econ.mjs'); });
+const econMoved = econ.replaceAll('https://www.rencase.com/"', 'https://www.rencase.com/econ/"');
+if (econMoved === econ) throw new Error('The econ page has no rencase.com root links to move to /econ/');
+await mkdir(new URL('dist/econ/', dir), { recursive: true });
+await writeFile(new URL('dist/econ/index.html', dir), econMoved);
+for (const f of await readdir(new URL('../econ-dive/icons/', import.meta.url))) await copyFile(new URL('../econ-dive/icons/' + f, import.meta.url), new URL('dist/econ/' + f, dir));
+console.log(`Built ib-dive/dist/index.html (${(html.length / 1024).toFixed(0)} KB) and ib-dive/dist/econ/ (the econ edition)`);
