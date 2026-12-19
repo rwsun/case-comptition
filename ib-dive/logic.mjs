@@ -8,8 +8,10 @@ export const DAILY_SIZE = 7;
 // Spaced repetition: a missed question comes back after 1, 3, 7, 14 and 30 days while you keep getting it right.
 export const INTERVALS = [1, 3, 7, 14, 30];
 
-// Metres moved per answer: sink when right, rise a little when close, rise more when far off.
-export const DEPTH_STEP = { correct: 120, near: -30, far: -80, twin: 50, stage: 300 };
+// Metres moved per scored answer: sink when right, rise a little when close, rise more when far off.
+// Depth tracks what you know: practice (similar questions, retries, mock stages, Learn cards) never moves it.
+// A case or sizing question moves it once, the first time you pass it.
+export const DEPTH_STEP = { correct: 120, near: -30, far: -80, setPass: 120 };
 export const COMBO = { step: 20, cap: 6 };
 export const comboStep = combo => DEPTH_STEP.correct + COMBO.step * Math.min(Math.max(combo, 1) - 1, COMBO.cap);
 export const MAX_DEPTH = 10935;
@@ -54,7 +56,7 @@ export function shuffled(list, rng = Math.random) {
 // ---------- saved state ----------
 export function freshState() {
   return { v: 1, depth: 0, best: 0, combo: 0, skin: "red", stats: { answered: 0, correct: 0 },
-    levels: {}, sets: {}, treasure: {}, review: {}, daily: null, round: null, run: null,
+    levels: {}, sets: {}, treasure: {}, review: {}, daily: null, round: null, run: null, learn: {},
     notes: { tmay: "", story: {}, club: {} }, mocks: [] };
 }
 export function loadState(storage) {
@@ -133,6 +135,20 @@ export function startLevel(state, sections, secId, lvl, rng = Math.random) {
   return state.round;
 }
 
+const roundItem = (sections, rng, ref, review) => { const q = getItem(sections, ref); return { ref, flip: false, review, perm: permFor(q, rng), twinPerm: q.tw ? permFor({ ...q.tw, t: "mc" }, rng) : null }; };
+
+// My misses: practise questions you missed, whenever you like (most-missed first, up to 10).
+// Getting one right only moves it along the review schedule once it's due.
+export function startReview(state, sections, ids, rng = Math.random) {
+  const refs = ids.map(parseItemId).filter(r => r && getItem(sections, r)).slice(0, ROUND_SIZE);
+  if (!refs.length) throw new Error("Nothing to review");
+  state.run = null;
+  state.round = { review: true, items: refs.map(ref => roundItem(sections, rng, ref, true)), i: 0, answers: [], twin: null };
+  return state.round;
+}
+// Missed questions still on the review schedule, most-missed first, then soonest due.
+export const missedIds = state => Object.entries(state.review).sort((a, b) => b[1].misses - a[1].misses || a[1].due.localeCompare(b[1].due)).map(([id]) => id);
+
 // Daily dive: 7 mixed questions. Missed questions that are due come first; the rest are picked by the date
 // from the levels you have opened in every question-bank section.
 export function startDaily(state, sections, today = dayKey()) {
@@ -152,24 +168,63 @@ export function startDaily(state, sections, today = dayKey()) {
     if (seen.has(id) || (per[r.sec] || 0) >= 2) continue;
     seen.add(id); per[r.sec] = (per[r.sec] || 0) + 1; picked.push(r);
   }
-  const items = picked.map(ref => { const q = getItem(sections, ref); return { ref, flip: false, review: due.some(d => d.sec === ref.sec && d.lvl === ref.lvl && d.i === ref.i), perm: permFor(q, rng), twinPerm: q.tw ? permFor({ ...q.tw, t: "mc" }, rng) : null }; });
+  const items = picked.map(ref => roundItem(sections, rng, ref, due.some(d => d.sec === ref.sec && d.lvl === ref.lvl && d.i === ref.i)));
   state.round = { daily: today, items, i: 0, answers: [], twin: null };
   return state.round;
 }
 
+// ---------- typed answers ----------
+const numbersIn = s => [...String(s).replace(/[−–]/g, "-").matchAll(/-?\d[\d,]*(?:\.\d+)?/g)].map(m => ({ v: Number(m[0].replace(/,/g, "")), at: m.index, len: m[0].length }));
+// The unit around the answer in the correct option: "$500 million" → { pre: "$", post: "million" }.
+export function unitFor(option, x) {
+  const text = String(option).replace(/[−–]/g, "-");
+  const hit = numbersIn(text).find(n => Math.abs(Math.abs(n.v) - Math.abs(x)) <= Math.max(0.051, Math.abs(x) * 0.006));
+  if (!hit) return { pre: "", post: "" };
+  const pre = /\$\s*$/.test(text.slice(0, hit.at)) ? "$" : "";
+  const rest = text.slice(hit.at + hit.len);
+  const m = /^\s*(%|°|km\/h\b|x\b|million\b|billion\b|years?\b|months?\b|days?\b|shares\b|minutes\b|cups\b)/i.exec(rest);
+  return { pre, post: m ? m[1] : "" };
+}
+// A typed number counts when it's the answer, allowing only for rounding: off by at most half of the last digit you
+// typed (or 0.2% of the answer). It never counts when it's nearer a wrong option's number (say $1,100 of simple
+// interest against $1,102.50 compounded). Signs are ignored: the options carry the direction.
+export function parseTyped(text) {
+  const t = String(text).replace(/[−–]/g, "-").replace(/[$,%x\s]/gi, "");
+  const m = /^-?\d*\.?\d+(?:e-?\d+)?/i.exec(t);
+  return m ? Number(m[0]) : null;
+}
+export function checkTyped(text, x, decoys = []) {
+  const v = parseTyped(text);
+  if (v == null) return false;
+  const dp = (/\.(\d+)/.exec(String(text).replace(/,/g, ""))?.[1] || "").length;
+  const off = d => Math.abs(Math.abs(v) - Math.abs(d)), miss = off(x);
+  if (miss > Math.max(0.5 * 10 ** -dp + 1e-9, Math.abs(x) * 0.002)) return false;
+  return !decoys.some(d => Math.abs(Math.abs(d) - Math.abs(x)) > 1e-9 && off(d) < miss);
+}
+
 // The question as the player sees it.
 function view(sec, lvl, q, perm, extra) {
-  const base = { sec, lvl, text: q.q, why: !!q.why, ...extra };
+  const base = { sec, lvl, text: q.q, why: !!q.why, story: !!q.story, ...extra };
   if (q.t === "say") return { ...base, kind: "say", secs: q.s || 60, answer: q.a, check: q.k, follow: q.f || null };
   const correctSource = q.a ?? 0;
-  return { ...base, kind: "mc", options: perm.map(k => q.o[k]), correct: perm.indexOf(correctSource), near: (q.n || []).map(k => perm.indexOf(k)), explanation: q.e, table: q.tb || null, timer: q.timer || 0, hasTwin: !!q.tw };
+  return { ...base, kind: "mc", options: perm.map(k => q.o[k]), correct: perm.indexOf(correctSource), near: (q.n || []).map(k => perm.indexOf(k)), explanation: q.e, table: q.tb || null, timer: q.timer || 0, hasTwin: !!q.tw,
+    // Levels 2 and 3: questions with a checked number ask you to type it before the options appear.
+    recall: lvl >= 1 && typeof q.x === "number" && numbersIn(q.o[correctSource]).length === 1
+      ? { x: q.x, unit: unitFor(q.o[correctSource], q.x), decoys: q.o.filter((_, k) => k !== correctSource).flatMap(o => numbersIn(o).map(n => n.v)) } : null };
 }
 export function viewItem(sections, round, index = round.i) {
   const it = round.items[index], sec = sectionById(sections, it.ref.sec);
   const base = it.g || sec.levels[it.ref.lvl].items[it.ref.i];
   const q = it.flip ? { ...base.tw, t: "mc", tw: base } : base;
   return view(sec, it.ref.lvl, q, it.perm, { id: itemId(it.ref.sec, it.ref.lvl, it.ref.i), number: index + 1, total: round.items.length,
-    boss: !round.daily && index === round.items.length - 1, review: !!it.review, hasTwin: !!base.tw });
+    boss: !round.daily && !round.review && index === round.items.length - 1, review: !!it.review, hasTwin: !!base.tw });
+}
+// A question by its id, options in their original order (for the My misses list).
+export function viewById(sections, id) {
+  const ref = parseItemId(id), q = ref && getItem(sections, ref);
+  if (!q) return null;
+  const sec = sectionById(sections, ref.sec);
+  return view(sec, ref.lvl, q, q.t === "mc" ? q.o.map((_, k) => k) : null, { id, number: ref.i + 1, total: sec.levels[ref.lvl].items.length });
 }
 // The similar question shown right after a missed multiple-choice question.
 export function viewTwin(sections, round, index = round.i) {
@@ -184,6 +239,8 @@ export const gradeChoice = (v, choice) => choice === v.correct ? "correct" : v.n
 // Say-it-out-loud: correct only if every checklist point was hit; half or more is "near".
 export const gradeTicks = ticks => ticks.every(Boolean) ? "correct" : ticks.filter(Boolean).length * 2 >= ticks.length ? "near" : "far";
 
+// Practising your misses is practice: no depth, no combo change.
+const STILL = state => ({ delta: 0, combo: state.combo || 0, lostCombo: 0, bossBeaten: false, zones: [], skins: [] });
 function move(state, grade, boss) {
   const before = state.depth, prevBest = state.best, prevCombo = state.combo || 0;
   const combo = grade === "correct" ? prevCombo + 1 : 0;
@@ -196,7 +253,7 @@ function move(state, grade, boss) {
   return { delta: state.depth - before, combo, lostCombo: grade === "correct" ? 0 : prevCombo, bossBeaten: bonus > 0,
     zones: ZONES.filter(z => z.m > prevBest && z.m <= state.best), skins: SKINS.filter(k => k.m > prevBest && k.m <= state.best) };
 }
-// Free sinking for practice wins (similar questions, case and sizing stages): no score, no combo change.
+// Sinking outside a round (the first pass of a case or sizing question): no combo change.
 export function sinkBonus(state, metres) {
   const prevBest = state.best, before = state.depth;
   state.depth = Math.min(MAX_DEPTH, state.depth + metres); state.best = Math.max(state.best, state.depth);
@@ -209,14 +266,19 @@ function settle(state, v, grade, today) {
     else recordReview(state, v.id, true, today);
   }
 }
-export function answerMC(state, sections, choice, today = dayKey()) {
+// typed: what the player typed for a recall question (null = skipped). The right option after a wrong or
+// skipped number counts as "close", not correct: you recognised the answer but couldn't produce it.
+export function answerMC(state, sections, choice, today = dayKey(), typed) {
   const round = state.round;
   if (!round || round.answers.length > round.i) throw new Error("No open question to answer");
   const v = viewItem(sections, round);
   if (v.kind !== "mc") throw new Error("Not a multiple-choice question");
-  const grade = gradeChoice(v, choice), m = move(state, grade, v.boss);
+  const recalled = !v.recall || (typed != null && checkTyped(typed, v.recall.x, v.recall.decoys));
+  let grade = gradeChoice(v, choice);
+  if (grade === "correct" && !recalled) grade = "near";
+  const m = round.review ? STILL(state) : move(state, grade, v.boss);
   settle(state, v, grade, today);
-  round.answers.push({ choice, grade, delta: m.delta, combo: m.combo, boss: m.bossBeaten });
+  round.answers.push({ choice, grade, delta: m.delta, combo: m.combo, boss: m.bossBeaten, typed: typed ?? null, recalled });
   return { view: v, grade, ...m };
 }
 export function answerSay(state, sections, ticks, today = dayKey()) {
@@ -224,7 +286,7 @@ export function answerSay(state, sections, ticks, today = dayKey()) {
   if (!round || round.answers.length > round.i) throw new Error("No open question to answer");
   const v = viewItem(sections, round);
   if (v.kind !== "say") throw new Error("Not a say-it-out-loud question");
-  const grade = gradeTicks(ticks), m = move(state, grade, v.boss);
+  const grade = gradeTicks(ticks), m = round.review ? STILL(state) : move(state, grade, v.boss);
   settle(state, v, grade, today);
   round.answers.push({ ticks, grade, delta: m.delta, combo: m.combo, boss: m.bossBeaten });
   return { view: v, grade, ...m };
@@ -234,8 +296,7 @@ export function answerTwin(state, sections, choice) {
   if (!v) throw new Error("No similar question here");
   const grade = gradeChoice(v, choice);
   round.twin = { i: round.i, choice, grade };
-  const m = grade === "correct" ? sinkBonus(state, DEPTH_STEP.twin) : { delta: 0, zones: [], skins: [] };
-  return { view: v, grade, ...m };
+  return { view: v, grade, delta: 0, zones: [], skins: [] }; // practice: no depth
 }
 export function advance(state) {
   const round = state.round;
@@ -250,6 +311,7 @@ export function finishRound(state, sections, today = dayKey()) {
   const score = round.answers.filter(a => a.grade === "correct").length, total = round.items.length;
   const missed = round.answers.map((a, k) => a.grade === "correct" ? null : viewItem(sections, round, k)).filter(Boolean);
   state.round = null;
+  if (round.review) return { reviewRound: true, score, total, missed };
   if (round.daily) {
     const d = state.daily || { streak: 0, bestStreak: 0 };
     const streak = (d.last === round.daily || d.last === addDays(round.daily, -1) ? d.streak : 0) + 1;
@@ -268,13 +330,14 @@ export function finishRound(state, sections, today = dayKey()) {
 
 // Case and sizing levels: each item is played on its own; passing it marks it done for the level.
 export function recordSetItem(state, sec, lvl, i, passed) {
-  const key = levelKey(sec.id, lvl), before = levelScore(state, sec, lvl);
+  const key = levelKey(sec.id, lvl), before = levelScore(state, sec, lvl), first = passed && !state.sets[key]?.[i];
   if (passed) state.sets[key] = { ...(state.sets[key] || {}), [i]: true };
+  const sink = first ? sinkBonus(state, DEPTH_STEP.setPass) : { delta: 0, zones: [], skins: [] };
   const after = levelScore(state, sec, lvl);
   let treasure = null;
   if (after >= sec.levels[lvl].items.length && !state.treasure[key]) { state.treasure[key] = true; treasure = treasureFor(sec, lvl); }
   const unlocked = before < PASS && after >= PASS && lvl < sec.levels.length - 1 ? lvl + 1 : null;
-  return { treasure, unlocked, done: after, total: sec.levels[lvl].items.length };
+  return { treasure, unlocked, done: after, total: sec.levels[lvl].items.length, ...sink };
 }
 // A staged run (case, sizing, mock) passes when you tick at least 80% of all its checklist points.
 export const RUN_PASS = 0.8;

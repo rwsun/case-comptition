@@ -6,7 +6,7 @@
   "license": "MIT",
   "scripts": {
     "dev": "wrangler dev --port 3051",
-    "build": "node scripts/build.mjs && node scripts/build-econ.mjs",
+    "build": "node scripts/build.mjs && node scripts/build-econ.mjs && node scripts/build-ib.mjs",
     "test": "node --test tests/*.test.mjs",
     "deploy": "npm run build && wrangler deploy --config wrangler.production.jsonc",
     "db:local": "wrangler d1 migrations apply openkrillion --local",
@@ -17,6 +17,8 @@
     "test:mobile": "node scripts/mobile-flow-audit.mjs",
     "test:art": "node scripts/art-audit.mjs",
     "build:econ": "node scripts/build-econ.mjs",
+    "build:ib": "node scripts/build-ib.mjs",
+    "test:ib": "node --test tests/ib.test.mjs",
     "test:econ": "node --test tests/econ.test.mjs"
   },
   "devDependencies": {

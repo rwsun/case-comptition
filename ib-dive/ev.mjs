@@ -5,7 +5,7 @@ export const EV = {
   id: "ev", n: 4, group: "val", title: "Equity Value & Enterprise Value", short: "EQV / EV", kind: "round",
   src: "BIWS IB Interview Guide, Module 4: Equity Value, Enterprise Value, and Valuation Metrics and Multiples",
   blurb: "What each means, the bridge, diluted shares and the treasury stock method, how events change each, matching multiples.",
-  treasure: { name: "Silver key", sprite: "key" },
+  treasure: { name: "Key", sprite: "key" },
   levelNames: ["Concepts", "Mechanics", "Interview curveballs"],
   levels: [
     { items: [
