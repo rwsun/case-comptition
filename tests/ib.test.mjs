@@ -12,6 +12,7 @@ import {
   scoreRun, mockSummary, treasureFor, levelScore, PASS, DAILY_SIZE, STORAGE_KEY, INTERVALS,
   startReview, missedIds, viewById, checkTyped, parseTyped, unitFor, DEPTH_STEP,
 } from '../ib-dive/logic.mjs';
+import { TREAD, TREAD_SECS, TREAD_SIZE, readingCard, pickQuestions, startTread, treadView, answerTread, treadNext, treadIds } from '../ib-dive/treadmill.mjs';
 
 const memory = () => { const m = new Map(); return { getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)), removeItem: k => m.delete(k) }; };
 const byId = Object.fromEntries(SECTIONS.map(s => [s.id, s]));
@@ -424,4 +425,110 @@ test('the unbuilt ib-dive/ runs in a plain static server: only relative imports'
     const bare = [...readFileSync(new URL(f, dir), 'utf8').matchAll(/^import\s[^;]*?from\s*["']([^"']+)["']/gm)].map(m => m[1]).filter(s => !s.startsWith('./'));
     assert.deepEqual(bare, [], `${f} imports ${bare.join(', ')}: browsers can't load package names without the build`);
   }
+});
+
+// ---------- Treadmill mode ----------
+const SECS = Object.fromEntries(SECTIONS.map(s => [s.id, s]));
+const mcIds = id => SECS[id].levels.flatMap((lv, l) => lv.items.map((q, i) => q && q.t === 'mc' ? `${id}-${l + 1}-${i + 1}` : null)).filter(Boolean);
+
+test('treadmill: every card maps to its own section\'s multiple-choice questions, each question exactly once', () => {
+  for (const id of TREAD_SECS) {
+    assert.deepEqual(Object.keys(TREAD[id]).sort(), LEARN[id].map(c => c.id).sort(), `${id}: one entry per Learn card`);
+    const ids = treadIds(id);
+    assert.equal(new Set(ids).size, ids.length, `${id}: a question sits under two cards`);
+    assert.deepEqual([...ids].sort(), mcIds(id).sort(), `${id}: every multiple-choice question is mapped`);
+    for (const [card, [, , qs]] of Object.entries(TREAD[id])) {
+      assert.ok(qs.length >= 2, `${id}/${card} needs at least 2 questions`);
+      const pool = qs.length + qs.filter(q => SECS[id].levels[Number(q.split('-')[1]) - 1].items[Number(q.split('-')[2]) - 1].tw).length;
+      assert.ok(pool >= TREAD_SIZE, `${id}/${card}: not enough questions with similar versions`);
+    }
+  }
+});
+
+test('treadmill: reading cards are short, come from the Learn card, and highlight a phrase it contains', () => {
+  for (const id of TREAD_SECS) LEARN[id].forEach((c, k) => {
+    const r = readingCard(id, k);
+    assert.ok(c.sum.some(t => t.includes(r.key)), `${id}/${c.id}: highlight "${r.key}" is not in the bullets`);
+    assert.ok(r.example.lines.length >= 1 && r.example.lines.every(Boolean), `${id}/${c.id}: missing example line`);
+    const sentences = r.sentences.length + 1;
+    assert.ok(sentences >= 3 && sentences <= 5, `${id}/${c.id}: ${sentences} sentences`);
+    const words = [...r.sentences, r.example.title, ...r.example.lines].join(' ').split(/\s+/).length;
+    assert.ok(words <= 130, `${id}/${c.id}: ${words} words is more than a minute's read on the move`);
+  });
+});
+
+test('treadmill: 3 questions per card, easier to harder, due misses first', () => {
+  const state = freshState(), rng = seededRng('tread');
+  for (const id of TREAD_SECS) LEARN[id].forEach((_, k) => {
+    const qs = pickQuestions(state, SECTIONS, id, k, '2026-01-10', rng);
+    assert.equal(qs.length, TREAD_SIZE);
+    const lv = qs.map(q => Number(q.split('-')[1]));
+    assert.deepEqual(lv, [...lv].sort((a, b) => a - b), `${id}: not in level order`);
+  });
+  // a due miss is always picked
+  state.review['core-3-10'] = { due: '2026-01-09', step: 0, misses: 1 };
+  for (let n = 0; n < 5; n++) assert.ok(pickQuestions(state, SECTIONS, 'core', 2, '2026-01-10', rng).includes('core-3-10'));
+});
+
+test('treadmill: answers count for depth, misses and reviews, never for level scores or unlocks', () => {
+  const state = freshState(), rng = seededRng('tread-2'), today = '2026-01-10';
+  startTread(state, SECTIONS, 'core', 0, today, rng);
+  assert.equal(state.tread.run.phase, 'read');
+  treadNext(state, SECTIONS, today, rng);
+  let v = treadView(SECTIONS, state.tread.run);
+  assert.equal(v.recall, null); assert.equal(v.why, false);
+  const right = answerTread(state, SECTIONS, v.correct, today);
+  assert.equal(right.grade, 'correct'); assert.equal(state.depth, DEPTH_STEP.correct);
+  treadNext(state, SECTIONS, today, rng);
+  v = treadView(SECTIONS, state.tread.run);
+  const wrong = answerTread(state, SECTIONS, (v.correct + 1) % 4, today);
+  assert.notEqual(wrong.grade, 'correct');
+  assert.ok(state.review[v.id.replace('~', '')], 'a treadmill miss goes on the review list');
+  assert.ok(missedIds(state).includes(v.id.replace('~', '')));
+  assert.deepEqual(state.levels, {}); assert.ok(!levelUnlocked(state, SECS.core, 1));
+  assert.throws(() => answerTread(state, SECTIONS, 0, today), /No open/);
+  treadNext(state, SECTIONS, today, rng); treadNext(state, SECTIONS, today, rng); // the second Next does nothing: answer first
+  assert.equal(state.tread.run.qi, 2); assert.equal(state.tread.run.phase, 'q');
+  answerTread(state, SECTIONS, 0, today);
+  treadNext(state, SECTIONS, today, rng);
+  assert.equal(state.tread.run.k, 1); assert.equal(state.tread.run.phase, 'read'); assert.equal(state.tread.run.total, 3);
+  assert.equal(state.treadPos.core, 1);
+  // the last card wraps to the first
+  startTread(state, SECTIONS, 'core', LEARN.core.length, today, rng);
+  assert.equal(state.tread.run.k, 0);
+  // a due level question answered right in treadmill moves along its schedule, as in normal mode
+  const s2 = freshState(); s2.review['core-1-1'] = { due: today, step: 0, misses: 1 };
+  s2.tread = { on: true, run: { sec: 'core', k: 0, phase: 'q', qs: [{ id: 'core-1-1', perm: [0, 1, 2, 3] }], qi: 0, answers: [], right: 0, total: 0 } };
+  answerTread(s2, SECTIONS, 0, today);
+  assert.equal(s2.review['core-1-1'].step, 1);
+});
+
+test('treadmill: the switch is saved and old saves load with it off', () => {
+  const store = memory(), state = loadState(store);
+  assert.equal(state.tread.on, false);
+  state.tread.on = true; saveState(store, state);
+  assert.equal(loadState(store).tread.on, true);
+  store.setItem(STORAGE_KEY, JSON.stringify({ v: 1, depth: 5 }));
+  assert.equal(loadState(store).tread.on, false);
+});
+
+test('minifier: drops comments and indentation, keeps strings, regexes and templates exactly', async () => {
+  const { minifyJs, minifyCss } = await import('../scripts/minify.mjs');
+  const src = `// zzleading
+const a = "x // not a comment /* nor this */", b = 'it\\'s';
+  const re = /\\/\\/[a-z/]+/g, half = 10 / 2 / 1; /* gone */
+const t = \`<p>
+      \${a ? \`<b>\${ { k: "}" }.k }</b>\` : ""}
+    </p>\`, plain = \`line 1
+    line 2\`;
+function f() {
+  return /x\\/y/.test("x/y") // trailing
+}`;
+  const out = minifyJs(src);
+  assert.doesNotMatch(out, /zzleading|gone|trailing/);
+  assert.match(out, /"x \/\/ not a comment \/\* nor this \*\/"/);
+  const run = js => new Function(js + '\nreturn [a, b, re.source, half, t.replace(/\\s+/g, " "), plain, f()];')();
+  const [x, y] = [run(src), run(out)];
+  assert.deepEqual(y.slice(0, 4), x.slice(0, 4)); assert.equal(y[4], x[4]); assert.equal(y[5], x[5], 'non-HTML template text keeps its indentation'); assert.equal(y[6], true);
+  assert.equal(minifyCss('/* c */\na{color:red}\n   b{x:1}\n'), 'a{color:red}\nb{x:1}\n');
 });

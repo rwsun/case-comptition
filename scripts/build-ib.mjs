@@ -2,6 +2,7 @@
 // Vercel serves ib-dive/dist (see vercel.json), so the IB edition is the main page at /, and the econ edition
 // (built first by build-econ.mjs) is copied to /econ/.
 import { readFile, writeFile, mkdir, readdir, copyFile } from 'node:fs/promises';
+import { minifyJs, minifyCss } from './minify.mjs';
 
 const dir = new URL('../ib-dive/', import.meta.url);
 const read = name => readFile(new URL(name, dir), 'utf8');
@@ -41,11 +42,14 @@ parts.push('__m_vercel_analytics.inject();');
 parts.push(`(() => {\n${app}\n})();`);
 
 const font = (await readFile(new URL('../public/assets/vt323-latin-400-normal.woff2', import.meta.url))).toString('base64');
-const css = (await read('style.css')).replace("url('../public/assets/vt323-latin-400-normal.woff2')", `url(data:font/woff2;base64,${font})`);
+const css = minifyCss(await read('style.css')).replace("url('../public/assets/vt323-latin-400-normal.woff2')", `url(data:font/woff2;base64,${font})`);
 let html = await read('index.html');
+// Smaller download: comments and indentation go. Refuse to ship anything that no longer parses.
+const script = parts.join('\n'), small = minifyJs(script);
+for (const [name, js] of [['bundle', script], ['minified bundle', small]]) { try { new Function(js); } catch (e) { throw new Error(`The ${name} does not parse: ${e.message}`); } }
 // Tolerant of formatters (Prettier writes `<link ... />` and may reflow attributes).
 html = html.replace(/<link\s+rel="stylesheet"\s+href="style\.css"\s*\/?>/, () => `<style>\n${css}</style>`)
-  .replace(/<script\s+type="module"\s+src="app\.mjs"\s*><\/script>/, () => `<script>\n"use strict";\n${parts.join('\n')}\n</script>`);
+  .replace(/<script\s+type="module"\s+src="app\.mjs"\s*><\/script>/, () => `<script>\n"use strict";\n${small}\n</script>`);
 // Inline the krill art (costumes and favicon), merging pixel runs by colour, as build-econ.mjs does.
 const packSvg = svg => {
   const runs = new Map();

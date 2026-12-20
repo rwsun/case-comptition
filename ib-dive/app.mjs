@@ -5,6 +5,7 @@ import { caseStages } from "./cases.mjs";
 import { sizingStages, FACTS } from "./sizing.mjs";
 import { TMAY, WHY } from "./fit.mjs";
 import { LEARN } from "./learn.mjs";
+import { TREAD_SECS, readingCard, startTread, treadView, answerTread, treadNext } from "./treadmill.mjs";
 import { Sound } from "./sound.mjs";
 import { loadState, saveState, clearState, startLevel, startDaily, viewItem, viewTwin, answerMC, answerSay, answerTwin, advance, finishRound, recordSetItem, levelUnlocked, levelScore, sectionMastered, dueReviews, scoreRun, mockSummary, treasureFor, startReview, missedIds, viewById, checkTyped, parseItemId, levelKey, gradeTicks, dayKey, addDays, COMBO, ZONES, BOSS_BONUS, SKINS, skinUnlocked, PASS, MASTER, DAILY_SIZE, RUN_PASS } from "./logic.mjs";
 
@@ -329,6 +330,8 @@ const ICON_GRID = {
   down: [".......", "#######", ".#####.", "..###..", "...#...", ".......", "......."],
   home: ["...#...", "..###..", ".#####.", "#######", ".##.##.", ".##.##.", ".##.##."],
   note: ["..#####", "..#...#", "..#...#", "..#...#", "###.###", "###.###", "......."],
+  mic: ["..###..", "..###..", "#.###.#", "#.###.#", ".#####.", "...#...", "..###.."],
+  run: ["...##..", "...##..", ".####..", "#..#.#.", "..##...", ".#..#..", "#....#."],
 };
 const I = Object.fromEntries(Object.entries(ICON_GRID).map(([k, g]) => [k, `<svg class="ic ic-${k}" viewBox="0 0 7 7" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="${g.flatMap((row, y) => [...row].map((c, x) => c === "#" ? `M${x} ${y}h1v1h-1z` : "")).join("")}"/></svg>`]));
 const esc = escapeHtml;
@@ -370,7 +373,9 @@ function paintTimer() {
 
 // ---------- shared bits ----------
 const muteIcon = () => `<button class="hud-btn" data-hud="mute" aria-label="${muted ? "Turn sound on" : "Turn sound off"}" aria-pressed="${muted}">${I.note}${muted ? "×" : ""}</button>`;
-const clubBtn = () => screen !== "home" ? "" : `<button class="hud-btn nm-btn club-btn ${state.clubMode ? "on" : ""}" data-hud="club" aria-pressed="${!!state.clubMode}" aria-label="Club mode: mock interviews" data-tip="Mock interviews"><span class="nm-switch" aria-hidden="true"></span>CLUB MODE</button>`;
+const treadOn = () => !!state.tread?.on;
+const treadTag = () => treadOn() ? `<span class="tread-tag" aria-label="Treadmill mode on">${I.run}<span class="hb-label"> TREADMILL</span></span>` : "";
+const clubBtn = () => screen !== "home" || treadOn() ? "" : `<button class="hud-btn nm-btn club-btn ${state.clubMode ? "on" : ""}" data-hud="club" aria-pressed="${!!state.clubMode}" aria-label="Club mode: mock interviews" data-tip="Mock interviews"><span class="nm-switch" aria-hidden="true"></span>CLUB MODE</button>`;
 const homeBtn = () => screen === "home" ? "" : `<button class="hud-btn" data-hud="home" aria-label="Back to the main screen">${I.home}<span class="hb-label"> Home</span></button>`;
 const tableHtml = t => t ? `<table class="qtable">${t.map((row, i) => `<tr>${row.map(c => i ? `<td>${esc(c)}</td>` : `<th>${esc(c)}</th>`).join("")}</tr>`).join("")}</table>` : "";
 const checksHtml = list => `<p class="qmeta">TICK EVERY POINT YOU HIT</p><div class="checks">${list.map((c, k) => `<label class="check"><input type="checkbox" data-tick="${k}"><span>${esc(c)}</span></label>`).join("")}</div>`;
@@ -403,18 +408,49 @@ function setHud() {
     const title = r.review ? `<b>MY MISSES</b><span>practice</span>` : r.daily ? `<b>DAILY DIVE</b><span>${dailyStreak() ? `${dailyStreak()}-day streak, ` : ""}${r.daily}</span>` : `<b>${esc(s.short)} · L${r.lvl + 1}</b><span>${esc(s.levelNames[r.lvl])}</span>`;
     mid = `<div class="hud-week">${title}</div><div class="hud-q"><b>Q ${Math.min(r.i + 1, r.items.length)}/${r.items.length}</b><span>${r.answers.filter(a => a.grade === "correct").length} right${state.combo >= 2 ? ` <i class="combo">×${state.combo}</i>` : ""}</span></div>`;
     sub = "depth";
+  } else if (state.tread?.run && screen.startsWith("tread")) {
+    const t = state.tread.run, s = SEC[t.sec];
+    mid = `<div class="hud-week"><b>${esc(s.short)}</b><span>card ${t.k + 1}/${LEARN[t.sec].length}</span></div>${t.phase === "read" ? "" : `<div class="hud-q"><b>Q ${t.qi + 1}/${t.qs.length}</b><span>${t.right}/${t.total} right</span></div>`}`;
+    sub = "depth";
   } else if (run && (screen === "stage" || screen === "stagecheck")) {
     mid = `<div class="hud-week"><b>${esc(run.short)}</b><span>${esc(run.title)}</span></div><div class="hud-q"><b>${run.k + 1}/${run.stages.length}</b><span>stage</span></div>`;
     sub = "depth";
   }
-  hud.innerHTML = `<div class="hud-tools">${homeBtn()}${muteIcon()}${clubBtn()}</div>${mid}<div class="hud-depth"><b>${metres(state.depth)}</b><span>${sub}</span></div>`;
+  document.body.classList.toggle("tread-on", treadOn());
+  hud.innerHTML = `<div class="hud-tools">${homeBtn()}${muteIcon()}${clubBtn()}${treadTag()}</div>${mid}<div class="hud-depth"><b>${metres(state.depth)}</b><span>${sub}</span></div>`;
 }
 function show(html, cls = "") {
-  stopTimer();
+  stopTimer(); stopDictation();
   card.className = cls; card.innerHTML = html;
+  for (const ta of card.querySelectorAll("textarea.pad")) { grow(ta); if (Speech) ta.insertAdjacentHTML("afterend", micBtn()); }
   card.classList.toggle("quiz", !!card.querySelector(".options,.timer,.checks"));
   scrollTo(0, 0); setHud(); persist(); hudSolid(); mountTimer();
 }
+// Text boxes grow with what you write. Dictation uses the browser's own speech recognition (Chrome, Edge,
+// Safari): no download and nothing extra to load; browsers without it simply show no Speak button.
+const grow = ta => { ta.style.height = "auto"; ta.style.height = ta.scrollHeight + 4 + "px"; };
+const Speech = globalThis.SpeechRecognition || globalThis.webkitSpeechRecognition;
+const micBtn = (on = false) => `<button type="button" class="quiet mic ${on ? "on" : ""}" data-mic="1" aria-label="${on ? "Stop dictation" : "Dictate into this box"}">${I.mic}<span>${on ? "Stop" : "Speak"}</span></button>`;
+let dictation = null; // { rec, ta }: the box being dictated into
+const setMic = (ta, on) => { const b = ta.nextElementSibling; if (b?.dataset.mic) b.outerHTML = micBtn(on); };
+function stopDictation() { if (dictation) { const d = dictation; dictation = null; d.rec.onend = null; d.rec.stop(); setMic(d.ta, false); } }
+function toggleDictation(btn) {
+  const ta = btn.previousElementSibling, again = dictation?.ta === ta;
+  stopDictation();
+  if (again || !ta?.matches("textarea")) return;
+  const rec = new Speech(), base = ta.value ? ta.value.replace(/\s*$/, " ") : "";
+  let said = "";
+  rec.continuous = true; rec.interimResults = true; rec.lang = "en-US";
+  rec.onresult = e => {
+    let heard = "";
+    for (let i = e.resultIndex; i < e.results.length; i++) { const r = e.results[i]; if (r.isFinal) said += r[0].transcript; else heard += r[0].transcript; }
+    ta.value = base + said + heard; ta.dispatchEvent(new Event("input", { bubbles: true }));
+  };
+  rec.onend = () => { if (dictation?.rec === rec) { dictation = null; setMic(ta, false); } };
+  try { rec.start(); } catch { return; }
+  dictation = { rec, ta }; setMic(ta, true);
+}
+
 // Sinking and its sounds, zones and costumes after any scored answer.
 function effects(res) {
   sea.setDepth(state.depth); if (res.grade) sea.pulse(res.grade);
@@ -453,7 +489,9 @@ function levelLine(s) {
   }
   return `<small class="lv">${s.levels.map((_, l) => { const x = levelLabel(s, l); return `<i class="${x.c}" title="${esc(x.title)}">${x.t}</i>`; }).join(" · ")}</small>`;
 }
+const treadToggle = () => `<button class="mode-toggle ${treadOn() ? "on" : ""}" data-go="tread-toggle" aria-pressed="${treadOn()}"><span class="nm-switch" aria-hidden="true"></span>${I.run}<span>Treadmill</span></button>`;
 function renderHome() {
+  if (treadOn()) return renderTreadHome();
   screen = "home";
   const cur = inProgress(), nx = nextLevel();
   const resume = cur ? `<button class="primary" data-go="resume">Return to ${esc(cur.label)}</button>` : "";
@@ -482,6 +520,7 @@ function renderHome() {
     <ul class="weeks"><li class="wk-head">PICK A CLUB</li>${clubRows()}</ul>`);
   show(`<h1 class="logo">KRILL<span>COMM</span></h1>
     <p class="tag">Finance &amp; Consulting Technicals<br>for Queen's Commerce students</p>
+    ${treadToggle()}
     ${resume}${fresh}${daily}
     ${misses}<ul class="weeks">${rows}</ul>
     <p class="qmeta">TREASURE ${got}/${TREASURE_SECS.length * 3}</p>
@@ -491,6 +530,70 @@ function renderHome() {
     <p class="qmeta">ZONES REACHED ${ZONES.filter(z => state.best >= z.m).length}/${ZONES.length}</p>
     <ul class="zones">${ZONES.map(z => state.best >= z.m ? `<li class="reached"><b>${esc(z.name)}</b><span>${metres(z.m)}</span></li>` : `<li><b>???</b><span>${metres(z.m)}</span></li>`).join("")}</ul>
     <button class="text-button" data-go="reset">Reset progress</button>`);
+}
+
+// ---------- Treadmill mode: read a card, answer 3 questions, next card. Tap only. ----------
+function renderTreadHome() {
+  screen = "home";
+  const run = state.tread.run;
+  const rows = TREAD_SECS.map(id => { const s = SEC[id], n = LEARN[id].length, k = state.treadPos?.[id] || 0;
+    return `<li><button class="week" data-tread="${id}"><span class="wt">${esc(s.title)}<small class="lv">card ${k + 1} of ${n}</small></span></button></li>`; }).join("");
+  show(`<h1 class="logo">KRILL<span>COMM</span></h1>${treadToggle()}
+    ${run ? `<button class="primary tread-big" data-go="tread-resume">Return to ${esc(SEC[run.sec].title)}</button>` : ""}
+    <ul class="weeks tread-list">${rows}</ul>`, "tread");
+}
+function openTread(id) {
+  const run = state.tread?.run;
+  if (!run || run.sec !== id) { startTread(state, SECTIONS, id); sfx("begin"); }
+  renderTread();
+}
+const markKey = (text, key) => { const t = esc(text), k = esc(key), at = t.indexOf(k); return at < 0 ? t : `${t.slice(0, at)}<mark>${k}</mark>${t.slice(at + k.length)}`; };
+// Sentences of a text ("U.S.", "e.g." and similar don't end one).
+const sentences = text => {
+  const out = [];
+  for (const p of text.split(/(?<=[.!?])\s+(?=[A-Z0-9$'"(~])/)) { if (out.length && /\b(?:U\.S|e\.g|i\.e|vs|approx)\.$/.test(out.at(-1))) out[out.length - 1] += " " + p; else out.push(p); }
+  return out;
+};
+const twoSentences = text => sentences(text).slice(0, 2).join(" ");
+// A sample answer as bullet points: numbered parts "1) … 2) …" or one sentence each; a short "Label:" start is bold.
+function bulletsHtml(text) {
+  const numbered = text.split(/\s(?=\d\) )/);
+  const lead = numbered.length > 2 ? numbered.shift() : "", items = numbered.length > 2 ? numbered.map(t => t.replace(/^\d\) /, "")) : sentences(text);
+  if (items.length < 2) return `<p class="explain">${esc(text)}</p>`;
+  const labelled = t => /^[A-Z][\w'-]*(?: [\w'-]+){0,2}:\s/.test(t);
+  if (labelled(items[0])) for (let k = items.length - 1; k > 0; k--) if (!labelled(items[k])) { items[k - 1] += " " + items[k]; items.splice(k, 1); } // an unlabelled line belongs to the point above
+  const li = t => { const m = t.match(/^([A-Z][\w'-]*(?: [\w'-]+){0,2}):\s(.+)$/s); return `<li>${m ? `<b>${esc(m[1])}</b>: ${esc(m[2])}` : esc(t)}</li>`; };
+  return `${lead ? `<p class="explain">${esc(lead)}</p>` : ""}<ul class="steps sample">${items.map(li).join("")}</ul>`;
+}
+const treadNextBtn = label => `<button class="primary tread-next" data-go="tread-next">${label}</button>`;
+function renderTread() {
+  const run = state.tread?.run; if (!run) return renderHome();
+  if (run.phase === "read") {
+    screen = "tread";
+    const c = readingCard(run.sec, run.k);
+    return show(`<h2 class="big tread-title">${esc(c.title)}</h2>
+      <ul class="learn-sum tread-read">${c.sentences.map(t => `<li>${markKey(t, c.key)}</li>`).join("")}</ul>
+      <div class="model example"><p class="ex-title">${esc(c.example.title)}</p><ul class="steps">${c.example.lines.map(l => `<li>${esc(l)}</li>`).join("")}</ul></div>
+      ${treadNextBtn("Next")}`, "tread");
+  }
+  const v = treadView(SECTIONS, run);
+  if (run.phase === "q") {
+    screen = "treadq";
+    return show(`<h2 class="qtext">${esc(v.text)}</h2>${tableHtml(v.table)}<div class="options">${v.options.map((o, k) => `<button class="option" data-tq="${k}"><span class="letter">${LETTERS[k]}</span><span>${esc(o)}</span></button>`).join("")}</div>`, "tread");
+  }
+  screen = "treadfb";
+  const a = run.answers[run.qi], last = run.qi === run.qs.length - 1;
+  show(`<h2 class="qtext">${esc(v.text)}</h2>${tableHtml(v.table)}${answeredHtml(v, a.choice, a.grade)}
+    <div class="feedback ${a.grade}" role="status"><p class="verdict">${a.grade === "correct" ? "Correct" : a.grade === "near" ? "Close" : "Not quite"}</p>
+      <p class="answer">${LETTERS[v.correct]}. ${esc(v.options[v.correct])}</p><p class="explain">${esc(twoSentences(v.explanation))}</p></div>
+    ${treadNextBtn(last ? "Next card" : "Next")}`, "tread");
+  const fb = card.querySelector(".feedback");
+  if (fb) scrollTo({ top: Math.max(0, fb.getBoundingClientRect().top + scrollY - 90), behavior: sea.reduced ? "auto" : "smooth" });
+}
+function answerTreadChoice(k) {
+  if (screen !== "treadq") return;
+  const res = answerTread(state, SECTIONS, k);
+  effects(res); renderTread();
 }
 
 // ---------- a section's page: levels, scores, unlocks ----------
@@ -846,7 +949,7 @@ function renderStageCheck() {
   const run = state.run, st = run.stages[run.k], last = run.k === run.stages.length - 1;
   const pad = run.scratch[run.k] ? `<details class="rules"><summary>Your scratchpad</summary><p class="explain pre">${esc(run.scratch[run.k])}</p></details>` : "";
   show(`${stageTop(run, st)}${run.over ? `<p class="draw-tag">${clock(run.over)} over time</p>` : ""}${pad}${checksHtml(st.check)}
-    <div class="model"><p class="zone-title">SAMPLE ANSWER</p><p class="explain">${esc(st.sample)}</p>${st.tree ? `<p class="qmeta">SAMPLE SOLUTION</p>${treeHtml(st.tree)}` : ""}</div>
+    <div class="model"><p class="zone-title">SAMPLE ANSWER</p>${bulletsHtml(st.sample)}${st.tree ? `<p class="qmeta">SAMPLE SOLUTION</p>${treeHtml(st.tree)}` : ""}</div>
     <button class="primary" data-go="stage-next">${last ? "Finish" : `Next stage`}</button>`);
 }
 function stageNext() {
@@ -900,7 +1003,7 @@ function renderPracticeCheck() {
   const p = practice; screen = "practicecheck";
   p.over = overtime();
   show(`<p class="qmeta">${esc(p.meta)}</p><h2 class="qtext">${esc(p.q)}</h2>${p.over ? `<p class="draw-tag">${clock(p.over)} over time</p>` : ""}
-    ${checksHtml(p.check)}${p.sample ? `<div class="model"><p class="zone-title">WHAT A STRONG ANSWER HAS</p><p class="explain">${esc(p.sample)}</p></div>` : ""}
+    ${checksHtml(p.check)}${p.sample ? `<div class="model"><p class="zone-title">WHAT A STRONG ANSWER HAS</p>${bulletsHtml(p.sample)}</div>` : ""}
     <button class="primary" data-go="practice-submit">Save result</button>`);
 }
 function submitPractice() {
@@ -977,7 +1080,7 @@ function restart(key) {
 addEventListener("click", e => {
   const b = e.target.closest?.("button"); if (!b || b.disabled) return;
   const d = b.dataset;
-  if (d.choice != null || d.twin != null || d.lmc != null || d.level != null || d.skin || d.t || d.go === "daily" || d.hud === "mute" || d.hud === "club") return;
+  if (d.choice != null || d.tq != null || d.twin != null || d.lmc != null || d.level != null || d.skin || d.t || d.go === "daily" || d.hud === "mute" || d.hud === "club") return;
   sfx("tap");
 }, true);
 card.addEventListener("click", e => {
@@ -997,9 +1100,15 @@ card.addEventListener("click", e => {
   if (d.club) return renderWhyClub(d.club);
   if (d.whyq) { const [id, key] = d.whyq.split(":"); return practiseWhy(id, key); }
   if (d.skin) { state.skin = sea.skin = d.skin; sfx("blub"); return renderHome(); }
+  if (d.tq != null) return answerTreadChoice(Number(d.tq));
+  if (d.mic) return toggleDictation(b);
+  if (d.tread) return openTread(d.tread);
   const go = d.go;
   if (go === "next") next();
   else if (go === "home") renderHome();
+  else if (go === "tread-toggle") { state.tread = { ...(state.tread || {}), on: !treadOn() }; sfx("blub"); renderHome(); }
+  else if (go === "tread-next") { treadNext(state, SECTIONS); renderTread(); }
+  else if (go === "tread-resume") renderTread();
   else if (go === "resume") resume();
   else if (go === "fresh") { const cur = inProgress(); if (cur?.fresh) restart(cur.fresh); }
   else if (go === "daily") { try { state.run = null; startDaily(state, SECTIONS); sfx("begin"); renderQuestion(); } catch { renderHome(); } }
@@ -1034,6 +1143,7 @@ card.addEventListener("click", e => {
 // Notes, stories and scratchpads save as you type.
 card.addEventListener("input", e => {
   const t = e.target, d = t.dataset;
+  if (t.matches("textarea.pad")) grow(t);
   if (d.note === "tmay") state.notes.tmay = t.value;
   else if (d.story) state.notes.story[d.story] = t.value;
   else if (d.clubField) { const [id, f] = d.clubField.split(":"); state.notes.club[id] = { ...clubNotes(id), [f]: t.value }; }
@@ -1057,6 +1167,8 @@ addEventListener("keydown", e => {
   if (e.key.length === 1 && k >= 0 && screen === "q") answer(k);
   else if (e.key.length === 1 && k >= 0 && screen === "twin") answerTwinChoice(k);
   else if (e.key.length === 1 && k >= 0 && screen === "learnmc") answerLearnMC(k);
+  else if (e.key.length === 1 && k >= 0 && screen === "treadq") answerTreadChoice(k);
+  else if ((e.key === "Enter" || e.key === " ") && (screen === "tread" || screen === "treadfb")) { e.preventDefault(); treadNext(state, SECTIONS); renderTread(); }
   else if (e.key === "Enter" && screen === "learnmcfb") { e.preventDefault(); learnMCNext(); }
   else if (e.key === "Enter" && (screen === "fb" || screen === "twinfb") && !card.querySelector(".why-box textarea")) { e.preventDefault(); next(); }
 });

@@ -122,6 +122,7 @@ export function answerTread(state, sections, choice, today = dayKey()) {
 export function treadNext(state, sections, today = dayKey(), rng = Math.random) {
   const run = state.tread?.run; if (!run) return null;
   if (run.phase === "read") { run.phase = "q"; return run; }
+  if (run.phase === "q") return run; // answer first
   if (run.phase === "fb" && run.qi < run.qs.length - 1) { run.qi++; run.phase = "q"; return run; }
   const { right, total } = run, next = startTread(state, sections, run.sec, run.k + 1, today, rng);
   next.right = right; next.total = total; // the session tally carries across cards
