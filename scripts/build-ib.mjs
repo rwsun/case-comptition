@@ -40,8 +40,9 @@ parts.push(`(() => {\n${app}\n})();`);
 const font = (await readFile(new URL('../public/assets/vt323-latin-400-normal.woff2', import.meta.url))).toString('base64');
 const css = (await read('style.css')).replace("url('../public/assets/vt323-latin-400-normal.woff2')", `url(data:font/woff2;base64,${font})`);
 let html = await read('index.html');
-html = html.replace('<link rel="stylesheet" href="style.css">', `<style>\n${css}</style>`)
-  .replace('<script type="module" src="app.mjs"></script>', () => `<script>\n"use strict";\n${parts.join('\n')}\n</script>`);
+// Tolerant of formatters (Prettier writes `<link ... />` and may reflow attributes).
+html = html.replace(/<link\s+rel="stylesheet"\s+href="style\.css"\s*\/?>/, () => `<style>\n${css}</style>`)
+  .replace(/<script\s+type="module"\s+src="app\.mjs"\s*><\/script>/, () => `<script>\n"use strict";\n${parts.join('\n')}\n</script>`);
 // Inline the krill art (costumes and favicon), merging pixel runs by colour, as build-econ.mjs does.
 const packSvg = svg => {
   const runs = new Map();

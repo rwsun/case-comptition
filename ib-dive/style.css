@@ -347,3 +347,4 @@ html:has(#splash){overflow:hidden}
 .bar-row.total .bl,.bar-row.total .bv{color:var(--gold)}
 .viz-table{width:100%;margin:0;font-family:var(--sans)}
 @media (max-width:480px){.bar-row{grid-template-columns:1fr auto;gap:2px 8px}.bar-row .bt{grid-column:1 / -1;grid-row:2}.bl{font-size:.82rem}}
+.week .club-name{color:var(--gold);font-family:var(--pixel);font-size:1.05rem}

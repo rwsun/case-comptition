@@ -1,6 +1,6 @@
 // KrillComm IB: the econ dive's ocean, krill and sounds, with investment banking and consulting interview prep.
 import { SECTIONS, GROUPS } from "./sections.mjs";
-import { CLUBS, TIMERS, buildMock, mixLabel } from "./clubs.mjs";
+import { CLUBS, TIMERS, buildMock } from "./clubs.mjs";
 import { caseStages } from "./cases.mjs";
 import { sizingStages, FACTS } from "./sizing.mjs";
 import { TMAY, WHY } from "./fit.mjs";
@@ -900,7 +900,7 @@ const areaTable = areas => `<table class="qtable mock-table"><tr><th>Area</th><t
 
 // ---------- club mode ----------
 const clubRows = () => CLUBS.map(c => { const last = (state.mocks || []).find(m => m.club === c.id);
-  return `<li><button class="week club" data-mock="${c.id}"><span class="wk">${esc(c.name)}</span><span class="wt">${esc(mixLabel(c.mix))}</span><span class="ws">${last ? pct(last.pct) : I.play}</span></button></li>`; }).join("");
+  return `<li><button class="week club" data-mock="${c.id}"><span class="wt club-name">${esc(c.name)}</span><span class="ws">${last ? pct(last.pct) : I.play}</span></button></li>`; }).join("");
 function renderClubs() { state.clubMode = true; renderHome(); }
 
 // ---------- fit tools: Tell me about yourself, Why this club ----------
