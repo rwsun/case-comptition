@@ -375,7 +375,7 @@ function paintTimer() {
 const muteIcon = () => `<button class="hud-btn" data-hud="mute" aria-label="${muted ? "Turn sound on" : "Turn sound off"}" aria-pressed="${muted}">${I.note}${muted ? "×" : ""}</button>`;
 const treadOn = () => !!state.tread?.on;
 const treadTag = () => treadOn() && screen !== "home" ? `<span class="tread-tag" aria-label="Treadmill mode on">${I.run}<span class="hb-label"> TREADMILL</span></span>` : "";
-const treadBtn = () => screen !== "home" ? "" : `<button class="hud-btn nm-btn tread-btn ${treadOn() ? "on" : ""}" data-hud="tread" aria-pressed="${treadOn()}" aria-label="Treadmill mode" data-tip="Treadmill"><span class="nm-switch" aria-hidden="true"></span>${I.run}<span class="hb-label">TREADMILL</span></button>`;
+const treadBtn = () => screen !== "home" ? "" : `<button class="hud-btn nm-btn tread-btn ${treadOn() ? "on" : ""}" data-hud="tread" aria-pressed="${treadOn()}" aria-label="Treadmill mode" data-tip="Treadmill"><span class="nm-switch" aria-hidden="true"></span>TREADMILL</button>`;
 const clubBtn = () => screen !== "home" || treadOn() ? "" : `<button class="hud-btn nm-btn club-btn ${state.clubMode ? "on" : ""}" data-hud="club" aria-pressed="${!!state.clubMode}" aria-label="Club mode: mock interviews" data-tip="Mock interviews"><span class="nm-switch" aria-hidden="true"></span>CLUB MODE</button>`;
 const homeBtn = () => screen === "home" ? "" : `<button class="hud-btn" data-hud="home" aria-label="Back to the main screen">${I.home}<span class="hb-label"> Home</span></button>`;
 const tableHtml = t => t ? `<table class="qtable">${t.map((row, i) => `<tr>${row.map(c => i ? `<td>${esc(c)}</td>` : `<th>${esc(c)}</th>`).join("")}</tr>`).join("")}</table>` : "";
@@ -1178,8 +1178,32 @@ renderHome();
 // logo box; START drops it into the water (splash), it dips, bobs back up, then sinks deeper. The hand-off
 // gives the Sea that last depth, and the Sea's own easing floats the krill back to the saved depth.
 const splash = document.getElementById("splash");
+// Password gate on the splash. Only a SHA-256 hash is kept here; this is a static site, so it keeps out casual visitors only.
+const GATE_HASH = "88b81b6f96fdc7df2338d86dd038967fc14aa8abbaa9e287f8369f2c737c1d0f", GATE_KEY = "krillcomm-ib-gate";
+const gateOpen = () => { try { return localStorage.getItem(GATE_KEY) === GATE_HASH; } catch { return false; } };
+function sha256Hex(str) { // small fallback for pages without crypto.subtle (plain http on a LAN address)
+  const K = [], H = [], b = new TextEncoder().encode(str), w = new Uint32Array(64);
+  for (let n = 2, c = 0; c < 64; n++) { let p = true; for (let d = 2; d * d <= n; d++) if (n % d === 0) { p = false; break; } if (p) { if (c < 8) H[c] = (Math.pow(n, 1 / 2) % 1) * 2 ** 32 | 0; K[c++] = (Math.pow(n, 1 / 3) % 1) * 2 ** 32 | 0; } }
+  const len = ((b.length + 9 + 63) >> 6) << 6, m = new Uint8Array(len); m.set(b); m[b.length] = 0x80;
+  new DataView(m.buffer).setUint32(len - 4, b.length * 8);
+  const r = (x, n) => (x >>> n) | (x << (32 - n));
+  for (let o = 0; o < len; o += 64) {
+    for (let i = 0; i < 64; i++) w[i] = i < 16 ? new DataView(m.buffer).getUint32(o + i * 4) : (r(w[i - 2], 17) ^ r(w[i - 2], 19) ^ (w[i - 2] >>> 10)) + w[i - 7] + (r(w[i - 15], 7) ^ r(w[i - 15], 18) ^ (w[i - 15] >>> 3)) + w[i - 16];
+    let [a, bb, c, d, e, f, g, h] = H;
+    for (let i = 0; i < 64; i++) {
+      const t1 = h + (r(e, 6) ^ r(e, 11) ^ r(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + w[i] | 0, t2 = (r(a, 2) ^ r(a, 13) ^ r(a, 22)) + ((a & bb) ^ (a & c) ^ (bb & c)) | 0;
+      h = g; g = f; f = e; e = d + t1 | 0; d = c; c = bb; bb = a; a = t1 + t2 | 0;
+    }
+    [a, bb, c, d, e, f, g, h].forEach((v, i) => { H[i] = H[i] + v | 0; });
+  }
+  return H.map(v => (v >>> 0).toString(16).padStart(8, "0")).join("");
+}
+async function gateHash(str) {
+  if (globalThis.crypto?.subtle) return [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str)))].map(x => x.toString(16).padStart(2, "0")).join("");
+  return sha256Hex(str);
+}
 if (splash) {
-  if (/[?&]test\b/.test(location.search)) splash.remove();
+  if (/[?&]test\b/.test(location.search) && gateOpen()) splash.remove();
   else {
     const cv = splash.querySelector(".sp-canvas"), ctx = cv.getContext("2d"), box = splash.querySelector(".sp-card");
     let w = 0, h = 0, t = 0, last = 0, phase = "perch", t0 = 0, from = {}, done = false;
@@ -1278,13 +1302,26 @@ if (splash) {
       step(); draw(dt); requestAnimationFrame(loop);
     };
     requestAnimationFrame(loop);
-    const go = splash.querySelector(".sp-start");
-    setTimeout(() => splash.classList.add("ready"), sea.reduced ? 0 : 1100);
-    go.addEventListener("click", () => {
+    const go = splash.querySelector(".sp-start"), gate = splash.querySelector(".sp-gate"), pass = splash.querySelector(".sp-pass"), denied = splash.querySelector(".sp-denied");
+    let started = false;
+    const start = () => {
+      if (started) return; started = true;
       splash.classList.add("sinking");
       if (sea.reduced) { splash.classList.add("gone"); setTimeout(() => splash.remove(), 520); return; }
       phase = "fall"; t0 = t; from = { ky: sc.ky };
-    }, { once: true });
+    };
+    const open = gateOpen();
+    go.hidden = !open; gate.hidden = open;
+    setTimeout(() => { splash.classList.add("ready"); if (!open) pass.focus(); }, sea.reduced ? 0 : 1100);
+    go.addEventListener("click", start, { once: true });
+    gate.addEventListener("submit", async e => {
+      e.preventDefault();
+      const ok = (await gateHash(pass.value.trim())) === GATE_HASH;
+      pass.value = "";
+      if (ok) { try { localStorage.setItem(GATE_KEY, GATE_HASH); } catch {} return start(); }
+      box.classList.add("denied"); denied.hidden = false; denied.querySelector(".sp-retry").focus();
+    });
+    splash.querySelector(".sp-retry").addEventListener("click", () => { box.classList.remove("denied"); denied.hidden = true; pass.focus(); });
   }
 }
 
