@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta
       name="viewport"
-      content="width=device-width, initial-scale=1, viewport-fit=cover"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
     />
     <meta name="theme-color" content="#050a14" />
     <title>
@@ -49,21 +49,34 @@
           <button class="primary sp-start" type="button" hidden>
             START
           </button>
-          <form class="sp-gate" hidden>
-            <input
-              class="sp-pass"
-              type="password"
-              inputmode="numeric"
-              autocomplete="off"
-              enterkeyhint="go"
-              aria-label="Password"
-            />
+          <form class="sp-gate" hidden novalidate>
+            <div class="sp-row">
+              <div class="sp-field">
+                <input
+                  class="sp-pass"
+                  type="password"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  autocapitalize="off"
+                  autocorrect="off"
+                  spellcheck="false"
+                  enterkeyhint="go"
+                  aria-label="Password"
+                  aria-describedby="sp-err"
+                />
+                <button
+                  class="sp-eye"
+                  type="button"
+                  aria-label="Show password"
+                  aria-pressed="false"
+                ></button>
+              </div>
+              <button class="primary sp-enter" type="submit">Enter</button>
+            </div>
+            <p class="sp-err" id="sp-err" role="alert" hidden>
+              Sorry! You don't have access :(( Reach out to Ren for the password
+            </p>
           </form>
-          <div class="sp-denied" role="alert" hidden>
-            <p class="sp-sorry">Sorry! You don't have access :((</p>
-            <p class="tag">Reach out to Ren for the password</p>
-            <button class="quiet sp-retry" type="button">Try again</button>
-          </div>
         </div>
       </div>
       <p class="sp-note">Krillion please don't sue me - ren</p>

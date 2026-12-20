@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta
       name="viewport"
-      content="width=device-width, initial-scale=1, viewport-fit=cover"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
     />
     <meta name="theme-color" content="#050a14" />
     <title>
@@ -386,13 +386,35 @@ body.tread-on .hud-btn{min-width:52px;min-height:52px}
 @media (max-width:360px){#hud{padding-left:6px;padding-right:6px}#hud .hud-depth b{font-size:.85rem}#hud .nm-btn{font-size:.66rem}}
 .sp-gate{margin:0;opacity:0;transform:translateY(8px);transition:opacity .25s,transform .25s;pointer-events:none}
 #splash.ready .sp-gate{opacity:1;transform:none;pointer-events:auto}
-.sp-pass{width:min(260px,100%);box-sizing:border-box;margin:0;padding:12px 14px;font-family:var(--pixel);font-size:1.6rem;letter-spacing:6px;text-align:center;color:var(--foam);background:var(--ink);border:3px solid var(--cyan);border-radius:0;outline:none}
-.sp-pass:focus{box-shadow:0 0 0 3px #4de3ff55}
-.sp-card.denied>:not(.sp-denied){display:none}
-.sp-sorry{margin:6px 0 10px;font-family:var(--pixel);font-size:1.7rem;color:var(--pink)}
-.sp-denied .tag{margin:0 0 16px}
-.sp-retry{margin:0;font-family:var(--pixel)}
 [hidden]{display:none!important}
+.sp-row{display:flex;gap:8px;justify-content:center;align-items:stretch;width:min(360px,100%);margin:0 auto}
+.sp-field{position:relative;flex:1;min-width:0}
+.sp-pass{width:100%;height:100%;min-height:52px;box-sizing:border-box;margin:0;padding:8px 48px 8px 12px;font-family:var(--pixel);font-size:1.6rem;letter-spacing:4px;text-align:center;color:var(--foam);background:var(--ink);border:3px solid var(--cyan);border-radius:0;outline:none;-webkit-appearance:none;appearance:none}
+.sp-pass:focus-visible,.sp-pass:focus{outline:2px solid var(--gold);outline-offset:2px}
+.sp-pass[aria-invalid=true]{border-color:var(--pink)}
+.sp-eye{position:absolute;top:0;right:0;bottom:0;width:46px;display:flex;align-items:center;justify-content:center;padding:0;background:none;border:0;color:var(--muted);cursor:pointer}
+.sp-eye .ic{width:22px;height:22px}
+.sp-eye:hover,.sp-eye[aria-pressed=true]{color:var(--cyan)}
+.sp-enter{flex:none;width:auto;min-width:96px;min-height:52px;margin:0;padding:0 16px;font-family:var(--pixel);font-size:1.15rem}
+.sp-err{margin:10px auto 0;max-width:340px;color:var(--pink);font-size:1rem;line-height:1.35}
+#splash.kb-open .sp-ui{top:var(--vt,0px);bottom:var(--kb,0px);padding-top:56px;justify-content:center}
+#splash.kb-open .sp-note{opacity:0}
+#hud i.lv-w,#hud i.lv-p{font-style:normal}
+#hud i.lv-p{display:none;font-size:.8rem;color:var(--muted);letter-spacing:1px}
+#hud .hud-week{min-width:0}
+#hud .hud-week b{display:block;overflow:hidden;text-overflow:ellipsis}
+#hud .hud-q b{white-space:nowrap}
+@media (max-width:480px){#hud i.lv-w{display:none}#hud i.lv-p{display:block}}
+@media (max-width:719px){
+.text-button{min-height:44px}
+#card .rules>summary{padding:12px 0;min-height:44px;box-sizing:border-box}
+#card .explain,#card .feedback p,#card .learn-sum li,#card .missed li,#card .check span,#card .answer{font-size:max(16px,1em)}
+}
+.pad:focus-visible,#card input:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.check:focus-within{outline:2px solid var(--cyan);outline-offset:2px}
+@media (hover:hover){.check:hover{border-color:var(--cyan)}}
+.kbd-hint{margin:10px 0 0;color:var(--muted);font-family:var(--pixel);font-size:.95rem;letter-spacing:1px;text-align:center;opacity:.75}
+@media (hover:none),(pointer:coarse),(max-width:719px){.kbd-hint{display:none}}
 </style>
   </head>
   <body>
@@ -408,21 +430,34 @@ body.tread-on .hud-btn{min-width:52px;min-height:52px}
           <button class="primary sp-start" type="button" hidden>
             START
           </button>
-          <form class="sp-gate" hidden>
-            <input
-              class="sp-pass"
-              type="password"
-              inputmode="numeric"
-              autocomplete="off"
-              enterkeyhint="go"
-              aria-label="Password"
-            />
+          <form class="sp-gate" hidden novalidate>
+            <div class="sp-row">
+              <div class="sp-field">
+                <input
+                  class="sp-pass"
+                  type="password"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  autocapitalize="off"
+                  autocorrect="off"
+                  spellcheck="false"
+                  enterkeyhint="go"
+                  aria-label="Password"
+                  aria-describedby="sp-err"
+                />
+                <button
+                  class="sp-eye"
+                  type="button"
+                  aria-label="Show password"
+                  aria-pressed="false"
+                ></button>
+              </div>
+              <button class="primary sp-enter" type="submit">Enter</button>
+            </div>
+            <p class="sp-err" id="sp-err" role="alert" hidden>
+              Sorry! You don't have access :(( Reach out to Ren for the password
+            </p>
           </form>
-          <div class="sp-denied" role="alert" hidden>
-            <p class="sp-sorry">Sorry! You don't have access :((</p>
-            <p class="tag">Reach out to Ren for the password</p>
-            <button class="quiet sp-retry" type="button">Try again</button>
-          </div>
         </div>
       </div>
       <p class="sp-note">Krillion please don't sue me - ren</p>
@@ -5079,6 +5114,8 @@ home: ["...#...", "..###..", ".#####.", "#######", ".##.##.", ".##.##.", ".##.##
 note: ["..#####", "..#...#", "..#...#", "..#...#", "###.###", "###.###", "......."],
 mic: ["..###..", "..###..", "#.###.#", "#.###.#", ".#####.", "...#...", "..###.."],
 run: ["...##..", "...##..", ".####..", "#..#.#.", "..##...", ".#..#..", "#....#."],
+eye: [".......", "..###..", ".#...#.", "#..#..#", ".#...#.", "..###..", "......."],
+eyeoff: ["#......", ".####..", ".##..#.", "#..#..#", ".#..##.", "..####.", "......#"],
 };
 const I = Object.fromEntries(Object.entries(ICON_GRID).map(([k, g]) => [k, `<svg class="ic ic-${k}" viewBox="0 0 7 7" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="${g.flatMap((row, y) => [...row].map((c, x) => c === "#" ? `M${x} ${y}h1v1h-1z` : "")).join("")}"/></svg>`]));
 const esc = escapeHtml;
@@ -5148,7 +5185,7 @@ const r = state.round, run = state.run;
 let mid = `<div class="hud-week"></div>`, sub = `best ${metres(state.best)}`;
 if (r && ["q", "recall", "fb", "say", "saycheck", "twin", "twinfb"].includes(screen)) {
 const s = r.daily || r.review ? null : SEC[r.sec];
-const title = r.review ? `<b>MY MISSES</b>` : r.daily ? `<b>DAILY DIVE</b><span>${dailyStreak() ? `${dailyStreak()}-day streak, ` : ""}${r.daily}</span>` : `<b>${esc(s.short)} · L${r.lvl + 1}</b><span>${esc(s.levelNames[r.lvl])}</span>`;
+const title = r.review ? `<b>MY MISSES</b>` : r.daily ? `<b>DAILY DIVE</b><span>${dailyStreak() ? `${dailyStreak()}-day streak, ` : ""}${r.daily}</span>` : `<b>${esc(s.short)}<i class="lv-w"> · L${r.lvl + 1}</i></b><span>${esc(s.levelNames[r.lvl])}</span><i class="lv-p">L${r.lvl + 1}</i>`;
 mid = `<div class="hud-week">${title}</div><div class="hud-q"><b>Q ${Math.min(r.i + 1, r.items.length)}/${r.items.length}</b><span>${r.answers.filter(a => a.grade === "correct").length} right${state.combo >= 2 ? ` <i class="combo">×${state.combo}</i>` : ""}</span></div>`;
 sub = "depth";
 } else if (state.tread?.run && screen.startsWith("tread")) {
@@ -5167,7 +5204,18 @@ stopTimer(); stopDictation();
 card.className = cls; card.innerHTML = html;
 for (const ta of card.querySelectorAll("textarea.pad")) { grow(ta); if (Speech) ta.insertAdjacentHTML("afterend", micBtn()); }
 card.classList.toggle("quiz", !!card.querySelector(".options,.timer,.checks"));
+kbdHint();
 scrollTo(0, 0); setHud(); persist(); hudSolid(); mountTimer();
+}
+const NEXT_SCREENS = ["fb", "twinfb", "learnmcfb", "treadfb", "saycheck", "stagecheck", "tread"];
+function kbdHint() {
+const hint = t => `<p class="kbd-hint" aria-hidden="true">${t}</p>`;
+const opts = [...card.querySelectorAll("button.option:not(:disabled)")];
+if (opts.length) return opts.at(-1).parentElement.insertAdjacentHTML("afterend", hint("1–4 or A–D to answer · Esc back"));
+const timer = card.querySelector(".timer");
+if (timer) return timer.insertAdjacentHTML("afterend", hint("Space start/pause · Esc back"));
+const next = NEXT_SCREENS.includes(screen) && card.querySelector("button.primary");
+if (next) next.insertAdjacentHTML("beforebegin", hint("Enter next · Esc back"));
 }
 const grow = ta => { ta.style.height = "auto"; ta.style.height = ta.scrollHeight + 4 + "px"; };
 const Speech = globalThis.SpeechRecognition || globalThis.webkitSpeechRecognition;
@@ -5864,7 +5912,20 @@ else { muted = !muted; sound.mute(muted); try { store?.setItem("kc-muted", muted
 });
 addEventListener("keydown", e => {
 if (e.key === "Enter" && e.target.matches?.("[data-recall]")) { e.preventDefault(); return recallCheck(false); }
+if (document.getElementById("splash")) return; 
+if (e.key === "Escape" && e.target.closest?.("input,textarea")) return e.target.blur();
 if (e.target.closest && e.target.closest("input,textarea")) return;
+if (e.metaKey || e.ctrlKey || e.altKey) return;
+if (e.key === "Escape") { 
+const b = [...card.querySelectorAll("button.quiet")].find(x => /^(Back|Home|Clubs)$/.test(x.textContent.trim())) || (screen !== "home" && hud.querySelector('[data-hud="home"]'));
+if (b) { e.preventDefault(); b.click(); }
+return;
+}
+if (e.key === " " && !e.target.closest?.("button,summary,label")) { const t = card.querySelector(".timer .t-go"); if (t) { e.preventDefault(); t.click(); return; } }
+if (e.key === "Enter" && !e.target.closest?.("button,summary,a") && ["saycheck", "stagecheck", "learncheck", "practicecheck"].includes(screen)) {
+const b = card.querySelector('button.primary[data-go="say-submit"], button.primary[data-go="stage-next"], button.primary[data-go="learn-submit"], button.primary[data-go="practice-submit"]');
+if (b) { e.preventDefault(); b.click(); return; }
+}
 const k = "1234".indexOf(e.key) >= 0 ? "1234".indexOf(e.key) : "abcd".indexOf(e.key.toLowerCase());
 if (e.key.length === 1 && k >= 0 && screen === "q") answer(k);
 else if (e.key.length === 1 && k >= 0 && screen === "twin") answerTwinChoice(k);
@@ -5994,7 +6055,7 @@ const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now; t += dt;
 step(); draw(dt); requestAnimationFrame(loop);
 };
 requestAnimationFrame(loop);
-const go = splash.querySelector(".sp-start"), gate = splash.querySelector(".sp-gate"), pass = splash.querySelector(".sp-pass"), denied = splash.querySelector(".sp-denied");
+const go = splash.querySelector(".sp-start"), gate = splash.querySelector(".sp-gate"), pass = splash.querySelector(".sp-pass"), err = splash.querySelector(".sp-err"), eye = splash.querySelector(".sp-eye");
 let started = false;
 const start = () => {
 if (started) return; started = true;
@@ -6006,14 +6067,21 @@ const open = gateOpen();
 go.hidden = !open; gate.hidden = open;
 setTimeout(() => { splash.classList.add("ready"); if (!open) pass.focus(); }, sea.reduced ? 0 : 1100);
 go.addEventListener("click", start, { once: true });
+const setEye = show => { pass.type = show ? "text" : "password"; eye.innerHTML = show ? I.eyeoff : I.eye; eye.setAttribute("aria-pressed", show); eye.setAttribute("aria-label", show ? "Hide password" : "Show password"); };
+setEye(false);
+eye.addEventListener("click", () => { setEye(pass.type === "password"); pass.focus(); });
 gate.addEventListener("submit", async e => {
 e.preventDefault();
-const ok = (await gateHash(pass.value.trim())) === GATE_HASH;
-pass.value = "";
-if (ok) { try { localStorage.setItem(GATE_KEY, GATE_HASH); } catch {} return start(); }
-box.classList.add("denied"); denied.hidden = false; denied.querySelector(".sp-retry").focus();
+if (!pass.value.trim()) return pass.focus();
+if ((await gateHash(pass.value.trim())) === GATE_HASH) { try { localStorage.setItem(GATE_KEY, GATE_HASH); } catch {} pass.blur(); return start(); }
+err.hidden = false; pass.setAttribute("aria-invalid", "true"); pass.focus(); 
 });
-splash.querySelector(".sp-retry").addEventListener("click", () => { box.classList.remove("denied"); denied.hidden = true; pass.focus(); });
+pass.addEventListener("input", () => { err.hidden = true; pass.removeAttribute("aria-invalid"); });
+const vv = window.visualViewport;
+if (vv && !open) {
+const fit = () => { if (!splash.isConnected) return; const kb = Math.max(0, innerHeight - vv.height - vv.offsetTop); splash.style.setProperty("--kb", kb > 80 ? kb + "px" : "0px"); splash.style.setProperty("--vt", kb > 80 ? vv.offsetTop + "px" : "0px"); splash.classList.toggle("kb-open", kb > 80); };
+vv.addEventListener("resize", fit); vv.addEventListener("scroll", fit);
+}
 }
 }
 if (/[?&]test\b/.test(location.search)) {

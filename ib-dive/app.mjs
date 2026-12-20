@@ -332,6 +332,8 @@ const ICON_GRID = {
   note: ["..#####", "..#...#", "..#...#", "..#...#", "###.###", "###.###", "......."],
   mic: ["..###..", "..###..", "#.###.#", "#.###.#", ".#####.", "...#...", "..###.."],
   run: ["...##..", "...##..", ".####..", "#..#.#.", "..##...", ".#..#..", "#....#."],
+  eye: [".......", "..###..", ".#...#.", "#..#..#", ".#...#.", "..###..", "......."],
+  eyeoff: ["#......", ".####..", ".##..#.", "#..#..#", ".#..##.", "..####.", "......#"],
 };
 const I = Object.fromEntries(Object.entries(ICON_GRID).map(([k, g]) => [k, `<svg class="ic ic-${k}" viewBox="0 0 7 7" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="${g.flatMap((row, y) => [...row].map((c, x) => c === "#" ? `M${x} ${y}h1v1h-1z` : "")).join("")}"/></svg>`]));
 const esc = escapeHtml;
@@ -406,7 +408,7 @@ function setHud() {
   let mid = `<div class="hud-week"></div>`, sub = `best ${metres(state.best)}`;
   if (r && ["q", "recall", "fb", "say", "saycheck", "twin", "twinfb"].includes(screen)) {
     const s = r.daily || r.review ? null : SEC[r.sec];
-    const title = r.review ? `<b>MY MISSES</b>` : r.daily ? `<b>DAILY DIVE</b><span>${dailyStreak() ? `${dailyStreak()}-day streak, ` : ""}${r.daily}</span>` : `<b>${esc(s.short)} · L${r.lvl + 1}</b><span>${esc(s.levelNames[r.lvl])}</span>`;
+    const title = r.review ? `<b>MY MISSES</b>` : r.daily ? `<b>DAILY DIVE</b><span>${dailyStreak() ? `${dailyStreak()}-day streak, ` : ""}${r.daily}</span>` : `<b>${esc(s.short)}<i class="lv-w"> · L${r.lvl + 1}</i></b><span>${esc(s.levelNames[r.lvl])}</span><i class="lv-p">L${r.lvl + 1}</i>`;
     mid = `<div class="hud-week">${title}</div><div class="hud-q"><b>Q ${Math.min(r.i + 1, r.items.length)}/${r.items.length}</b><span>${r.answers.filter(a => a.grade === "correct").length} right${state.combo >= 2 ? ` <i class="combo">×${state.combo}</i>` : ""}</span></div>`;
     sub = "depth";
   } else if (state.tread?.run && screen.startsWith("tread")) {
@@ -425,7 +427,19 @@ function show(html, cls = "") {
   card.className = cls; card.innerHTML = html;
   for (const ta of card.querySelectorAll("textarea.pad")) { grow(ta); if (Speech) ta.insertAdjacentHTML("afterend", micBtn()); }
   card.classList.toggle("quiz", !!card.querySelector(".options,.timer,.checks"));
+  kbdHint();
   scrollTo(0, 0); setHud(); persist(); hudSolid(); mountTimer();
+}
+// Keyboard hint for desktop (hidden on touch screens by CSS).
+const NEXT_SCREENS = ["fb", "twinfb", "learnmcfb", "treadfb", "saycheck", "stagecheck", "tread"];
+function kbdHint() {
+  const hint = t => `<p class="kbd-hint" aria-hidden="true">${t}</p>`;
+  const opts = [...card.querySelectorAll("button.option:not(:disabled)")];
+  if (opts.length) return opts.at(-1).parentElement.insertAdjacentHTML("afterend", hint("1–4 or A–D to answer · Esc back"));
+  const timer = card.querySelector(".timer");
+  if (timer) return timer.insertAdjacentHTML("afterend", hint("Space start/pause · Esc back"));
+  const next = NEXT_SCREENS.includes(screen) && card.querySelector("button.primary");
+  if (next) next.insertAdjacentHTML("beforebegin", hint("Enter next · Esc back"));
 }
 // Text boxes grow with what you write. Dictation uses the browser's own speech recognition (Chrome, Edge,
 // Safari): no download and nothing extra to load; browsers without it simply show no Speak button.
@@ -1161,7 +1175,20 @@ hud.addEventListener("click", e => {
 });
 addEventListener("keydown", e => {
   if (e.key === "Enter" && e.target.matches?.("[data-recall]")) { e.preventDefault(); return recallCheck(false); }
+  if (document.getElementById("splash")) return; // the start screen handles its own keys
+  if (e.key === "Escape" && e.target.closest?.("input,textarea")) return e.target.blur();
   if (e.target.closest && e.target.closest("input,textarea")) return;
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === "Escape") { // back: the card's own Back/Home button, else the top-bar Home
+    const b = [...card.querySelectorAll("button.quiet")].find(x => /^(Back|Home|Clubs)$/.test(x.textContent.trim())) || (screen !== "home" && hud.querySelector('[data-hud="home"]'));
+    if (b) { e.preventDefault(); b.click(); }
+    return;
+  }
+  if (e.key === " " && !e.target.closest?.("button,summary,label")) { const t = card.querySelector(".timer .t-go"); if (t) { e.preventDefault(); t.click(); return; } }
+  if (e.key === "Enter" && !e.target.closest?.("button,summary,a") && ["saycheck", "stagecheck", "learncheck", "practicecheck"].includes(screen)) {
+    const b = card.querySelector('button.primary[data-go="say-submit"], button.primary[data-go="stage-next"], button.primary[data-go="learn-submit"], button.primary[data-go="practice-submit"]');
+    if (b) { e.preventDefault(); b.click(); return; }
+  }
   const k = "1234".indexOf(e.key) >= 0 ? "1234".indexOf(e.key) : "abcd".indexOf(e.key.toLowerCase());
   if (e.key.length === 1 && k >= 0 && screen === "q") answer(k);
   else if (e.key.length === 1 && k >= 0 && screen === "twin") answerTwinChoice(k);
@@ -1302,7 +1329,7 @@ if (splash) {
       step(); draw(dt); requestAnimationFrame(loop);
     };
     requestAnimationFrame(loop);
-    const go = splash.querySelector(".sp-start"), gate = splash.querySelector(".sp-gate"), pass = splash.querySelector(".sp-pass"), denied = splash.querySelector(".sp-denied");
+    const go = splash.querySelector(".sp-start"), gate = splash.querySelector(".sp-gate"), pass = splash.querySelector(".sp-pass"), err = splash.querySelector(".sp-err"), eye = splash.querySelector(".sp-eye");
     let started = false;
     const start = () => {
       if (started) return; started = true;
@@ -1314,14 +1341,22 @@ if (splash) {
     go.hidden = !open; gate.hidden = open;
     setTimeout(() => { splash.classList.add("ready"); if (!open) pass.focus(); }, sea.reduced ? 0 : 1100);
     go.addEventListener("click", start, { once: true });
+    const setEye = show => { pass.type = show ? "text" : "password"; eye.innerHTML = show ? I.eyeoff : I.eye; eye.setAttribute("aria-pressed", show); eye.setAttribute("aria-label", show ? "Hide password" : "Show password"); };
+    setEye(false);
+    eye.addEventListener("click", () => { setEye(pass.type === "password"); pass.focus(); });
     gate.addEventListener("submit", async e => {
       e.preventDefault();
-      const ok = (await gateHash(pass.value.trim())) === GATE_HASH;
-      pass.value = "";
-      if (ok) { try { localStorage.setItem(GATE_KEY, GATE_HASH); } catch {} return start(); }
-      box.classList.add("denied"); denied.hidden = false; denied.querySelector(".sp-retry").focus();
+      if (!pass.value.trim()) return pass.focus();
+      if ((await gateHash(pass.value.trim())) === GATE_HASH) { try { localStorage.setItem(GATE_KEY, GATE_HASH); } catch {} pass.blur(); return start(); }
+      err.hidden = false; pass.setAttribute("aria-invalid", "true"); pass.focus(); // keep what was typed so it can be fixed
     });
-    splash.querySelector(".sp-retry").addEventListener("click", () => { box.classList.remove("denied"); denied.hidden = true; pass.focus(); });
+    pass.addEventListener("input", () => { err.hidden = true; pass.removeAttribute("aria-invalid"); });
+    // Keep the card in the part of the screen the phone keyboard leaves visible (iOS does not resize the page).
+    const vv = window.visualViewport;
+    if (vv && !open) {
+      const fit = () => { if (!splash.isConnected) return; const kb = Math.max(0, innerHeight - vv.height - vv.offsetTop); splash.style.setProperty("--kb", kb > 80 ? kb + "px" : "0px"); splash.style.setProperty("--vt", kb > 80 ? vv.offsetTop + "px" : "0px"); splash.classList.toggle("kb-open", kb > 80); };
+      vv.addEventListener("resize", fit); vv.addEventListener("scroll", fit);
+    }
   }
 }
 
