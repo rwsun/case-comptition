@@ -57,6 +57,7 @@ export function shuffled(list, rng = Math.random) {
 export function freshState() {
   return { v: 1, depth: 0, best: 0, combo: 0, skin: "red", stats: { answered: 0, correct: 0 },
     levels: {}, sets: {}, treasure: {}, review: {}, daily: null, round: null, run: null, learn: {},
+    tread: { on: false, run: null }, treadPos: {}, treadSeen: {},
     notes: { tmay: "", story: {}, club: {} }, mocks: [] };
 }
 export function loadState(storage) {
@@ -115,7 +116,7 @@ export function getItem(sections, ref) {
   const sec = sectionById(sections, ref.sec);
   return sec && sec.levels[ref.lvl] && sec.levels[ref.lvl].items[ref.i];
 }
-const permFor = (q, rng) => q && q.t === "mc" ? (q.fixed ? q.o.map((_, k) => k) : shuffled(q.o.map((_, k) => k), rng)) : null;
+export const permFor = (q, rng) => q && q.t === "mc" ? (q.fixed ? q.o.map((_, k) => k) : shuffled(q.o.map((_, k) => k), rng)) : null;
 
 // A level round: its 10 questions in order (each level runs from easier to harder).
 // Questions with a twin start from either version, so replays vary; the other one is the "similar question".
@@ -203,7 +204,7 @@ export function checkTyped(text, x, decoys = []) {
 }
 
 // The question as the player sees it.
-function view(sec, lvl, q, perm, extra) {
+export function view(sec, lvl, q, perm, extra) {
   const base = { sec, lvl, text: q.q, why: !!q.why, story: !!q.story, ...extra };
   if (q.t === "say") return { ...base, kind: "say", secs: q.s || 60, answer: q.a, check: q.k, follow: q.f || null };
   const correctSource = q.a ?? 0;
@@ -241,7 +242,7 @@ export const gradeTicks = ticks => ticks.every(Boolean) ? "correct" : ticks.filt
 
 // Practising your misses is practice: no depth, no combo change.
 const STILL = state => ({ delta: 0, combo: state.combo || 0, lostCombo: 0, bossBeaten: false, zones: [], skins: [] });
-function move(state, grade, boss) {
+export function move(state, grade, boss) {
   const before = state.depth, prevBest = state.best, prevCombo = state.combo || 0;
   const combo = grade === "correct" ? prevCombo + 1 : 0;
   const bonus = grade === "correct" && boss ? BOSS_BONUS : 0;

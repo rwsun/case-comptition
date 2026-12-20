@@ -126,5 +126,5 @@ export function buildMock(clubId, rng) {
     if (part.type === "case") for (const cs of pickN(CASES.levels.slice(0, 2).flatMap(l => l.items), n, rng)) stages.push(...caseStages(cs, TIMERS).map(s => ({ ...s, label: `${cs.title}: ${s.label}` })));
     if (part.type === "product") for (const p of pickN(PRODUCT_QS, n, rng)) stages.push({ label: "Product sense", area: "Product sense", prompt: p.q, task: "Talk through it out loud; use the scratchpad for your structure.", secs: TIMERS.product, check: PRODUCT_CHECK, sample: PRODUCT_SAMPLE, scratch: true });
   }
-  return { club: club.id, title: `${club.name} mock interview`, stages };
+  return { club: club.id, title: `${club.name} Mock Interview`, stages };
 }

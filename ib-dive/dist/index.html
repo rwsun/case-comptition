@@ -385,6 +385,23 @@ html:has(#splash){overflow:hidden}
 .viz-table{width:100%;margin:0;font-family:var(--sans)}
 @media (max-width:480px){.bar-row{grid-template-columns:1fr auto;gap:2px 8px}.bar-row .bt{grid-column:1 / -1;grid-row:2}.bl{font-size:.82rem}}
 .week .club-name{color:var(--gold);font-family:var(--pixel);font-size:1.05rem}
+/* ---------- phones ---------- */
+@media (max-width:719px){
+  /* The krill sits higher on phones (krillY in app.mjs), so the card starts higher and questions fit without scrolling. */
+  #card{margin-top:max(22dvh,160px);min-height:calc(78dvh - 20px)}
+  .hud-btn{display:inline-flex;align-items:center;justify-content:center;min-width:40px;min-height:40px}
+  #hud{gap:8px;padding-left:10px;padding-right:10px}
+  .option{min-height:52px}
+  .rules>summary{padding:10px 0}
+}
+@media (max-width:420px){
+  /* One line per HUD block: the level name and the "depth"/"best" captions go, the numbers stay. */
+  #hud .hud-week span,#hud .hud-depth span{display:none}
+  #hud b{font-size:1.05rem}
+  #card .big{font-size:1.6rem;letter-spacing:1px;line-height:1.15}
+  .primary,.quiet{letter-spacing:.5px}
+}
+@media (pointer:coarse){.hud-btn{min-width:44px;min-height:44px}}
 </style>
   </head>
   <body>
@@ -399,17 +416,6 @@ html:has(#splash){overflow:hidden}
           </p>
           <button class="primary sp-start" type="button">
             START
-            <svg
-              class="ic ic-down"
-              viewBox="0 0 7 7"
-              aria-hidden="true"
-              shape-rendering="crispEdges"
-            >
-              <path
-                fill="currentColor"
-                d="M0 1h1v1h-1zM1 1h1v1h-1zM2 1h1v1h-1zM3 1h1v1h-1zM4 1h1v1h-1zM5 1h1v1h-1zM6 1h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM3 4h1v1h-1z"
-              />
-            </svg>
           </button>
         </div>
       </div>
@@ -4138,7 +4144,7 @@ function buildMock(clubId, rng) {
     if (part.type === "case") for (const cs of pickN(CASES.levels.slice(0, 2).flatMap(l => l.items), n, rng)) stages.push(...caseStages(cs, TIMERS).map(s => ({ ...s, label: `${cs.title}: ${s.label}` })));
     if (part.type === "product") for (const p of pickN(PRODUCT_QS, n, rng)) stages.push({ label: "Product sense", area: "Product sense", prompt: p.q, task: "Talk through it out loud; use the scratchpad for your structure.", secs: TIMERS.product, check: PRODUCT_CHECK, sample: PRODUCT_SAMPLE, scratch: true });
   }
-  return { club: club.id, title: `${club.name} mock interview`, stages };
+  return { club: club.id, title: `${club.name} Mock Interview`, stages };
 }
 
 return { TIMERS, CLUBS, mixLabel, PITCH, PUSHBACKS, MARKETS, PRODUCT_QS, PRODUCT_CHECK, PRODUCT_SAMPLE, buildMock };
@@ -4913,6 +4919,7 @@ const SECTIONS = [CORE, ACCT, ADV, EV, DCF, MERGER, LBO, TMAY, BEHAV, WHY, TEASE
 
 return { GROUPS, SECTIONS };
 })();
+__m_vercel_analytics.inject();
 (() => {
 // KrillComm IB: the econ dive's ocean, krill and sounds, with investment banking and consulting interview prep.
 const { SECTIONS, GROUPS } = __m_sections;
@@ -4922,10 +4929,7 @@ const { sizingStages, FACTS } = __m_sizing;
 const { TMAY, WHY } = __m_fit;
 const { LEARN } = __m_learn;
 const { Sound } = __m_sound;
-const { inject } = __m_vercel_analytics;
-const { loadState, saveState, clearState, startLevel, startDaily, viewItem, viewTwin, answerMC, answerSay, answerTwin, advance, finishRound, recordSetItem, levelUnlocked, levelScore, sectionMastered, hasLevels, dueReviews, scoreRun, mockSummary, treasureFor, startReview, missedIds, viewById, checkTyped, parseItemId, INTERVALS, levelKey, gradeTicks, dayKey, addDays, DEPTH_STEP, COMBO, ZONES, BOSS_BONUS, SKINS, skinUnlocked, PASS, MASTER, DAILY_SIZE, RUN_PASS } = __m_logic;
-
-inject(); // Vercel Web Analytics, as on the econ edition
+const { loadState, saveState, clearState, startLevel, startDaily, viewItem, viewTwin, answerMC, answerSay, answerTwin, advance, finishRound, recordSetItem, levelUnlocked, levelScore, sectionMastered, dueReviews, scoreRun, mockSummary, treasureFor, startReview, missedIds, viewById, checkTyped, parseItemId, levelKey, gradeTicks, dayKey, addDays, COMBO, ZONES, BOSS_BONUS, SKINS, skinUnlocked, PASS, MASTER, DAILY_SIZE, RUN_PASS } = __m_logic;
 
 // ---------- storage (localStorage may be blocked in sandboxed frames) ----------
 let store = null;
@@ -5019,6 +5023,8 @@ const skinReady = img => img && (img.ready || (img.complete && img.naturalWidth)
 
 // Phones draw the canvases at a lower resolution: the art is pixelated anyway, and it saves battery.
 const PHONE = matchMedia("(pointer: coarse)").matches;
+// Where the krill swims. On narrow screens it sits higher so the card (and the question) can start higher.
+const krillY = (w, h) => w < 600 ? Math.max(96, h * 0.14) : Math.max(110, h * 0.2);
 
 class Sea {
   constructor(canvas) {
@@ -5068,7 +5074,7 @@ class Sea {
     requestAnimationFrame(t => this.frame(t));
   }
   draw(dt) {
-    const { ctx, w, h } = this, ppm = h / 320, subY = Math.max(110, h * 0.2), cam = this.depth;
+    const { ctx, w, h } = this, ppm = h / 320, subY = krillY(w, h), cam = this.depth;
     const Y = d => subY + (d - cam) * ppm;
     const surf = Y(0);
     // water
@@ -5240,7 +5246,6 @@ const SEC = Object.fromEntries(SECTIONS.map(s => [s.id, s]));
 // Plain one-colour pixel icons instead of emoji or symbol glyphs (which some devices draw as colour emoji).
 // Each is a 7×7 grid, filled with the text colour.
 const ICON_GRID = {
-  lock: ["..###..", ".#...#.", ".#...#.", "#######", "###.###", "###.###", "#######"],
   check: [".......", "......#", ".....##", "#...##.", "##.##..", ".###...", "..#...."],
   star: ["...#...", "...#...", "#######", ".#####.", "..###..", ".##.##.", ".#...#."],
   play: [".#.....", ".##....", ".###...", ".####..", ".###...", ".##....", ".#....."],
@@ -5250,7 +5255,6 @@ const ICON_GRID = {
 };
 const I = Object.fromEntries(Object.entries(ICON_GRID).map(([k, g]) => [k, `<svg class="ic ic-${k}" viewBox="0 0 7 7" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="${g.flatMap((row, y) => [...row].map((c, x) => c === "#" ? `M${x} ${y}h1v1h-1z` : "")).join("")}"/></svg>`]));
 const esc = escapeHtml;
-const LEVELED = SECTIONS.filter(hasLevels);
 const TREASURE_SECS = SECTIONS.filter(s => s.treasure);
 let screen = "home", lastRes = null, sayCtx = null, practice = null, learnCtx = null;
 
@@ -5319,7 +5323,7 @@ function setHud() {
   let mid = `<div class="hud-week"></div>`, sub = `best ${metres(state.best)}`;
   if (r && ["q", "recall", "fb", "say", "saycheck", "twin", "twinfb"].includes(screen)) {
     const s = r.daily || r.review ? null : SEC[r.sec];
-    const title = r.review ? `<b>MY MISSES</b><span>practice, no depth</span>` : r.daily ? `<b>DAILY DIVE</b><span>${dailyStreak() ? `${dailyStreak()}-day streak, ` : ""}${r.daily}</span>` : `<b>${esc(s.short)} · L${r.lvl + 1}</b><span>${esc(s.levelNames[r.lvl])}</span>`;
+    const title = r.review ? `<b>MY MISSES</b><span>practice</span>` : r.daily ? `<b>DAILY DIVE</b><span>${dailyStreak() ? `${dailyStreak()}-day streak, ` : ""}${r.daily}</span>` : `<b>${esc(s.short)} · L${r.lvl + 1}</b><span>${esc(s.levelNames[r.lvl])}</span>`;
     mid = `<div class="hud-week">${title}</div><div class="hud-q"><b>Q ${Math.min(r.i + 1, r.items.length)}/${r.items.length}</b><span>${r.answers.filter(a => a.grade === "correct").length} right${state.combo >= 2 ? ` <i class="combo">×${state.combo}</i>` : ""}</span></div>`;
     sub = "depth";
   } else if (run && (screen === "stage" || screen === "stagecheck")) {
@@ -5343,7 +5347,7 @@ function effects(res) {
   if (res.bossBeaten) sfx("big");
   if (res.skins?.length) state.skin = sea.skin = res.skins.at(-1).id;
 }
-const banners = ({ zones = [], skins = [] }) => skins.map(k => `<div class="zone-banner"><img class="creature" src="${SKIN_SRC[k.id === "glow" ? "red" : k.id]}" alt="" width="64" height="64" style="${k.id === "glow" ? "filter:hue-rotate(180deg)" : ""}"><p class="zone-title">NEW COSTUME: ${esc(k.name.toUpperCase())}</p><p class="explain">Your krill is wearing it now. Switch costumes on the home screen.</p></div>`).join("")
+const banners = ({ zones = [], skins = [] }) => skins.map(k => `<div class="zone-banner"><img class="creature" src="${SKIN_SRC[k.id === "glow" ? "red" : k.id]}" alt="" width="64" height="64" style="${k.id === "glow" ? "filter:hue-rotate(180deg)" : ""}"><p class="zone-title">NEW COSTUME: ${esc(k.name.toUpperCase())}</p></div>`).join("")
   + zones.map(z => `<div class="zone-banner">${creatureSvg(z.creature)}<p class="zone-title">NEW ZONE: ${esc(z.name.toUpperCase())}, ${metres(z.m)}</p><p class="explain">${esc(z.fact)}</p></div>`).join("");
 
 // ---------- home ----------
@@ -5354,13 +5358,13 @@ function nextLevel() {
 }
 function inProgress() {
   const r = state.round, run = state.run;
-  if (r) return { label: r.review ? "My misses practice" : r.daily ? "DAILY DIVE" : `${SEC[r.sec].title}, Level ${r.lvl + 1}`, where: `question ${Math.min(r.i + 1, r.items.length)} of ${r.items.length}`, fresh: r.daily || r.review ? null : `level:${r.sec}:${r.lvl}` };
+  if (r) return { label: r.review ? "My misses" : r.daily ? "Daily Dive" : `Level ${r.lvl + 1}: ${SEC[r.sec].title}`, where: `question ${Math.min(r.i + 1, r.items.length)} of ${r.items.length}`, fresh: r.daily || r.review ? null : `level:${r.sec}:${r.lvl}` };
   if (run) return { label: run.title, where: `stage ${run.k + 1} of ${run.stages.length}`, fresh: run.restart };
   return null;
 }
-// Level scores in words: "L1 8/10 (check) · L2 new · L3 (lock)".
+// Level scores in words: "L1 8/10 (check) · L2 new · L3" (a locked level is greyed out).
 function levelLabel(s, l) {
-  if (!levelUnlocked(state, s, l)) return { t: `L${l + 1} ${I.lock}`, c: "lock", title: `Level ${l + 1} locked` };
+  if (!levelUnlocked(state, s, l)) return { t: `L${l + 1}`, c: "lock", title: `Level ${l + 1} locked` };
   const raw = levelScore(state, s, l), sc = s.kind === "set" && !raw ? null : raw, total = s.levels[l].items.length; // a case / sizing level reads 0 until one is passed
   if (sc == null) return { t: `L${l + 1} new`, c: "new", title: `Level ${l + 1}: not played` };
   return { t: `L${l + 1} ${sc}/${total}${sc >= PASS ? ` ${I.check}` : ""}`, c: sc >= MASTER ? "master" : sc >= PASS ? "pass" : "tried", title: `Level ${l + 1}: ${s.kind === "set" ? `${sc} of ${total} passed` : `best ${sc}/${total}`}` };
@@ -5375,15 +5379,15 @@ function levelLine(s) {
 function renderHome() {
   screen = "home";
   const cur = inProgress(), nx = nextLevel();
-  const resume = cur ? `<button class="primary" data-go="resume">Resume ${esc(cur.label)}, ${cur.where} ${I.down}</button>` : "";
-  const fresh = cur?.fresh ? `<button class="quiet" data-go="fresh">Start fresh: ${esc(cur.label)} ${I.down}</button>`
-    : `<button class="${cur ? "quiet" : "primary"}" data-level="${nx.sec}:${nx.lvl}">${cur ? "Start fresh" : "Dive"}: ${esc(SEC[nx.sec].title)}, Level ${nx.lvl + 1} ${I.down}</button>`;
+  const resume = cur ? `<button class="primary" data-go="resume">Return to ${esc(cur.label)}</button>` : "";
+  const fresh = cur?.fresh ? `<button class="quiet" data-go="fresh">Start over</button>`
+    : `<button class="${cur ? "quiet" : "primary"}" data-level="${nx.sec}:${nx.lvl}">Level ${nx.lvl + 1}: ${esc(SEC[nx.sec].title)}</button>`;
   const streak = dailyStreak(), done = state.daily?.last === today(), due = dueReviews(state).length;
   const daily = done
     ? `<div class="daily done-today">${creatureSvg("sun", 4)}<span class="daily-title">DAILY DIVE</span><span class="daily-meta">done, ${streak}-day streak</span></div>`
     : `<button class="daily" data-go="daily">${creatureSvg("sun", 4)}<span class="daily-title">DAILY DIVE</span><span class="daily-meta">${due ? `${Math.min(due, DAILY_SIZE)} to review` : streak ? `${streak}-day streak` : `${DAILY_SIZE} mixed`}</span></button>`;
   const rows = GROUPS.map(g => `<li class="wk-head">${esc(g.title.toUpperCase())}</li>` + SECTIONS.filter(s => s.group === g.id).map(s =>
-    `<li><button class="week ${sectionMastered(state, s) ? "cleared" : ""}" data-sec="${s.id}"><span class="wk">${esc(s.short)}</span><span class="wt">${s.n}. ${esc(s.title)}${levelLine(s)}</span><span class="ws">${sectionMastered(state, s) ? `<b class="star" title="Mastered">${I.star}</b>` : I.play}</span></button></li>`).join("")).join("");
+    `<li><button class="week ${sectionMastered(state, s) ? "cleared" : ""}" data-sec="${s.id}"><span class="wk">${esc(s.short)}</span><span class="wt">${esc(s.title)}${levelLine(s)}</span><span class="ws">${sectionMastered(state, s) ? `<b class="star" title="Mastered">${I.star}</b>` : I.play}</span></button></li>`).join("")).join("");
   const got = TREASURE_SECS.reduce((n, s) => n + [0, 1, 2].filter(l => state.treasure[levelKey(s.id, l)]).length, 0);
   const treasures = TREASURE_SECS.map(s => {
     const tiers = [0, 1, 2].filter(l => state.treasure[levelKey(s.id, l)]), top = tiers.at(-1);
@@ -5394,21 +5398,18 @@ function renderHome() {
     return `<button class="skin ${state.skin === k.id ? "on" : ""} skin-${k.id}" data-skin="${k.id}" ${open ? "" : "disabled"} aria-pressed="${state.skin === k.id}">
       <img src="${SKIN_SRC[k.id === "glow" ? "red" : k.id]}" alt="" width="48" height="48"><b>${open ? esc(k.name) : "???"}</b><span>${open ? (state.skin === k.id ? "wearing" : "wear") : `reach ${metres(k.m)}`}</span></button>`;
   }).join("");
-  const mastered = LEVELED.filter(s => sectionMastered(state, s)).length, nMiss = missedIds(state).length;
-  const misses = nMiss ? `<button class="quiet" data-go="misses">My misses: ${nMiss} question${nMiss > 1 ? "s" : ""} to look over ${I.play}</button>` : "";
+  const nMiss = missedIds(state).length;
+  const misses = nMiss ? `<button class="quiet" data-go="misses">My misses (${nMiss})</button>` : "";
   if (state.clubMode) return show(`<h1 class="logo">KRILL<span>COMM</span></h1>
-    <p class="tag">Club mode: timed mock interviews</p>${resume}
-    <ul class="weeks"><li class="wk-head">PICK A CLUB</li>${clubRows()}</ul>
-    <p class="qmeta">Each mock ends with your self-checked score by area and what needs work. Mixes live in ib-dive/clubs.mjs.</p>`);
+    <p class="tag">Mock interviews</p>${resume}
+    <ul class="weeks"><li class="wk-head">PICK A CLUB</li>${clubRows()}</ul>`);
   show(`<h1 class="logo">KRILL<span>COMM</span></h1>
     <p class="tag">Finance &amp; Consulting Technicals<br>for Queen's Commerce students</p>
     ${resume}${fresh}${daily}
     ${misses}<ul class="weeks">${rows}</ul>
-    <p class="qmeta key">KEY: L1 8/10 ${I.check} = your best on Level 1, passed · new = not played yet · ${I.lock} = locked: ${PASS}/10 on the level before opens it · ${I.star} = every level at ${MASTER}/10+</p>
-    <p class="qmeta">MASTERED ${mastered}/${LEVELED.length}</p>
-    <p class="qmeta">TREASURE ${got}/${TREASURE_SECS.length * 3}: 10/10 on a level finds its treasure (silver on Level 2, golden on Level 3)</p>
+    <p class="qmeta">TREASURE ${got}/${TREASURE_SECS.length * 3}</p>
     <ul class="treasure">${treasures}</ul>
-    <p class="qmeta">KRILL COSTUMES: dive deeper to get more</p>
+    <p class="qmeta">KRILL COSTUMES</p>
     <div class="skins">${skinPick}</div>
     <p class="qmeta">ZONES REACHED ${ZONES.filter(z => state.best >= z.m).length}/${ZONES.length}</p>
     <ul class="zones">${ZONES.map(z => state.best >= z.m ? `<li class="reached"><b>${esc(z.name)}</b><span>${metres(z.m)}</span></li>` : `<li><b>???</b><span>${metres(z.m)}</span></li>`).join("")}</ul>
@@ -5423,20 +5424,19 @@ function renderSection(id) {
   screen = "section";
   const levels = s.levels.map((lv, l) => {
     const open = levelUnlocked(state, s, l), raw = levelScore(state, s, l), sc = s.kind === "set" && !raw ? null : raw, total = lv.items.length, has = state.treasure[levelKey(id, l)];
-    const head = `<div class="lvl-head"><span class="wk">LEVEL ${l + 1}</span><span class="wt">${esc(s.levelNames[l])}</span><span class="ws">${open ? (sc == null ? "new" : `${s.kind === "set" ? "passed" : "best"} ${sc}/${total}${sc >= PASS ? ` ${I.check}` : ""}`) : `${I.lock} locked`}</span>${has ? treasureSvg(s.treasure.sprite, l, 3) : ""}</div>`;
+    const head = `<div class="lvl-head"><span class="wk">LEVEL ${l + 1}</span><span class="wt">${esc(s.levelNames[l])}</span><span class="ws">${open ? (sc == null ? "new" : `${s.kind === "set" ? "passed" : "best"} ${sc}/${total}${sc >= PASS ? ` ${I.check}` : ""}`) : "locked"}</span>${has ? treasureSvg(s.treasure.sprite, l, 3) : ""}</div>`;
     let body;
     if (!open) {
-      const prev = levelScore(state, s, l - 1) ?? 0, prevOpen = levelUnlocked(state, s, l - 1);
-      body = `<p class="explain">${s.kind === "set" ? `Pass ${PASS} of Level ${l}'s ${s.levels[l - 1].items.length} to open it` : `Get ${PASS}/10 on Level ${l} to open it`} (${!prevOpen ? `open Level ${l} first` : s.kind === "set" ? `passed so far: ${prev}` : levelScore(state, s, l - 1) == null ? "not played yet" : `best so far: ${prev}`}).</p>`;
+      body = `<p class="explain">Get ${PASS}/${s.kind === "set" ? s.levels[l - 1].items.length : 10} on L${l} to unlock</p>`;
     }
     else if (s.kind === "set") {
       const done = state.sets[levelKey(id, l)] || {};
       body = `<ul class="weeks">${lv.items.map((it, i) => `<li><button class="week ${done[i] ? "cleared" : ""}" data-set="${id}:${l}:${i}"><span class="wk">${id === "cases" ? esc(it.type.split(" ")[0].toUpperCase()) : `#${i + 1}`}</span><span class="wt">${esc(id === "cases" ? it.title : it.q)}</span><span class="ws">${done[i] ? I.check : I.play}</span></button></li>`).join("")}</ul>`;
-    } else body = `<button class="primary" data-level="${id}:${l}">${sc == null ? "Play" : "Replay"} level ${l + 1} ${I.down}</button>`;
+    } else body = `<button class="primary" data-level="${id}:${l}">${sc == null ? "Play" : "Replay"} level ${l + 1}</button>`;
     return `<div class="lvl ${open ? "" : "locked"}">${head}${body}</div>`;
   }).join("");
   const facts = id === "sizing" ? `<details class="rules facts" open><summary>Know your numbers</summary>${FACTS.map(f => `<p><b>${esc(f.label)}: ${esc(f.show)}</b><br><span class="explain">${esc(f.note)}. ${esc(f.src)}.</span></p>`).join("")}</details>` : "";
-  show(`<p class="qmeta">${esc(GROUPS.find(g => g.id === s.group).title.toUpperCase())} · SECTION ${s.n}</p>
+  show(`<p class="qmeta">${esc(GROUPS.find(g => g.id === s.group).title.toUpperCase())}</p>
     <h2 class="big">${esc(s.title)}</h2><p>${esc(s.blurb)}</p><p class="explain">Source: ${esc(s.src)}</p>
     ${learnBlock(id)}${facts}${levels}${sectionMastered(state, s) ? `<p class="done">SECTION MASTERED</p>` : ""}
     <button class="quiet" data-go="home">All sections</button>`);
@@ -5448,8 +5448,8 @@ const learnNext = id => { const k = LEARN[id].findIndex(c => !learned(id).cards[
 function learnBlock(id) {
   if (!LEARN[id]) return "";
   const cards = LEARN[id], L = learned(id), done = cards.filter(c => L.cards[c.id]).length, k = learnNext(id);
-  const btn = done === cards.length ? `<button class="quiet" data-learn="${id}:0">Go over the concepts again ${I.down}</button>`
-    : `<button class="primary" data-learn="${id}:${k}">${done ? `Continue: ${esc(cards[k].title)}` : "Start learning"} ${I.down}</button>`;
+  const btn = done === cards.length ? `<button class="quiet" data-learn="${id}:0">Review concepts</button>`
+    : `<button class="primary" data-learn="${id}:${k}">${done ? "Continue" : "Start learning"}</button>`;
   return `<div class="lvl learn"><div class="lvl-head"><span class="wk">LEARN</span><span class="wt">${cards.length} concepts</span><span class="ws">${done}/${cards.length}${done === cards.length ? ` ${I.check}` : ""}</span></div>${btn}
     <details class="rules"><summary>All concepts</summary><ul class="weeks">${cards.map((c, i) => { const r = L.cards[c.id];
       return `<li><button class="week ${r?.full ? "cleared" : ""}" data-learn="${id}:${i}"><span class="wk">#${i + 1}</span><span class="wt">${esc(c.title)}</span><span class="ws">${r ? (r.full ? I.check : `${r.hit}/${r.total}`) : I.play}</span></button></li>`; }).join("")}</ul></details></div>`;
@@ -5463,8 +5463,7 @@ function renderLearnIntro(id) {
   const s = SEC[id], cards = LEARN[id], k = learnNext(id);
   show(`<p class="qmeta">${esc(s.short)} · BEFORE LEVEL 1</p><h2 class="big">Learn first</h2>
     <ol class="learn-list">${cards.map(c => `<li>${esc(c.title)}${learned(id).cards[c.id] ? ` ${I.check}` : ""}</li>`).join("")}</ol>
-    <p class="explain">Each concept: a summary, a diagram and an example, then a checklist and a quick quiz. About ${cards.length * 2} minutes.</p>
-    <button class="primary" data-learn="${id}:${k}">${k ? `Continue: concept ${k + 1}` : "Start learning"} ${I.down}</button>
+    <button class="primary" data-learn="${id}:${k}">${k ? "Continue" : "Start learning"}</button>
     <button class="quiet" data-go="learn-skip:${id}">Skip to Level 1</button>`);
 }
 
@@ -5496,16 +5495,15 @@ function renderLearn(id, k) {
   learnCtx = { id, k };
   show(`<p class="qmeta">LEARN · ${esc(SEC[id].short)} · ${k + 1} OF ${cards.length}</p><h2 class="big">${esc(c.title)}</h2>
     <ul class="learn-sum">${c.sum.map(t => `<li>${esc(t)}</li>`).join("")}</ul>${vizHtml(c.viz)}${exampleHtml(c)}
-    <button class="primary" data-go="learn-check">Check yourself ${I.down}</button>
+    <button class="primary" data-go="learn-check">Check yourself</button>
     ${k ? `<button class="quiet" data-learn="${id}:${k - 1}">Previous concept</button>` : ""}<button class="quiet" data-sec="${id}">Section page</button>`);
 }
 function renderLearnCheck() {
   screen = "learncheck";
   const { id, k } = learnCtx, c = LEARN[id][k];
   show(`<p class="qmeta">CHECK YOURSELF · ${k + 1} OF ${LEARN[id].length}</p><h2 class="qtext">${esc(c.back.q)}</h2>
-    <p class="explain">Say your answer out loud, then tick what you covered.</p>
     ${checksHtml(c.back.k)}
-    <button class="primary" data-go="learn-submit">Quick quiz ${I.down}</button><button class="quiet" data-learn="${id}:${k}">Back to the card</button>`);
+    <button class="primary" data-go="learn-submit">Quick quiz</button><button class="quiet" data-learn="${id}:${k}">Back</button>`);
 }
 function submitLearn() {
   if (screen !== "learncheck") return;
@@ -5530,7 +5528,7 @@ function answerLearnMC(i) {
   show(`<p class="qmeta">QUICK QUIZ · ${q + 1} OF ${LEARN[id][k].mc.length}</p><h2 class="qtext">${esc(m.q)}</h2>
     <div class="options answered">${perm.map((j, n) => `<div class="option ${n === correct ? "is-correct" : n === i ? "is-far" : ""}"><span class="letter">${LETTERS[n]}</span><span>${esc(m.o[j])}</span></div>`).join("")}</div>
     <div class="feedback ${ok ? "correct" : "far"}" role="status"><p class="verdict">${ok ? "Correct" : "Not quite"}</p><p class="explain">${esc(m.e)}</p></div>
-    <button class="primary" data-go="learn-mc-next">${last ? "See how you did" : "Next question"} ${I.down}</button>`);
+    <button class="primary" data-go="learn-mc-next">${last ? "Finish" : "Next question"}</button>`);
 }
 function learnMCNext() {
   if (screen !== "learnmcfb") return;
@@ -5547,12 +5545,12 @@ function finishLearn() {
   sfx(perfect ? "krillion" : "small");
   screen = "learndone";
   const missed = c.back.k.filter((_, j) => !ticks[j]);
-  const nextBtn = last ? `<p class="done">All ${cards.length} concepts done.</p><button class="primary" data-level="${id}:0">Start Level 1 ${I.down}</button>`
-    : `<button class="${perfect ? "primary" : "quiet"}" data-learn="${id}:${k + 1}">Next: ${esc(cards[k + 1].title)} ${I.down}</button>`;
+  const nextBtn = last ? `<p class="done">All ${cards.length} concepts done.</p><button class="primary" data-level="${id}:0">Start Level 1</button>`
+    : `<button class="${perfect ? "primary" : "quiet"}" data-learn="${id}:${k + 1}">Next: ${esc(cards[k + 1].title)}</button>`;
   show(`<p class="qmeta">${esc(c.title.toUpperCase())}</p>
     <div class="learn-score"><div><b>${hit}/${ticks.length}</b><span>checklist</span></div><div><b>${right}/${quizN}</b><span>quiz</span></div></div>
     ${missed.length ? `<p class="qmeta">GO OVER</p><ul class="learn-sum">${missed.map(m => `<li>${esc(m)}</li>`).join("")}</ul>` : ""}
-    ${perfect ? "" : `<button class="primary" data-learn="${id}:${k}">Read the card again ${I.down}</button>`}
+    ${perfect ? "" : `<button class="primary" data-learn="${id}:${k}">Read the card again</button>`}
     ${nextBtn}<button class="quiet" data-sec="${id}">Section page</button>`);
 }
 
@@ -5561,18 +5559,16 @@ const dueText = d => { const t = today(); if (d <= t) return "due now"; const n 
 function renderMisses() {
   screen = "misses";
   const views = missedIds(state).map(id => viewById(SECTIONS, id)).filter(Boolean);
-  if (!views.length) return show(`<h2 class="big">My misses</h2><p>Nothing to look over. Questions you miss show up here, by section, until you've got them right ${INTERVALS.length} times on spaced reviews.</p><button class="primary" data-go="home">Back to the sections</button>`);
+  if (!views.length) return show(`<h2 class="big">My misses</h2><p>Nothing to look over.</p><button class="primary" data-go="home">Home</button>`);
   const groups = SECTIONS.filter(s => views.some(v => v.sec.id === s.id)).map(s => {
     const vs = views.filter(v => v.sec.id === s.id);
     return `<details class="rules misses" open><summary>${esc(s.title)} · ${vs.length}</summary><ul class="missed">${vs.map(v => { const r = state.review[v.id];
       return `<li><p class="qmeta">LEVEL ${v.lvl + 1} · MISSED ${r.misses}× · ${dueText(r.due).toUpperCase()}</p>${missBody(v)}</li>`; }).join("")}</ul>
-      <button class="quiet" data-review="${s.id}">Practise these${vs.length > 10 ? " (10 at a time)" : ""} ${I.down}</button></details>`;
+      <button class="quiet" data-review="${s.id}">Practise these</button></details>`;
   }).join("");
-  show(`<p class="qmeta">YOUR WEAK SPOTS</p><h2 class="big">My misses</h2>
-    <p>${views.length} question${views.length > 1 ? "s" : ""} you've missed, most-missed first. Each comes back in your Daily Dive on its review date; get it right on ${INTERVALS.length} spaced reviews and it leaves this list.</p>
-    <p class="explain">Practising here doesn't move your depth. A right answer moves a question along its schedule only once it's due.</p>
-    <button class="primary" data-review="all">Practise my ${Math.min(views.length, 10)} most-missed ${I.down}</button>${groups}
-    <button class="quiet" data-go="home">Back to the sections</button>`);
+  show(`<h2 class="big">My misses</h2>
+    <button class="primary" data-review="all">Practise most-missed</button>${groups}
+    <button class="quiet" data-go="home">Home</button>`);
 }
 function practiseMisses(which) {
   const ids = missedIds(state).filter(id => which === "all" || parseItemId(id)?.sec === which);
@@ -5583,15 +5579,15 @@ function practiseMisses(which) {
 // ---------- level rounds and the daily dive ----------
 function beginLevel(id, l) { state.run = null; startLevel(state, SECTIONS, id, l); sfx("begin"); renderQuestion(); }
 function qHead(v) {
-  return `${v.boss ? `<p class="boss-tag">BOSS QUESTION: +${BOSS_BONUS} m if you get it right</p>` : ""}${v.review ? `<p class="draw-tag">REVIEW: you missed this one before</p>` : ""}${v.twin ? `<p class="draw-tag">SIMILAR QUESTION: same idea, new numbers or wording</p>` : ""}
-    <p class="qmeta">${esc(v.sec.short)} · LEVEL ${v.lvl + 1} · QUESTION ${v.number} OF ${v.total}</p><h2 class="qtext">${esc(v.text)}</h2>${tableHtml(v.table)}`;
+  return `${v.boss ? `<p class="boss-tag">BOSS QUESTION</p>` : ""}${v.review ? `<p class="draw-tag">REVIEW</p>` : ""}${v.twin ? `<p class="draw-tag">SIMILAR QUESTION</p>` : ""}
+    ${state.round?.daily || state.round?.review ? `<p class="qmeta">${esc(v.sec.short)} · L${v.lvl + 1}</p>` : ""}<h2 class="qtext">${esc(v.text)}</h2>${tableHtml(v.table)}`;
 }
 const optionsHtml = (v, attr) => `<div class="options">${v.options.map((o, k) => `<button class="option" data-${attr}="${k}"><span class="letter">${LETTERS[k]}</span><span>${esc(o)}</span></button>`).join("")}</div>`;
 const answeredHtml = (v, chosen, grade) => `<div class="options answered">${v.options.map((o, k) => `<div class="option ${k === v.correct ? "is-correct" : k === chosen ? `is-${grade}` : ""}"><span class="letter">${LETTERS[k]}</span><span>${esc(o)}</span></div>`).join("")}</div>`;
 const verdict = (grade, delta, combo, bossBeaten) => grade === "correct" ? `${bossBeaten ? "BOSS BEATEN" : "Correct"}${delta ? `. Sank ${delta} m` : ""}${combo >= 2 ? ` <span class="combo">COMBO ×${combo}</span>` : ""}`
   : grade === "near" ? `Close${delta ? `. Rose ${-delta} m` : ""}` : `Not quite${delta ? `. Rose ${-delta} m` : ""}`;
 const lastInRound = () => state.round.i === state.round.items.length - 1;
-const nextBtn = (cls = "primary") => `<button class="${cls}" data-go="next">${lastInRound() ? `See round result ${I.down}` : `Next question ${I.down}`}</button>`;
+const nextBtn = (cls = "primary") => `<button class="${cls}" data-go="next">${lastInRound() ? `See round result` : `Next question`}</button>`;
 
 function renderQuestion() {
   const v = viewItem(SECTIONS, state.round), r = state.round;
@@ -5608,10 +5604,9 @@ function renderRecall(v) {
   screen = "recall";
   const u = v.recall.unit;
   show(`${qHead(v)}<div class="model recall"><p class="zone-title">TYPE THE NUMBER FIRST</p>
-    <p class="explain">Work it out and type your answer. The options appear once you check it.</p>
     <label class="recall-row">${u.pre ? `<span>${esc(u.pre)}</span>` : ""}<input class="recall-in" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" data-recall aria-label="Your answer">${u.post ? `<span>${esc(u.post)}</span>` : ""}</label></div>
     ${v.timer ? timerHtml(v.timer) : ""}
-    <button class="primary" data-go="recall-check">Check my number ${I.down}</button><button class="quiet" data-go="recall-skip">I don't know: show the options</button>`, v.boss ? "boss" : "");
+    <button class="primary" data-go="recall-check">Check my number</button><button class="quiet" data-go="recall-skip">Show the options</button>`, v.boss ? "boss" : "");
   if (v.boss) { bossSound(); sea.spawn("squid"); }
 }
 function recallCheck(skip) {
@@ -5625,8 +5620,8 @@ function recallCheck(skip) {
 function recallNote(v) {
   const t = state.round.typed;
   if (!v.recall || t?.i !== state.round.i) return "";
-  return t.ok ? `<p class="draw-tag ok">YOU TYPED ${esc(t.text)}: RIGHT. Now pick the option that matches.</p>`
-    : `<p class="draw-tag">${t.text == null ? "NO NUMBER" : `YOU TYPED ${esc(t.text)}: NOT IT`}. The right option now counts as Close.</p>`;
+  return t.ok ? `<p class="draw-tag ok">YOU TYPED ${esc(t.text)}: RIGHT</p>`
+    : t.text == null ? "" : `<p class="draw-tag">YOU TYPED ${esc(t.text)}: NOT IT</p>`;
 }
 function answer(k) {
   if (screen !== "q") return;
@@ -5638,18 +5633,16 @@ function renderFeedback(res, whyShown = false) {
   screen = "fb"; lastRes = res;
   const { view: v, grade, delta, combo = 0, lostCombo = 0, bossBeaten = false } = res;
   const r = state.round, chosen = r.answers[r.i].choice;
-  const comboNote = grade === "correct" && combo >= 2 && combo <= COMBO.cap ? `<p class="explain">Next right answer sinks ${Math.min(combo, COMBO.cap) * COMBO.step + DEPTH_STEP.correct} m.</p>`
-    : lostCombo >= 3 ? `<p class="explain">Combo ×${lostCombo} lost. Get one right to start a new one.</p>` : "";
+  const comboNote = lostCombo >= 3 ? `<p class="explain">Combo ×${lostCombo} lost.</p>` : "";
   const why = v.why && !whyShown
-    ? `<div class="why-box"><p class="zone-title">EXPLAIN WHY</p><p class="explain">Before you see the explanation: say (or type) why ${LETTERS[v.correct]} is right and why the others are wrong.</p>
+    ? `<div class="why-box"><p class="zone-title">EXPLAIN WHY</p><p class="explain">Why ${LETTERS[v.correct]}, and why not the others?</p>
        <textarea class="pad" rows="3" placeholder="Why is it right?"></textarea><button class="quiet" data-go="reveal-why">Reveal the explanation</button></div>`
     : `<p class="explain">${esc(v.explanation)}</p>`;
-  const twin = grade !== "correct" && v.hasTwin && !r.twin ? `<button class="primary" data-go="twin">Try a similar question now ${I.down}</button>` : "";
+  const twin = grade !== "correct" && v.hasTwin && !r.twin ? `<button class="primary" data-go="twin">Try a similar question</button>` : "";
   const a = r.answers[r.i];
-  const typed = v.recall ? `<p class="explain">${a.recalled ? `You typed ${esc(a.typed)}: right.` : `${a.typed == null ? "You didn't type a number" : `You typed ${esc(a.typed)}`}; the number is ${esc(withUnit(v.recall.unit, v.recall.x))}.${chosen === v.correct ? " Right option, but it counts as Close because you didn't produce the number." : ""}`}</p>` : "";
   show(`${qHead(v)}${answeredHtml(v, chosen, grade)}${banners(res)}
     <div class="feedback ${grade}" role="status"><p class="verdict">${verdict(grade, delta, combo, bossBeaten)}</p>${comboNote}
-      <p class="answer">Answer: ${LETTERS[v.correct]}. ${esc(v.options[v.correct])}</p>${typed}${why}</div>
+      <p class="answer">Answer: ${LETTERS[v.correct]}. ${esc(v.options[v.correct])}</p>${why}</div>
     ${twin}${nextBtn(twin ? "quiet" : "primary")}`, v.boss ? "boss" : "");
   const fb = card.querySelector(".zone-banner") || card.querySelector(".feedback");
   if (fb) scrollTo({ top: Math.max(0, fb.getBoundingClientRect().top + scrollY - 90), behavior: sea.reduced ? "auto" : "smooth" });
@@ -5668,25 +5661,24 @@ function renderTwinFeedback(res) {
   screen = "twinfb";
   const { view: v, grade } = res;
   show(`${qHead(v)}${answeredHtml(v, state.round.twin.choice, grade)}${banners(res)}
-    <div class="feedback ${grade}" role="status"><p class="verdict">${grade === "correct" ? "Got it this time. (Practice: no depth, but the first one still comes back for review.)" : "Still not it. Read the explanation, then keep going: this one comes back in your Daily Dive."}</p>
+    <div class="feedback ${grade}" role="status"><p class="verdict">${grade === "correct" ? "Got it this time." : "Still not it."}</p>
       <p class="answer">Answer: ${LETTERS[v.correct]}. ${esc(v.options[v.correct])}</p><p class="explain">${esc(v.explanation)}</p></div>${nextBtn()}`);
 }
 
 // Say it out loud: timer → model answer and checklist → follow-up or retry on misses.
 function renderSay(v, retry = false) {
   screen = "say"; sayCtx = { v, retry };
-  show(`${qHead(v)}${retry ? `<p class="draw-tag">RETRY: practice only, not scored</p>` : ""}
-    <p class="explain">Answer out loud, the way you would in the interview${v.secs >= 90 ? ". Walk-through: 90 seconds" : ""}.</p>
+  show(`${qHead(v)}${retry ? `<p class="draw-tag">RETRY</p>` : ""}
     ${timerHtml(v.secs, "Start answering")}${v.story ? storyBox(v.id) : ""}
-    <button class="primary" data-go="say-reveal">I'm done: show the model answer ${I.down}</button>`, v.boss ? "boss" : "");
+    <button class="primary" data-go="say-reveal">Show the model answer</button>`, v.boss ? "boss" : "");
   if (v.boss && !retry) { bossSound(); sea.spawn("squid"); }
 }
 function renderSayCheck() {
   screen = "saycheck";
   const { v } = sayCtx;
   show(`${qHead(v)}<div class="model"><p class="zone-title">MODEL ANSWER</p><p class="explain">${esc(v.answer)}</p></div>
-    ${checksHtml(v.check)}<p class="explain">It counts as right only if you hit every point.</p>
-    <button class="primary" data-go="say-submit">Submit ${I.down}</button>`, v.boss ? "boss" : "");
+    ${checksHtml(v.check)}
+    <button class="primary" data-go="say-submit">Submit</button>`, v.boss ? "boss" : "");
 }
 function submitSay() {
   if (screen !== "saycheck") return;
@@ -5702,7 +5694,7 @@ function renderSayResult(res, ticks) {
   const follow = missed.length ? `<div class="why-box"><p class="zone-title">${v.follow ? "FOLLOW-UP" : "WHAT YOU MISSED"}</p>
       <ul class="missed">${missed.map(m => `<li>${esc(m)}</li>`).join("")}</ul>
       ${v.follow ? `<p>The interviewer follows up: <b>${esc(v.follow.q)}</b></p><details class="rules"><summary>Answer it out loud, then show the answer</summary><p class="explain">${esc(v.follow.a)}</p></details>` : ""}
-      <button class="quiet" data-go="retry">Retry this question (not scored)</button></div>` : "";
+      <button class="quiet" data-go="retry">Retry</button></div>` : "";
   show(`${qHead(v)}${banners(res)}<div class="feedback ${grade}" role="status"><p class="verdict">${res.retry ? (grade === "correct" ? "Every point this time." : `${ticks.filter(Boolean).length}/${ticks.length} points this time.`) : verdict(grade, delta, combo, bossBeaten)}</p>
     <p class="explain">You hit ${ticks.filter(Boolean).length} of ${ticks.length} points.</p></div>${follow}
     <details class="rules"><summary>Model answer</summary><p class="explain">${esc(v.answer)}</p></details>${nextBtn()}`, v.boss ? "boss" : "");
@@ -5719,28 +5711,28 @@ function next() {
 }
 function renderRoundEnd(s) {
   screen = "end";
-  const missed = s.missed.length ? `<p class="qmeta">REVIEW WHAT YOU MISSED: these come back in your Daily Dive</p><ul class="missed">${s.missed.map(missedLi).join("")}</ul><button class="quiet" data-go="misses">All my misses, by section ${I.play}</button>` : "";
+  const missed = s.missed.length ? `<p class="qmeta">WHAT YOU MISSED</p><ul class="missed">${s.missed.map(missedLi).join("")}</ul><button class="quiet" data-go="misses">All my misses</button>` : "";
   if (s.reviewRound) {
     const left = missedIds(state).length;
-    show(`<h2 class="big">MY MISSES ${s.score}/${s.total}</h2><p class="score">Practice round</p>
-      <p>${s.score === s.total ? "All of them right." : "The ones you missed again start their review schedule over."} ${left} question${left === 1 ? "" : "s"} still on your list.</p>
+    show(`<h2 class="big">MY MISSES ${s.score}/${s.total}</h2>
+      <p>${left} question${left === 1 ? "" : "s"} still on your list.</p>
       ${s.missed.length ? `<ul class="missed">${s.missed.map(missedLi).join("")}</ul>` : ""}
-      <button class="primary" data-go="misses">Back to My misses</button><button class="quiet" data-go="home">Back to the sections</button>`);
+      <button class="primary" data-go="misses">My misses</button><button class="quiet" data-go="home">Home</button>`);
     return;
   }
   if (s.daily) {
     show(`<h2 class="big">DAILY DIVE ${s.score}/${s.total}</h2><p class="score">${s.streak}-day streak</p>
-      <p>${s.streak > 1 ? `That's ${s.streak} days in a row.` : "Day one of your streak."} Come back tomorrow for a new mix${s.bestStreak > s.streak ? ` (best streak: ${s.bestStreak} days)` : ""}.</p>
-      ${missed}<button class="primary" data-go="home">Back to the sections</button>`);
+      ${s.bestStreak > s.streak ? `<p>Best streak: ${s.bestStreak} days</p>` : ""}
+      ${missed}<button class="primary" data-go="home">Home</button>`);
     return;
   }
   const sec = SEC[s.sec];
   const found = s.treasure ? `<div class="treasure-found">${treasureSvg(s.treasure.sprite, s.treasure.tier, 9)}<p class="zone-title">TREASURE FOUND</p><p>${esc(s.treasure.name)}</p></div>` : "";
-  const unlock = s.unlocked != null ? `<button class="primary" data-level="${s.sec}:${s.unlocked}">Level ${s.unlocked + 1} open: ${esc(sec.levelNames[s.unlocked])} ${I.down}</button>` : "";
-  const msg = s.score === s.total ? "Perfect round." : s.score >= PASS ? (s.lvl < 2 ? `Passed. ${s.score < s.total ? "Get 10/10 to find this level's treasure." : ""}` : "Passed the top level.") : `Score ${PASS}/10 to pass${s.lvl < 2 ? ` and open Level ${s.lvl + 2}` : ""}. Replay to try again.`;
-  show(`<h2 class="big">${s.score}/${s.total}</h2><p class="score">${esc(sec.title)}, Level ${s.lvl + 1}</p>${found}
+  const unlock = s.unlocked != null ? `<button class="primary" data-level="${s.sec}:${s.unlocked}">Play Level ${s.unlocked + 1}</button>` : "";
+  const msg = s.score === s.total ? "Perfect round." : s.score >= PASS ? "Passed." : "Not passed yet.";
+  show(`<h2 class="big">${s.score}/${s.total}</h2><p class="score">Level ${s.lvl + 1}: ${esc(sec.title)}</p>${found}
     ${s.mastered ? `<p class="done">SECTION MASTERED</p>` : ""}<p>${msg} Best on this level: ${s.best}/${s.total}.</p>
-    ${unlock}<button class="${unlock ? "quiet" : "primary"}" data-level="${s.sec}:${s.lvl}">Replay level ${s.lvl + 1} ${I.down}</button>
+    ${unlock}<button class="${unlock ? "quiet" : "primary"}" data-level="${s.sec}:${s.lvl}">Replay level ${s.lvl + 1}</button>
     ${missed}<button class="quiet" data-sec="${s.sec}">Section page</button>`);
 }
 
@@ -5758,7 +5750,8 @@ function treeHtml(node) {
 }
 function stageTop(run, st) {
   const ctx = run.casePrompt && run.k >= 2 ? `<details class="rules"><summary>Case prompt</summary><p class="explain">${esc(run.casePrompt)}</p></details>` : "";
-  return `<p class="qmeta">${esc(run.title.toUpperCase())} · STAGE ${run.k + 1} OF ${run.stages.length}</p><p class="draw-tag">${esc(st.label)}</p>${ctx}
+  const same = st.prompt.replace(/[.?!]$/, "").toLowerCase() === st.label.toLowerCase();
+  return `${same ? "" : `<p class="draw-tag">${esc(st.label)}</p>`}${ctx}
     <h2 class="qtext">${esc(st.prompt)}</h2>${tableHtml(st.table)}`;
 }
 function renderStage() {
@@ -5769,15 +5762,15 @@ function renderStage() {
   const clar = st.clarify ? `<details class="rules"><summary>Reveal the interviewer's answers to clarifying questions</summary><ul class="missed">${st.clarify.map(([q, a]) => `<li><p>${esc(q)}</p><p class="explain">${esc(a)}</p></li>`).join("")}</ul></details>` : "";
   const pad = st.scratch ? notesBox("SCRATCHPAD", "data-scratch", run.scratch[run.k], 5, "Type your numbers here") : "";
   show(`${stageTop(run, st)}<p class="explain">${esc(st.task)}</p>${st.secs ? timerHtml(st.secs) : ""}${clar}${pad}${savedNotesHtml(st)}
-    <button class="primary" data-go="stage-reveal">I'm done: check it ${I.down}</button>`);
+    <button class="primary" data-go="stage-reveal">Done</button>`);
 }
 function renderStageCheck() {
   screen = "stagecheck";
   const run = state.run, st = run.stages[run.k], last = run.k === run.stages.length - 1;
   const pad = run.scratch[run.k] ? `<details class="rules"><summary>Your scratchpad</summary><p class="explain pre">${esc(run.scratch[run.k])}</p></details>` : "";
   show(`${stageTop(run, st)}${run.over ? `<p class="draw-tag">${clock(run.over)} over time</p>` : ""}${pad}${checksHtml(st.check)}
-    <div class="model"><p class="zone-title">SAMPLE ANSWER</p><p class="explain">${esc(st.sample)}</p>${st.tree ? `<p class="qmeta">SAMPLE SOLUTION AS A TREE</p>${treeHtml(st.tree)}` : ""}</div>
-    <button class="primary" data-go="stage-next">${last ? `Finish and see my score ${I.down}` : `Next stage ${I.down}`}</button>`);
+    <div class="model"><p class="zone-title">SAMPLE ANSWER</p><p class="explain">${esc(st.sample)}</p>${st.tree ? `<p class="qmeta">SAMPLE SOLUTION</p>${treeHtml(st.tree)}` : ""}</div>
+    <button class="primary" data-go="stage-next">${last ? "Finish" : `Next stage`}</button>`);
 }
 function stageNext() {
   if (screen !== "stagecheck") return;
@@ -5797,9 +5790,9 @@ function finishRun() {
     const nextI = sec.levels[run.lvl].items.findIndex((_, i) => !state.sets[levelKey(sec.id, run.lvl)]?.[i]);
     screen = "end";
     show(`<h2 class="big">${sc.passed ? "PASSED" : "NOT YET"}</h2><p class="score">${sc.hit}/${sc.total} points (${pct(sc.pct)})</p>
-      <p>${sc.passed ? "" : `Tick at least ${pct(RUN_PASS)} of the points to pass. `}Level ${run.lvl + 1}: ${rec.done}/${rec.total} passed.</p>${rec.delta ? `<p class="done">First pass: sank ${rec.delta} m.</p>` : ""}${found}${banners(rec)}
+      <p>Level ${run.lvl + 1}: ${rec.done}/${rec.total} passed.</p>${rec.delta ? `<p class="done">Sank ${rec.delta} m.</p>` : ""}${found}${banners(rec)}
       ${rec.unlocked != null ? `<p class="done">Level ${rec.unlocked + 1} is open.</p>` : ""}${runTable(run.results)}
-      ${nextI >= 0 ? `<button class="primary" data-set="${sec.id}:${run.lvl}:${nextI}">Next: ${esc(sec.id === "cases" ? sec.levels[run.lvl].items[nextI].title : `Sizing #${nextI + 1}`)} ${I.down}</button>` : ""}
+      ${nextI >= 0 ? `<button class="primary" data-set="${sec.id}:${run.lvl}:${nextI}">Next: ${esc(sec.id === "cases" ? sec.levels[run.lvl].items[nextI].title : `Sizing #${nextI + 1}`)}</button>` : ""}
       <button class="quiet" data-set="${sec.id}:${run.lvl}:${run.i}">Try this one again</button><button class="quiet" data-sec="${sec.id}">Section page</button>`);
     return;
   }
@@ -5807,9 +5800,9 @@ function finishRun() {
   state.mocks = [{ club: run.club, date: dayKey(), pct: sum.pct, needsWork: sum.needsWork.map(a => a.area) }, ...(state.mocks || [])].slice(0, 20);
   sfx("krillion"); screen = "end";
   show(`<h2 class="big">${esc(run.title.toUpperCase())}</h2><p class="score">${sum.hit}/${sum.total} points (${pct(sum.pct)})</p>
-    <p class="qmeta">BY AREA, WEAKEST FIRST</p>${areaTable(sum.areas)}
+    <p class="qmeta">BY AREA</p>${areaTable(sum.areas)}
     ${sum.needsWork.length ? `<p class="qmeta">NEEDS WORK</p><ul class="missed">${sum.needsWork.map(a => `<li><p><b>${esc(a.area)}</b>: ${pct(a.pct)}${a.over > 15 ? `, ${clock(a.over)} over time` : ""}</p>${a.missed.length ? `<p class="explain">Missed: ${a.missed.map(esc).join("; ")}</p>` : ""}</li>`).join("")}</ul>` : `<p class="done">Every area at ${pct(RUN_PASS)} or better.</p>`}
-    <button class="primary" data-mock="${run.club}">Run another ${esc(CLUBS.find(c => c.id === run.club).name)} mock ${I.down}</button><button class="quiet" data-go="clubs">Pick another club</button>`);
+    <button class="primary" data-mock="${run.club}">Run it again</button><button class="quiet" data-go="clubs">Pick another club</button>`);
 }
 const runTable = results => `<table class="qtable mock-table"><tr><th>Stage</th><th>Points</th><th>Over</th></tr>${results.map(r => `<tr><td>${esc(r.label)}</td><td>${r.hit}/${r.total}</td><td>${r.over ? clock(r.over) : "–"}</td></tr>`).join("")}</table>`;
 const areaTable = areas => `<table class="qtable mock-table"><tr><th>Area</th><th>Points</th><th>Score</th><th>Over</th></tr>${areas.map(a => `<tr class="${a.pct < RUN_PASS ? "weak" : ""}"><td>${esc(a.area)}</td><td>${a.hit}/${a.total}</td><td>${pct(a.pct)}</td><td>${a.over ? clock(a.over) : "–"}</td></tr>`).join("")}</table>`;
@@ -5824,14 +5817,14 @@ function startPractice(p) { practice = p; renderPractice(); }
 function renderPractice() {
   const p = practice; screen = "practice";
   show(`<p class="qmeta">${esc(p.meta)}</p><h2 class="qtext">${esc(p.q)}</h2>${p.intro || ""}${timerHtml(p.secs)}${p.notes || ""}
-    <button class="primary" data-go="practice-check">I'm done: check it ${I.down}</button><button class="quiet" data-go="${p.back}">Back</button>`);
+    <button class="primary" data-go="practice-check">Done</button><button class="quiet" data-go="${p.back}">Back</button>`);
 }
 function renderPracticeCheck() {
   const p = practice; screen = "practicecheck";
   p.over = overtime();
   show(`<p class="qmeta">${esc(p.meta)}</p><h2 class="qtext">${esc(p.q)}</h2>${p.over ? `<p class="draw-tag">${clock(p.over)} over time</p>` : ""}
     ${checksHtml(p.check)}${p.sample ? `<div class="model"><p class="zone-title">WHAT A STRONG ANSWER HAS</p><p class="explain">${esc(p.sample)}</p></div>` : ""}
-    <button class="primary" data-go="practice-submit">Save result ${I.down}</button>`);
+    <button class="primary" data-go="practice-submit">Save result</button>`);
 }
 function submitPractice() {
   const p = practice, ticks = readTicks(), hit = ticks.filter(Boolean).length;
@@ -5844,17 +5837,17 @@ function submitPractice() {
     <p>${hit === ticks.length && !p.over ? "Every point, on time." : missed.length ? "Work on:" : `Every point, but ${clock(p.over)} over.`}</p>
     ${missed.length ? `<ul class="missed">${missed.map(m => `<li>${esc(m)}</li>`).join("")}</ul>` : ""}
     <p class="explain">Practised ${log[p.key].n} time${log[p.key].n > 1 ? "s" : ""}; best ${log[p.key].best}/${ticks.length}.</p>
-    <button class="primary" data-go="practice-again">Practise again ${I.down}</button><button class="quiet" data-go="${p.back}">Back</button>`);
+    <button class="primary" data-go="practice-again">Practise again</button><button class="quiet" data-go="${p.back}">Back</button>`);
 }
 function renderTmay() {
   screen = "tool";
   const log = state.practice?.tmay;
-  show(`<p class="qmeta">FIT · SECTION ${TMAY.n}</p><h2 class="big">${esc(TMAY.title)}</h2><p>${esc(TMAY.blurb)}</p>
+  show(`<p class="qmeta">FIT</p><h2 class="big">${esc(TMAY.title)}</h2><p>${esc(TMAY.blurb)}</p>
     <dl class="outline">${TMAY.outline.map(([h, t]) => `<dt>${esc(h)}</dt><dd>${esc(t)}</dd>`).join("")}</dl>
     <ul class="missed explain">${TMAY.tips.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
     ${notesBox("MY BULLET NOTES (saved)", 'data-note="tmay"', state.notes.tmay, 6, "Present: …\nPast: …\nFuture: …\nEnding line: …")}
     ${log ? `<p class="explain">Practised ${log.n} time${log.n > 1 ? "s" : ""}; last ${log.last}/${log.total}, best ${log.best}/${log.total}.</p>` : ""}
-    <button class="primary" data-go="tmay-go">Practise it: 2-minute timer ${I.down}</button><button class="quiet" data-go="home">All sections</button>`);
+    <button class="primary" data-go="tmay-go">Practise</button><button class="quiet" data-go="home">All sections</button>`);
 }
 function practiseTmay() {
   startPractice({ key: "tmay", meta: "TELL ME ABOUT YOURSELF", q: TMAY.q, secs: TMAY.secs, check: TMAY.k, sample: TMAY.outline.map(([h, t]) => `${h}: ${t}`).join(" "), back: "tmay",
@@ -5862,7 +5855,7 @@ function practiseTmay() {
 }
 function renderWhyClubs() {
   screen = "tool";
-  show(`<p class="qmeta">FIT · SECTION ${WHY.n}</p><h2 class="big">${esc(WHY.title)}</h2><p>${esc(WHY.blurb)}</p>
+  show(`<p class="qmeta">FIT</p><h2 class="big">${esc(WHY.title)}</h2><p>${esc(WHY.blurb)}</p>
     <ul class="weeks">${CLUBS.map(c => { const n = WHY.fields.filter(([f]) => clubNotes(c.id)[f]).length;
       return `<li><button class="week" data-club="${c.id}"><span class="wk">${esc(c.name)}</span><span class="wt">${esc(c.kind)}</span><span class="ws">${n ? `${n}/${WHY.fields.length} notes` : I.play}</span></button></li>`; }).join("")}</ul>
     <button class="quiet" data-go="home">All sections</button>`);
@@ -5871,8 +5864,8 @@ function renderWhyClub(id) {
   screen = "tool";
   const c = CLUBS.find(x => x.id === id), notes = clubNotes(id);
   show(`<p class="qmeta">WHY THIS CLUB?</p><h2 class="big">${esc(c.name)}</h2>
-    ${WHY.questions.map(q => `<button class="quiet" data-whyq="${id}:${q.key}">Practise: ${esc(q.q(c))} ${I.down}</button>`).join("")}
-    <p class="qmeta">COFFEE-CHAT NOTES (saved)</p>
+    ${WHY.questions.map(q => `<button class="quiet" data-whyq="${id}:${q.key}">Practise: ${esc(q.q(c))}</button>`).join("")}
+    <p class="qmeta">COFFEE-CHAT NOTES</p>
     ${WHY.fields.map(([f, label]) => notesBox(label, `data-club-field="${id}:${f}"`, notes[f], 3)).join("")}
     <button class="quiet" data-go="why">All clubs</button>`);
 }
@@ -5880,7 +5873,7 @@ function practiseWhy(id, key) {
   const c = CLUBS.find(x => x.id === id), q = WHY.questions.find(x => x.key === key);
   const saved = WHY.fields.filter(([f]) => clubNotes(id)[f]).map(([f, label]) => `<p class="qmeta">${esc(label.toUpperCase())}</p><p class="explain pre">${esc(clubNotes(id)[f])}</p>`).join("");
   startPractice({ key: `why-${id}-${key}`, meta: `WHY THIS CLUB · ${c.name.toUpperCase()}`, q: q.q(c), secs: WHY.secs, check: q.k, back: `club:${id}`,
-    notes: saved ? `<details class="rules"><summary>Your notes for ${esc(c.name)}</summary>${saved}</details>` : `<p class="explain">No notes yet for ${esc(c.name)}: add them after your coffee chats.</p>` });
+    notes: saved ? `<details class="rules"><summary>Your notes for ${esc(c.name)}</summary>${saved}</details>` : `<p class="explain">No notes yet.</p>` });
 }
 
 // ---------- resume / start fresh ----------
@@ -5972,7 +5965,7 @@ card.addEventListener("input", e => {
   persist();
 });
 // The HUD stays transparent over the sky and turns solid once the card scrolls under it.
-const hudSolid = () => hud.classList.toggle("solid", card.getBoundingClientRect().top < hud.offsetHeight);
+const hudSolid = () => hud.classList.toggle("solid", card.getBoundingClientRect().top < hud.offsetHeight + 12);
 addEventListener("scroll", hudSolid, { passive: true }); addEventListener("resize", hudSolid);
 hud.addEventListener("click", e => {
   const b = e.target.closest("button[data-hud]"); if (!b) return;
@@ -6015,7 +6008,7 @@ if (splash) {
     };
     resize(); addEventListener("resize", resize);
     const ease = x => x < 0.5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2, out = x => 1 - (1 - x) ** 3;
-    const ppm = () => h / 320, subY = () => Math.max(110, h * 0.2);
+    const ppm = () => h / 320, subY = () => krillY(w, h);
     const endDepth = () => state.depth + 60; // metres: a little deeper than the saved depth
     const splashAt = (x, y) => {
       sfx("splash");

@@ -416,3 +416,12 @@ test('icons are never left as literal code inside plain strings', async () => {
   const src = readFileSync('ib-dive/app.mjs', 'utf8');
   assert.doesNotMatch(src, /[?:(,]\s*["'][^"'\n]*\$\{I\.[a-z]+\}/, 'an ${I.…} icon sits inside a quoted string and would print as text');
 });
+
+test('the unbuilt ib-dive/ runs in a plain static server: only relative imports', async () => {
+  const { readdirSync, readFileSync } = await import('node:fs');
+  const dir = new URL('../ib-dive/', import.meta.url);
+  for (const f of readdirSync(dir).filter(f => f.endsWith('.mjs'))) {
+    const bare = [...readFileSync(new URL(f, dir), 'utf8').matchAll(/^import\s[^;]*?from\s*["']([^"']+)["']/gm)].map(m => m[1]).filter(s => !s.startsWith('./'));
+    assert.deepEqual(bare, [], `${f} imports ${bare.join(', ')}: browsers can't load package names without the build`);
+  }
+});

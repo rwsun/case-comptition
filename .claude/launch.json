@@ -37,6 +37,18 @@
         "ib-dive/dist"
       ],
       "port": 4179
+    },
+    {
+      "name": "ib-src",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "4180",
+        "--bind",
+        "127.0.0.1"
+      ],
+      "port": 4180
     }
   ]
 }

@@ -6,7 +6,7 @@ import { readFile, writeFile, mkdir, readdir, copyFile } from 'node:fs/promises'
 const dir = new URL('../ib-dive/', import.meta.url);
 const read = name => readFile(new URL(name, dir), 'utf8');
 // Dependency order: each module may only import the ones before it.
-const modules = ['logic', 'sound', 'core', 'acct', 'adv', 'ev', 'dcf', 'merger', 'lbo', 'fit', 'teasers', 'cases', 'sizing', 'drills', 'clubs', 'learn', 'sections'];
+const modules = ['logic', 'sound', 'core', 'acct', 'adv', 'ev', 'dcf', 'merger', 'lbo', 'fit', 'teasers', 'cases', 'sizing', 'drills', 'clubs', 'learn', 'treadmill', 'sections'];
 
 // Each module runs in its own scope; imports become destructuring from that scope.
 function wrap(name, code) {
@@ -35,6 +35,9 @@ for (const name of modules) {
 const app = rewriteImports(await read('app.mjs'));
 if (/^\s*(import|export)\s/m.test(app)) throw new Error('Unbundled import/export left in app.mjs');
 for (const m of app.matchAll(/__m_(\w+)/g)) if (!done.has(m[1])) throw new Error('app.mjs imports an unbundled module: ' + m[1]);
+// Vercel Web Analytics is added here, not in app.mjs, so the unbuilt ib-dive/ still runs as plain ES modules
+// (a bare "@vercel/analytics" import breaks it in Live Server or any static server).
+parts.push('__m_vercel_analytics.inject();');
 parts.push(`(() => {\n${app}\n})();`);
 
 const font = (await readFile(new URL('../public/assets/vt323-latin-400-normal.woff2', import.meta.url))).toString('base64');
