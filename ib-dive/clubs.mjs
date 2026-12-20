@@ -115,7 +115,7 @@ export function buildMock(clubId, rng) {
     if (part.type === "why") stages.push({ label: `Why ${club.name}?`, area: "Why this club", prompt: WHY.questions[0].q(club), task: "Specific reasons, linked to your experience and what you'd contribute.", secs: TIMERS.why, check: WHY.questions[0].k, sample: "Use your saved coffee-chat notes: one specific thing about the club, one link to your past, one thing you'd contribute.", club: club.id });
     if (part.type === "technical") {
       const pool = TECH.flatMap(sec => sec.levels.slice(0, 2).flatMap(lv => lv.items.filter(it => it.t === "say").map(it => ({ it, sec }))));
-      for (const { it, sec } of pickN(pool, n, rng)) stages.push({ label: `Technical: ${sec.title}`, area: "Technicals", prompt: it.q, task: "Answer out loud as you would in the interview.", secs: it.s === 90 ? TIMERS.techWalk : TIMERS.tech, check: it.k, sample: it.a });
+      for (const { it, sec } of pickN(pool, n, rng)) stages.push({ label: `Technical: ${sec.title}`, area: "Technicals", prompt: it.q, task: "", secs: it.s === 90 ? TIMERS.techWalk : TIMERS.tech, check: it.k, sample: it.a });
     }
     if (part.type === "pitch") {
       stages.push({ label: "Stock pitch", area: "Stock pitch", prompt: PITCH.q, task: "Recommendation first, then thesis, valuation, catalysts and risks.", secs: TIMERS.pitch, check: PITCH.k, sample: PITCH.sample, notes: "pitch" });
@@ -124,7 +124,7 @@ export function buildMock(clubId, rng) {
     if (part.type === "markets") for (const m of pickN(MARKETS, n, rng)) stages.push({ label: "Markets", area: "Markets", prompt: m.q, task: "Be specific, and only mention what you can discuss in follow-ups.", secs: TIMERS.markets, check: m.k, sample: m.a });
     if (part.type === "sizing") for (const it of pickN(SIZING.levels.slice(0, 2).flatMap(l => l.items), n, rng)) stages.push(...sizingStages(it, TIMERS));
     if (part.type === "case") for (const cs of pickN(CASES.levels.slice(0, 2).flatMap(l => l.items), n, rng)) stages.push(...caseStages(cs, TIMERS).map(s => ({ ...s, label: `${cs.title}: ${s.label}` })));
-    if (part.type === "product") for (const p of pickN(PRODUCT_QS, n, rng)) stages.push({ label: "Product sense", area: "Product sense", prompt: p.q, task: "Talk through it out loud; use the scratchpad for your structure.", secs: TIMERS.product, check: PRODUCT_CHECK, sample: PRODUCT_SAMPLE, scratch: true });
+    if (part.type === "product") for (const p of pickN(PRODUCT_QS, n, rng)) stages.push({ label: "Product sense", area: "Product sense", prompt: p.q, task: "", secs: TIMERS.product, check: PRODUCT_CHECK, sample: PRODUCT_SAMPLE, scratch: true });
   }
   return { club: club.id, title: `${club.name} Mock Interview`, stages };
 }

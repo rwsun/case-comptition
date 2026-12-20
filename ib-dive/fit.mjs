@@ -9,7 +9,7 @@ const STAR = "Situation → Task → Action → Result. Most of the time on the 
 export const TMAY = {
   id: "tmay", n: 8, group: "fit", title: "Tell me about yourself", short: "TMAY", kind: "tool",
   src: "BIWS 400, Fit / Qualitative Questions (\"Walk me through your resume\" and telling your story)",
-  blurb: "One question, practised until it's smooth. Two-minute timer, a checklist, and your own bullet notes.",
+  blurb: "One question, practised until it's smooth.",
   treasure: null,
   q: "Tell me about yourself.",
   secs: 120,
@@ -38,7 +38,7 @@ const say = (q, a, k, f, s = 60) => ({ t: "say", s, story: true, q, a, k, f: { q
 export const BEHAV = {
   id: "behav", n: 9, group: "fit", title: "Behavioral questions", short: "BEHAVIORAL", kind: "round",
   src: "BIWS 400, Fit / Qualitative, Strengths / Weaknesses and Team / Leadership sections; STAR structure",
-  blurb: "Common, story-based and curveball questions. See what the interviewer listens for, and save which of your stories fits each one.",
+  blurb: "Common, story-based and curveball questions.",
   treasure: { name: "Pearl", sprite: "pearl" },
   levelNames: ["Common", "Story-based", "Curveballs"],
   star: STAR,
@@ -211,7 +211,7 @@ export const WHY_CLUBS = [
 export const WHY = {
   id: "why", n: 10, group: "fit", title: "Why this club?", short: "WHY CLUB", kind: "tool",
   src: "BIWS 400, Fit / Qualitative Questions (\"why this firm / group\" answers); your own coffee-chat notes",
-  blurb: "One question per club, plus 'What do you know about us?' and 'What would you contribute?'. Save notes per club.",
+  blurb: "One question per club, plus 'What do you know about us?' and 'What would you contribute?'.",
   treasure: null,
   secs: 60,
   questions: [

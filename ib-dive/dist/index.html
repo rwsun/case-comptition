@@ -382,6 +382,7 @@ body.tread-on .hud-btn{min-width:52px;min-height:52px}
 .mic .ic{width:.9em;height:.9em}
 .mic.on{border-color:var(--pink);color:var(--pink)}
 .steps.sample li{color:var(--muted)}.steps.sample b{color:var(--foam);font-weight:600}
+.tread-btn .ic{width:.9em;height:.9em}
 </style>
   </head>
   <body>
@@ -2409,7 +2410,7 @@ const STAR = "Situation → Task → Action → Result. Most of the time on the 
 const TMAY = {
 id: "tmay", n: 8, group: "fit", title: "Tell me about yourself", short: "TMAY", kind: "tool",
 src: "BIWS 400, Fit / Qualitative Questions (\"Walk me through your resume\" and telling your story)",
-blurb: "One question, practised until it's smooth. Two-minute timer, a checklist, and your own bullet notes.",
+blurb: "One question, practised until it's smooth.",
 treasure: null,
 q: "Tell me about yourself.",
 secs: 120,
@@ -2436,7 +2437,7 @@ const say = (q, a, k, f, s = 60) => ({ t: "say", s, story: true, q, a, k, f: { q
 const BEHAV = {
 id: "behav", n: 9, group: "fit", title: "Behavioral questions", short: "BEHAVIORAL", kind: "round",
 src: "BIWS 400, Fit / Qualitative, Strengths / Weaknesses and Team / Leadership sections; STAR structure",
-blurb: "Common, story-based and curveball questions. See what the interviewer listens for, and save which of your stories fits each one.",
+blurb: "Common, story-based and curveball questions.",
 treasure: { name: "Pearl", sprite: "pearl" },
 levelNames: ["Common", "Story-based", "Curveballs"],
 star: STAR,
@@ -2606,7 +2607,7 @@ const WHY_CLUBS = [
 const WHY = {
 id: "why", n: 10, group: "fit", title: "Why this club?", short: "WHY CLUB", kind: "tool",
 src: "BIWS 400, Fit / Qualitative Questions (\"why this firm / group\" answers); your own coffee-chat notes",
-blurb: "One question per club, plus 'What do you know about us?' and 'What would you contribute?'. Save notes per club.",
+blurb: "One question per club, plus 'What do you know about us?' and 'What would you contribute?'.",
 treasure: null,
 secs: 60,
 questions: [
@@ -3921,7 +3922,7 @@ for (const { it, id } of pickN(pool, n, rng)) stages.push({ label: "Behavioral",
 if (part.type === "why") stages.push({ label: `Why ${club.name}?`, area: "Why this club", prompt: WHY.questions[0].q(club), task: "Specific reasons, linked to your experience and what you'd contribute.", secs: TIMERS.why, check: WHY.questions[0].k, sample: "Use your saved coffee-chat notes: one specific thing about the club, one link to your past, one thing you'd contribute.", club: club.id });
 if (part.type === "technical") {
 const pool = TECH.flatMap(sec => sec.levels.slice(0, 2).flatMap(lv => lv.items.filter(it => it.t === "say").map(it => ({ it, sec }))));
-for (const { it, sec } of pickN(pool, n, rng)) stages.push({ label: `Technical: ${sec.title}`, area: "Technicals", prompt: it.q, task: "Answer out loud as you would in the interview.", secs: it.s === 90 ? TIMERS.techWalk : TIMERS.tech, check: it.k, sample: it.a });
+for (const { it, sec } of pickN(pool, n, rng)) stages.push({ label: `Technical: ${sec.title}`, area: "Technicals", prompt: it.q, task: "", secs: it.s === 90 ? TIMERS.techWalk : TIMERS.tech, check: it.k, sample: it.a });
 }
 if (part.type === "pitch") {
 stages.push({ label: "Stock pitch", area: "Stock pitch", prompt: PITCH.q, task: "Recommendation first, then thesis, valuation, catalysts and risks.", secs: TIMERS.pitch, check: PITCH.k, sample: PITCH.sample, notes: "pitch" });
@@ -3930,7 +3931,7 @@ pickN(PUSHBACKS, 3, rng).forEach((p, k) => stages.push({ label: `Pushback ${k + 
 if (part.type === "markets") for (const m of pickN(MARKETS, n, rng)) stages.push({ label: "Markets", area: "Markets", prompt: m.q, task: "Be specific, and only mention what you can discuss in follow-ups.", secs: TIMERS.markets, check: m.k, sample: m.a });
 if (part.type === "sizing") for (const it of pickN(SIZING.levels.slice(0, 2).flatMap(l => l.items), n, rng)) stages.push(...sizingStages(it, TIMERS));
 if (part.type === "case") for (const cs of pickN(CASES.levels.slice(0, 2).flatMap(l => l.items), n, rng)) stages.push(...caseStages(cs, TIMERS).map(s => ({ ...s, label: `${cs.title}: ${s.label}` })));
-if (part.type === "product") for (const p of pickN(PRODUCT_QS, n, rng)) stages.push({ label: "Product sense", area: "Product sense", prompt: p.q, task: "Talk through it out loud; use the scratchpad for your structure.", secs: TIMERS.product, check: PRODUCT_CHECK, sample: PRODUCT_SAMPLE, scratch: true });
+if (part.type === "product") for (const p of pickN(PRODUCT_QS, n, rng)) stages.push({ label: "Product sense", area: "Product sense", prompt: p.q, task: "", secs: TIMERS.product, check: PRODUCT_CHECK, sample: PRODUCT_SAMPLE, scratch: true });
 }
 return { club: club.id, title: `${club.name} Mock Interview`, stages };
 }
@@ -5085,17 +5086,18 @@ el.classList.toggle("warn", left > 0 && left <= Math.max(10, secs * 0.2));
 el.classList.toggle("up", left <= 0); el.classList.toggle("running", timer.running);
 el.querySelector(".t-clock").textContent = left > 0 ? clock(left) : "TIME'S UP";
 el.querySelector(".t-bar i").style.width = `${Math.max(0, left / secs) * 100}%`;
-el.querySelector(".t-note").textContent = left <= 0 ? `+${clock(-left)} over. Finish your answer.` : !timer.running && used > 0 ? "Paused" : "";
-el.querySelector(".t-go").textContent = timer.running ? "Pause" : used > 0 ? "Resume timer" : el.dataset.label;
+el.querySelector(".t-note").textContent = left <= 0 ? `+${clock(-left)} over` : !timer.running && used > 0 ? "Paused" : "";
+el.querySelector(".t-go").textContent = timer.running ? "Pause" : used > 0 ? "Resume" : el.dataset.label;
 if (left <= 0 && !timer.upFired) { timer.upFired = true; sfx("reject"); }
 }
 const muteIcon = () => `<button class="hud-btn" data-hud="mute" aria-label="${muted ? "Turn sound on" : "Turn sound off"}" aria-pressed="${muted}">${I.note}${muted ? "×" : ""}</button>`;
 const treadOn = () => !!state.tread?.on;
-const treadTag = () => treadOn() ? `<span class="tread-tag" aria-label="Treadmill mode on">${I.run}<span class="hb-label"> TREADMILL</span></span>` : "";
+const treadTag = () => treadOn() && screen !== "home" ? `<span class="tread-tag" aria-label="Treadmill mode on">${I.run}<span class="hb-label"> TREADMILL</span></span>` : "";
+const treadBtn = () => screen !== "home" ? "" : `<button class="hud-btn nm-btn tread-btn ${treadOn() ? "on" : ""}" data-hud="tread" aria-pressed="${treadOn()}" aria-label="Treadmill mode" data-tip="Treadmill"><span class="nm-switch" aria-hidden="true"></span>${I.run}<span class="hb-label">TREADMILL</span></button>`;
 const clubBtn = () => screen !== "home" || treadOn() ? "" : `<button class="hud-btn nm-btn club-btn ${state.clubMode ? "on" : ""}" data-hud="club" aria-pressed="${!!state.clubMode}" aria-label="Club mode: mock interviews" data-tip="Mock interviews"><span class="nm-switch" aria-hidden="true"></span>CLUB MODE</button>`;
 const homeBtn = () => screen === "home" ? "" : `<button class="hud-btn" data-hud="home" aria-label="Back to the main screen">${I.home}<span class="hb-label"> Home</span></button>`;
 const tableHtml = t => t ? `<table class="qtable">${t.map((row, i) => `<tr>${row.map(c => i ? `<td>${esc(c)}</td>` : `<th>${esc(c)}</th>`).join("")}</tr>`).join("")}</table>` : "";
-const checksHtml = list => `<p class="qmeta">TICK EVERY POINT YOU HIT</p><div class="checks">${list.map((c, k) => `<label class="check"><input type="checkbox" data-tick="${k}"><span>${esc(c)}</span></label>`).join("")}</div>`;
+const checksHtml = list => `<p class="qmeta">CHECKLIST</p><div class="checks">${list.map((c, k) => `<label class="check"><input type="checkbox" data-tick="${k}"><span>${esc(c)}</span></label>`).join("")}</div>`;
 const readTicks = () => [...card.querySelectorAll("[data-tick]")].map(b => b.checked);
 const treasureSvg = (sprite, tier, scale) => `<span class="tier-${tier}">${creatureSvg(sprite, scale)}</span>`;
 const today = () => dayKey();
@@ -5103,14 +5105,14 @@ const dailyStreak = () => { const d = state.daily; return d && (d.last === today
 const pct = x => Math.round(x * 100) + "%";
 const storyId = id => id.replace(/-similar$/, "");
 const notesBox = (label, attr, value, rows = 3, placeholder = "") => `<p class="qmeta">${esc(label)}</p><textarea class="pad" ${attr} rows="${rows}" placeholder="${esc(placeholder)}">${esc(value || "")}</textarea>`;
-const storyBox = id => notesBox("MY STORY FOR THIS QUESTION (saved)", `data-story="${storyId(id)}"`, state.notes.story[storyId(id)], 2, "Which of your own stories fits? A few words to remind you.");
+const storyBox = id => notesBox("MY STORY", `data-story="${storyId(id)}"`, state.notes.story[storyId(id)], 2);
 const clubNotes = id => state.notes.club[id] || {};
 const savedNotesHtml = st => {
 const parts = [];
 if (st.notes === "tmay" && state.notes.tmay) parts.push(["Your Tell-me-about-yourself notes", state.notes.tmay]);
 if (st.story && state.notes.story[st.story]) parts.push(["Your story for this question", state.notes.story[st.story]]);
 if (st.club) for (const [f, label] of WHY.fields) if (clubNotes(st.club)[f]) parts.push([label, clubNotes(st.club)[f]]);
-return parts.length ? `<details class="rules"><summary>Your saved notes</summary>${parts.map(([h, t]) => `<p class="qmeta">${esc(h.toUpperCase())}</p><p class="explain pre">${esc(t)}</p>`).join("")}</details>` : "";
+return parts.length ? `<details class="rules"><summary>Saved notes</summary>${parts.map(([h, t]) => `<p class="qmeta">${esc(h.toUpperCase())}</p><p class="explain pre">${esc(t)}</p>`).join("")}</details>` : "";
 };
 const missBody = v => `<p>${esc(v.text)}</p>${tableHtml(v.table)}${v.kind === "mc"
 ? `<p class="answer">${esc(v.options[v.correct])}</p><p class="explain">${esc(v.explanation)}</p>`
@@ -5121,7 +5123,7 @@ const r = state.round, run = state.run;
 let mid = `<div class="hud-week"></div>`, sub = `best ${metres(state.best)}`;
 if (r && ["q", "recall", "fb", "say", "saycheck", "twin", "twinfb"].includes(screen)) {
 const s = r.daily || r.review ? null : SEC[r.sec];
-const title = r.review ? `<b>MY MISSES</b><span>practice</span>` : r.daily ? `<b>DAILY DIVE</b><span>${dailyStreak() ? `${dailyStreak()}-day streak, ` : ""}${r.daily}</span>` : `<b>${esc(s.short)} · L${r.lvl + 1}</b><span>${esc(s.levelNames[r.lvl])}</span>`;
+const title = r.review ? `<b>MY MISSES</b>` : r.daily ? `<b>DAILY DIVE</b><span>${dailyStreak() ? `${dailyStreak()}-day streak, ` : ""}${r.daily}</span>` : `<b>${esc(s.short)} · L${r.lvl + 1}</b><span>${esc(s.levelNames[r.lvl])}</span>`;
 mid = `<div class="hud-week">${title}</div><div class="hud-q"><b>Q ${Math.min(r.i + 1, r.items.length)}/${r.items.length}</b><span>${r.answers.filter(a => a.grade === "correct").length} right${state.combo >= 2 ? ` <i class="combo">×${state.combo}</i>` : ""}</span></div>`;
 sub = "depth";
 } else if (state.tread?.run && screen.startsWith("tread")) {
@@ -5133,7 +5135,7 @@ mid = `<div class="hud-week"><b>${esc(run.short)}</b><span>${esc(run.title)}</sp
 sub = "depth";
 }
 document.body.classList.toggle("tread-on", treadOn());
-hud.innerHTML = `<div class="hud-tools">${homeBtn()}${muteIcon()}${clubBtn()}${treadTag()}</div>${mid}<div class="hud-depth"><b>${metres(state.depth)}</b><span>${sub}</span></div>`;
+hud.innerHTML = `<div class="hud-tools">${homeBtn()}${muteIcon()}${clubBtn()}${treadBtn()}${treadTag()}</div>${mid}<div class="hud-depth"><b>${metres(state.depth)}</b><span>${sub}</span></div>`;
 }
 function show(html, cls = "") {
 stopTimer(); stopDictation();
@@ -5198,7 +5200,6 @@ return `<small class="lv">${t}</small>`;
 }
 return `<small class="lv">${s.levels.map((_, l) => { const x = levelLabel(s, l); return `<i class="${x.c}" title="${esc(x.title)}">${x.t}</i>`; }).join(" · ")}</small>`;
 }
-const treadToggle = () => `<button class="mode-toggle ${treadOn() ? "on" : ""}" data-go="tread-toggle" aria-pressed="${treadOn()}"><span class="nm-switch" aria-hidden="true"></span>${I.run}<span>Treadmill</span></button>`;
 function renderHome() {
 if (treadOn()) return renderTreadHome();
 screen = "home";
@@ -5208,7 +5209,7 @@ const fresh = cur?.fresh ? `<button class="quiet" data-go="fresh">Start over</bu
 : `<button class="${cur ? "quiet" : "primary"}" data-level="${nx.sec}:${nx.lvl}">Level ${nx.lvl + 1}: ${esc(SEC[nx.sec].title)}</button>`;
 const streak = dailyStreak(), done = state.daily?.last === today(), due = dueReviews(state).length;
 const daily = done
-? `<div class="daily done-today">${creatureSvg("sun", 4)}<span class="daily-title">DAILY DIVE</span><span class="daily-meta">done, ${streak}-day streak</span></div>`
+? `<div class="daily done-today">${creatureSvg("sun", 4)}<span class="daily-title">DAILY DIVE</span><span class="daily-meta">Done · ${streak} days</span></div>`
 : `<button class="daily" data-go="daily">${creatureSvg("sun", 4)}<span class="daily-title">DAILY DIVE</span><span class="daily-meta">${due ? `${Math.min(due, DAILY_SIZE)} to review` : streak ? `${streak}-day streak` : `${DAILY_SIZE} mixed`}</span></button>`;
 const rows = GROUPS.map(g => `<li class="wk-head">${esc(g.title.toUpperCase())}</li>` + SECTIONS.filter(s => s.group === g.id).map(s =>
 `<li><button class="week ${sectionMastered(state, s) ? "cleared" : ""}" data-sec="${s.id}"><span class="wk">${esc(s.short)}</span><span class="wt">${esc(s.title)}${levelLine(s)}</span><span class="ws">${sectionMastered(state, s) ? `<b class="star" title="Mastered">${I.star}</b>` : I.play}</span></button></li>`).join("")).join("");
@@ -5220,23 +5221,22 @@ return `<li class="${tiers.length ? "got" : ""}" title="${tiers.length ? esc(tre
 const skinPick = SKINS.map(k => {
 const open = skinUnlocked(state, k.id);
 return `<button class="skin ${state.skin === k.id ? "on" : ""} skin-${k.id}" data-skin="${k.id}" ${open ? "" : "disabled"} aria-pressed="${state.skin === k.id}">
-<img src="${SKIN_SRC[k.id === "glow" ? "red" : k.id]}" alt="" width="48" height="48"><b>${open ? esc(k.name) : "???"}</b><span>${open ? (state.skin === k.id ? "wearing" : "wear") : `reach ${metres(k.m)}`}</span></button>`;
+<img src="${SKIN_SRC[k.id === "glow" ? "red" : k.id]}" alt="" width="48" height="48"><b>${open ? esc(k.name) : "???"}</b><span>${open ? (state.skin === k.id ? "wearing" : "wear") : metres(k.m)}</span></button>`;
 }).join("");
 const nMiss = missedIds(state).length;
 const misses = nMiss ? `<button class="quiet" data-go="misses">My misses (${nMiss})</button>` : "";
 if (state.clubMode) return show(`<h1 class="logo">KRILL<span>COMM</span></h1>
-<p class="tag">Mock interviews</p>${resume}
+${resume}
 <ul class="weeks"><li class="wk-head">PICK A CLUB</li>${clubRows()}</ul>`);
 show(`<h1 class="logo">KRILL<span>COMM</span></h1>
 <p class="tag">Finance &amp; Consulting Technicals<br>for Queen's Commerce students</p>
-${treadToggle()}
-    ${resume}${fresh}${daily}
+${resume}${fresh}${daily}
     ${misses}<ul class="weeks">${rows}</ul>
 <p class="qmeta">TREASURE ${got}/${TREASURE_SECS.length * 3}</p>
 <ul class="treasure">${treasures}</ul>
-<p class="qmeta">KRILL COSTUMES</p>
+<p class="qmeta">COSTUMES</p>
 <div class="skins">${skinPick}</div>
-<p class="qmeta">ZONES REACHED ${ZONES.filter(z => state.best >= z.m).length}/${ZONES.length}</p>
+<p class="qmeta">ZONES ${ZONES.filter(z => state.best >= z.m).length}/${ZONES.length}</p>
 <ul class="zones">${ZONES.map(z => state.best >= z.m ? `<li class="reached"><b>${esc(z.name)}</b><span>${metres(z.m)}</span></li>` : `<li><b>???</b><span>${metres(z.m)}</span></li>`).join("")}</ul>
 <button class="text-button" data-go="reset">Reset progress</button>`);
 }
@@ -5244,9 +5244,9 @@ function renderTreadHome() {
 screen = "home";
 const run = state.tread.run;
 const rows = TREAD_SECS.map(id => { const s = SEC[id], n = LEARN[id].length, k = state.treadPos?.[id] || 0;
-return `<li><button class="week" data-tread="${id}"><span class="wt">${esc(s.title)}<small class="lv">card ${k + 1} of ${n}</small></span></button></li>`; }).join("");
-show(`<h1 class="logo">KRILL<span>COMM</span></h1>${treadToggle()}
-    ${run ? `<button class="primary tread-big" data-go="tread-resume">Return to ${esc(SEC[run.sec].title)}</button>` : ""}
+return `<li><button class="week" data-tread="${id}"><span class="wt">${esc(s.title)}<small class="lv">${k + 1}/${n}</small></span></button></li>`; }).join("");
+show(`<h1 class="logo">KRILL<span>COMM</span></h1>
+${run ? `<button class="primary tread-big" data-go="tread-resume">Return to ${esc(SEC[run.sec].title)}</button>` : ""}
 <ul class="weeks tread-list">${rows}</ul>`, "tread");
 }
 function openTread(id) {
@@ -5310,27 +5310,27 @@ const open = levelUnlocked(state, s, l), raw = levelScore(state, s, l), sc = s.k
 const head = `<div class="lvl-head"><span class="wk">LEVEL ${l + 1}</span><span class="wt">${esc(s.levelNames[l])}</span><span class="ws">${open ? (sc == null ? "new" : `${s.kind === "set" ? "passed" : "best"} ${sc}/${total}${sc >= PASS ? ` ${I.check}` : ""}`) : "locked"}</span>${has ? treasureSvg(s.treasure.sprite, l, 3) : ""}</div>`;
 let body;
 if (!open) {
-body = `<p class="explain">Get ${PASS}/${s.kind === "set" ? s.levels[l - 1].items.length : 10} on L${l} to unlock</p>`;
+body = `<p class="explain" aria-label="Get ${PASS} on Level ${l} to unlock">${PASS}/${s.kind === "set" ? s.levels[l - 1].items.length : 10} on L${l}</p>`;
 }
 else if (s.kind === "set") {
 const done = state.sets[levelKey(id, l)] || {};
 body = `<ul class="weeks">${lv.items.map((it, i) => `<li><button class="week ${done[i] ? "cleared" : ""}" data-set="${id}:${l}:${i}"><span class="wk">${id === "cases" ? esc(it.type.split(" ")[0].toUpperCase()) : `#${i + 1}`}</span><span class="wt">${esc(id === "cases" ? it.title : it.q)}</span><span class="ws">${done[i] ? I.check : I.play}</span></button></li>`).join("")}</ul>`;
-} else body = `<button class="primary" data-level="${id}:${l}">${sc == null ? "Play" : "Replay"} level ${l + 1}</button>`;
+} else body = `<button class="primary" data-level="${id}:${l}" aria-label="${sc == null ? "Play" : "Replay"} level ${l + 1}">${sc == null ? "Play" : "Replay"}</button>`;
 return `<div class="lvl ${open ? "" : "locked"}">${head}${body}</div>`;
 }).join("");
 const facts = id === "sizing" ? `<details class="rules facts" open><summary>Know your numbers</summary>${FACTS.map(f => `<p><b>${esc(f.label)}: ${esc(f.show)}</b><br><span class="explain">${esc(f.note)}. ${esc(f.src)}.</span></p>`).join("")}</details>` : "";
 show(`<p class="qmeta">${esc(GROUPS.find(g => g.id === s.group).title.toUpperCase())}</p>
 <h2 class="big">${esc(s.title)}</h2><p>${esc(s.blurb)}</p><p class="explain">Source: ${esc(s.src)}</p>
 ${learnBlock(id)}${facts}${levels}${sectionMastered(state, s) ? `<p class="done">SECTION MASTERED</p>` : ""}
-<button class="quiet" data-go="home">All sections</button>`);
+<button class="quiet" data-go="home" aria-label="All sections">Home</button>`);
 }
 const learned = id => state.learn[id] || (state.learn[id] = { seen: false, cards: {} });
 const learnNext = id => { const k = LEARN[id].findIndex(c => !learned(id).cards[c.id]); return k < 0 ? 0 : k; };
 function learnBlock(id) {
 if (!LEARN[id]) return "";
 const cards = LEARN[id], L = learned(id), done = cards.filter(c => L.cards[c.id]).length, k = learnNext(id);
-const btn = done === cards.length ? `<button class="quiet" data-learn="${id}:0">Review concepts</button>`
-: `<button class="primary" data-learn="${id}:${k}">${done ? "Continue" : "Start learning"}</button>`;
+const btn = done === cards.length ? `<button class="quiet" data-learn="${id}:0">Concepts</button>`
+: `<button class="primary" data-learn="${id}:${k}">${done ? "Continue" : "Learn"}</button>`;
 return `<div class="lvl learn"><div class="lvl-head"><span class="wk">LEARN</span><span class="wt">${cards.length} concepts</span><span class="ws">${done}/${cards.length}${done === cards.length ? ` ${I.check}` : ""}</span></div>${btn}
 <details class="rules"><summary>All concepts</summary><ul class="weeks">${cards.map((c, i) => { const r = L.cards[c.id];
 return `<li><button class="week ${r?.full ? "cleared" : ""}" data-learn="${id}:${i}"><span class="wk">#${i + 1}</span><span class="wt">${esc(c.title)}</span><span class="ws">${r ? (r.full ? I.check : `${r.hit}/${r.total}`) : I.play}</span></button></li>`; }).join("")}</ul></details></div>`;
@@ -5342,10 +5342,10 @@ beginLevel(id, l);
 function renderLearnIntro(id) {
 screen = "learn";
 const s = SEC[id], cards = LEARN[id], k = learnNext(id);
-show(`<p class="qmeta">${esc(s.short)} · BEFORE LEVEL 1</p><h2 class="big">Learn first</h2>
+show(`<p class="qmeta">${esc(s.short)}</p><h2 class="big">LEARN</h2>
 <ol class="learn-list">${cards.map(c => `<li>${esc(c.title)}${learned(id).cards[c.id] ? ` ${I.check}` : ""}</li>`).join("")}</ol>
-<button class="primary" data-learn="${id}:${k}">${k ? "Continue" : "Start learning"}</button>
-<button class="quiet" data-go="learn-skip:${id}">Skip to Level 1</button>`);
+<button class="primary" data-learn="${id}:${k}">${k ? "Continue" : "Learn"}</button>
+<button class="quiet" data-go="learn-skip:${id}" aria-label="Skip to Level 1">Skip</button>`);
 }
 const vizNum = (v, unit) => `${v < 0 ? "−" : ""}${unit}${Math.abs(v).toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
 function vizHtml(d) {
@@ -5372,17 +5372,17 @@ function renderLearn(id, k) {
 screen = "learn";
 const cards = LEARN[id], c = cards[k];
 learnCtx = { id, k };
-show(`<p class="qmeta">LEARN · ${esc(SEC[id].short)} · ${k + 1} OF ${cards.length}</p><h2 class="big">${esc(c.title)}</h2>
+show(`<p class="qmeta">${esc(SEC[id].short)} ${k + 1}/${cards.length}</p><h2 class="big">${esc(c.title)}</h2>
 <ul class="learn-sum">${c.sum.map(t => `<li>${esc(t)}</li>`).join("")}</ul>${vizHtml(c.viz)}${exampleHtml(c)}
-<button class="primary" data-go="learn-check">Check yourself</button>
-${k ? `<button class="quiet" data-learn="${id}:${k - 1}">Previous concept</button>` : ""}<button class="quiet" data-sec="${id}">Section page</button>`);
+<button class="primary" data-go="learn-check">Checklist</button>
+${k ? `<button class="quiet" data-learn="${id}:${k - 1}" aria-label="Previous concept">Back</button>` : ""}<button class="quiet" data-sec="${id}" aria-label="Section page">Back</button>`);
 }
 function renderLearnCheck() {
 screen = "learncheck";
 const { id, k } = learnCtx, c = LEARN[id][k];
-show(`<p class="qmeta">CHECK YOURSELF · ${k + 1} OF ${LEARN[id].length}</p><h2 class="qtext">${esc(c.back.q)}</h2>
+show(`<p class="qmeta">${k + 1}/${LEARN[id].length}</p><h2 class="qtext">${esc(c.back.q)}</h2>
 ${checksHtml(c.back.k)}
-<button class="primary" data-go="learn-submit">Quick quiz</button><button class="quiet" data-learn="${id}:${k}">Back</button>`);
+<button class="primary" data-go="learn-submit">Quiz</button><button class="quiet" data-learn="${id}:${k}">Back</button>`);
 }
 function submitLearn() {
 if (screen !== "learncheck") return;
@@ -5395,7 +5395,7 @@ const learnMC = () => { const { id, k, q, perms } = learnCtx, m = LEARN[id][k].m
 function renderLearnMC() {
 screen = "learnmc";
 const { id, k, q } = learnCtx, { m, perm } = learnMC(), n = LEARN[id][k].mc.length;
-show(`<p class="qmeta">QUICK QUIZ · ${q + 1} OF ${n}</p><h2 class="qtext">${esc(m.q)}</h2>
+show(`<p class="qmeta">QUIZ ${q + 1}/${n}</p><h2 class="qtext">${esc(m.q)}</h2>
 <div class="options">${perm.map((j, i) => `<button class="option" data-lmc="${i}"><span class="letter">${LETTERS[i]}</span><span>${esc(m.o[j])}</span></button>`).join("")}</div>`);
 }
 function answerLearnMC(i) {
@@ -5404,7 +5404,7 @@ const { id, k, q } = learnCtx, { m, perm, correct } = learnMC(), ok = i === corr
 if (ok) learnCtx.right++;
 sfx(ok ? "blub" : "small");
 screen = "learnmcfb";
-show(`<p class="qmeta">QUICK QUIZ · ${q + 1} OF ${LEARN[id][k].mc.length}</p><h2 class="qtext">${esc(m.q)}</h2>
+show(`<p class="qmeta">QUIZ ${q + 1}/${LEARN[id][k].mc.length}</p><h2 class="qtext">${esc(m.q)}</h2>
 <div class="options answered">${perm.map((j, n) => `<div class="option ${n === correct ? "is-correct" : n === i ? "is-far" : ""}"><span class="letter">${LETTERS[n]}</span><span>${esc(m.o[j])}</span></div>`).join("")}</div>
 <div class="feedback ${ok ? "correct" : "far"}" role="status"><p class="verdict">${ok ? "Correct" : "Not quite"}</p><p class="explain">${esc(m.e)}</p></div>
 <button class="primary" data-go="learn-mc-next">${last ? "Finish" : "Next question"}</button>`);
@@ -5424,27 +5424,27 @@ if (last) L.seen = true;
 sfx(perfect ? "krillion" : "small");
 screen = "learndone";
 const missed = c.back.k.filter((_, j) => !ticks[j]);
-const nextBtn = last ? `<p class="done">All ${cards.length} concepts done.</p><button class="primary" data-level="${id}:0">Start Level 1</button>`
-: `<button class="${perfect ? "primary" : "quiet"}" data-learn="${id}:${k + 1}">Next: ${esc(cards[k + 1].title)}</button>`;
+const nextBtn = last ? `<p class="done">${cards.length}/${cards.length}</p><button class="primary" data-level="${id}:0">Level 1</button>`
+: `<button class="${perfect ? "primary" : "quiet"}" data-learn="${id}:${k + 1}">${esc(cards[k + 1].title)}</button>`;
 show(`<p class="qmeta">${esc(c.title.toUpperCase())}</p>
 <div class="learn-score"><div><b>${hit}/${ticks.length}</b><span>checklist</span></div><div><b>${right}/${quizN}</b><span>quiz</span></div></div>
-${missed.length ? `<p class="qmeta">GO OVER</p><ul class="learn-sum">${missed.map(m => `<li>${esc(m)}</li>`).join("")}</ul>` : ""}
-    ${perfect ? "" : `<button class="primary" data-learn="${id}:${k}">Read the card again</button>`}
-    ${nextBtn}<button class="quiet" data-sec="${id}">Section page</button>`);
+${missed.length ? `<p class="qmeta">MISSED</p><ul class="learn-sum">${missed.map(m => `<li>${esc(m)}</li>`).join("")}</ul>` : ""}
+    ${perfect ? "" : `<button class="primary" data-learn="${id}:${k}">Reread</button>`}
+    ${nextBtn}<button class="quiet" data-sec="${id}" aria-label="Section page">Back</button>`);
 }
 const dueText = d => { const t = today(); if (d <= t) return "due now"; const n = Math.round((Date.parse(d) - Date.parse(t)) / 864e5); return n === 1 ? "due tomorrow" : `due in ${n} days`; };
 function renderMisses() {
 screen = "misses";
 const views = missedIds(state).map(id => viewById(SECTIONS, id)).filter(Boolean);
-if (!views.length) return show(`<h2 class="big">My misses</h2><p>Nothing to look over.</p><button class="primary" data-go="home">Home</button>`);
+if (!views.length) return show(`<h2 class="big">My misses</h2><p>0</p><button class="primary" data-go="home">Home</button>`);
 const groups = SECTIONS.filter(s => views.some(v => v.sec.id === s.id)).map(s => {
 const vs = views.filter(v => v.sec.id === s.id);
 return `<details class="rules misses" open><summary>${esc(s.title)} · ${vs.length}</summary><ul class="missed">${vs.map(v => { const r = state.review[v.id];
 return `<li><p class="qmeta">LEVEL ${v.lvl + 1} · MISSED ${r.misses}× · ${dueText(r.due).toUpperCase()}</p>${missBody(v)}</li>`; }).join("")}</ul>
-<button class="quiet" data-review="${s.id}">Practise these</button></details>`;
+<button class="quiet" data-review="${s.id}" aria-label="Practise these">Practise</button></details>`;
 }).join("");
 show(`<h2 class="big">My misses</h2>
-<button class="primary" data-review="all">Practise most-missed</button>${groups}
+<button class="primary" data-review="all" aria-label="Practise my most-missed">Practise</button>${groups}
 <button class="quiet" data-go="home">Home</button>`);
 }
 function practiseMisses(which) {
@@ -5476,10 +5476,10 @@ const withUnit = ({ pre, post }, x) => `${x < 0 ? "−" : ""}${pre}${fmtNum(x)}$
 function renderRecall(v) {
 screen = "recall";
 const u = v.recall.unit;
-show(`${qHead(v)}<div class="model recall"><p class="zone-title">TYPE THE NUMBER FIRST</p>
+show(`${qHead(v)}<div class="model recall"><p class="zone-title">ANSWER</p>
 <label class="recall-row">${u.pre ? `<span>${esc(u.pre)}</span>` : ""}<input class="recall-in" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" data-recall aria-label="Your answer">${u.post ? `<span>${esc(u.post)}</span>` : ""}</label></div>
 ${v.timer ? timerHtml(v.timer) : ""}
-<button class="primary" data-go="recall-check">Check my number</button><button class="quiet" data-go="recall-skip">Show the options</button>`, v.boss ? "boss" : "");
+<button class="primary" data-go="recall-check" aria-label="Check my number">Check</button><button class="quiet" data-go="recall-skip" aria-label="Skip: show the options">Skip</button>`, v.boss ? "boss" : "");
 if (v.boss) { bossSound(); sea.spawn("squid"); }
 }
 function recallCheck(skip) {
@@ -5506,12 +5506,12 @@ function renderFeedback(res, whyShown = false) {
 screen = "fb"; lastRes = res;
 const { view: v, grade, delta, combo = 0, lostCombo = 0, bossBeaten = false } = res;
 const r = state.round, chosen = r.answers[r.i].choice;
-const comboNote = lostCombo >= 3 ? `<p class="explain">Combo ×${lostCombo} lost.</p>` : "";
+const comboNote = "";
 const why = v.why && !whyShown
-? `<div class="why-box"><p class="zone-title">EXPLAIN WHY</p><p class="explain">Why ${LETTERS[v.correct]}, and why not the others?</p>
-<textarea class="pad" rows="3" placeholder="Why is it right?"></textarea><button class="quiet" data-go="reveal-why">Reveal the explanation</button></div>`
+? `<div class="why-box"><p class="zone-title">WHY ${LETTERS[v.correct]}?</p>
+<textarea class="pad" rows="3" aria-label="Why is it right, and why not the others?"></textarea><button class="quiet" data-go="reveal-why">Explanation</button></div>`
 : `<p class="explain">${esc(v.explanation)}</p>`;
-const twin = grade !== "correct" && v.hasTwin && !r.twin ? `<button class="primary" data-go="twin">Try a similar question</button>` : "";
+const twin = grade !== "correct" && v.hasTwin && !r.twin ? `<button class="primary" data-go="twin">Similar question</button>` : "";
 const a = r.answers[r.i];
 show(`${qHead(v)}${answeredHtml(v, chosen, grade)}${banners(res)}
 <div class="feedback ${grade}" role="status"><p class="verdict">${verdict(grade, delta, combo, bossBeaten)}</p>${comboNote}
@@ -5540,8 +5540,8 @@ show(`${qHead(v)}${answeredHtml(v, state.round.twin.choice, grade)}${banners(res
 function renderSay(v, retry = false) {
 screen = "say"; sayCtx = { v, retry };
 show(`${qHead(v)}${retry ? `<p class="draw-tag">RETRY</p>` : ""}
-    ${timerHtml(v.secs, "Start answering")}${v.story ? storyBox(v.id) : ""}
-<button class="primary" data-go="say-reveal">Show the model answer</button>`, v.boss ? "boss" : "");
+    ${timerHtml(v.secs, "Start")}${v.story ? storyBox(v.id) : ""}
+<button class="primary" data-go="say-reveal">Model answer</button>`, v.boss ? "boss" : "");
 if (v.boss && !retry) { bossSound(); sea.spawn("squid"); }
 }
 function renderSayCheck() {
@@ -5564,10 +5564,10 @@ const { view: v, grade, delta, combo = 0, bossBeaten = false } = res;
 const missed = v.check.filter((_, k) => !ticks[k]);
 const follow = missed.length ? `<div class="why-box"><p class="zone-title">${v.follow ? "FOLLOW-UP" : "WHAT YOU MISSED"}</p>
 <ul class="missed">${missed.map(m => `<li>${esc(m)}</li>`).join("")}</ul>
-${v.follow ? `<p>The interviewer follows up: <b>${esc(v.follow.q)}</b></p><details class="rules"><summary>Answer it out loud, then show the answer</summary><p class="explain">${esc(v.follow.a)}</p></details>` : ""}
+${v.follow ? `<p>The interviewer follows up: <b>${esc(v.follow.q)}</b></p><details class="rules"><summary>Follow-up answer</summary><p class="explain">${esc(v.follow.a)}</p></details>` : ""}
 <button class="quiet" data-go="retry">Retry</button></div>` : "";
 show(`${qHead(v)}${banners(res)}<div class="feedback ${grade}" role="status"><p class="verdict">${res.retry ? (grade === "correct" ? "Every point this time." : `${ticks.filter(Boolean).length}/${ticks.length} points this time.`) : verdict(grade, delta, combo, bossBeaten)}</p>
-<p class="explain">You hit ${ticks.filter(Boolean).length} of ${ticks.length} points.</p></div>${follow}
+<p class="explain">${ticks.filter(Boolean).length}/${ticks.length}</p></div>${follow}
 <details class="rules"><summary>Model answer</summary><p class="explain">${esc(v.answer)}</p></details>${nextBtn()}`, v.boss ? "boss" : "");
 }
 function next() {
@@ -5581,29 +5581,29 @@ renderRoundEnd(s);
 }
 function renderRoundEnd(s) {
 screen = "end";
-const missed = s.missed.length ? `<p class="qmeta">WHAT YOU MISSED</p><ul class="missed">${s.missed.map(missedLi).join("")}</ul><button class="quiet" data-go="misses">All my misses</button>` : "";
+const missed = s.missed.length ? `<p class="qmeta">MISSED</p><ul class="missed">${s.missed.map(missedLi).join("")}</ul><button class="quiet" data-go="misses">All my misses</button>` : "";
 if (s.reviewRound) {
 const left = missedIds(state).length;
 show(`<h2 class="big">MY MISSES ${s.score}/${s.total}</h2>
-<p>${left} question${left === 1 ? "" : "s"} still on your list.</p>
+<p>${left} left</p>
 ${s.missed.length ? `<ul class="missed">${s.missed.map(missedLi).join("")}</ul>` : ""}
 <button class="primary" data-go="misses">My misses</button><button class="quiet" data-go="home">Home</button>`);
 return;
 }
 if (s.daily) {
 show(`<h2 class="big">DAILY DIVE ${s.score}/${s.total}</h2><p class="score">${s.streak}-day streak</p>
-${s.bestStreak > s.streak ? `<p>Best streak: ${s.bestStreak} days</p>` : ""}
+${s.bestStreak > s.streak ? `<p>Best ${s.bestStreak} days</p>` : ""}
       ${missed}<button class="primary" data-go="home">Home</button>`);
 return;
 }
 const sec = SEC[s.sec];
 const found = s.treasure ? `<div class="treasure-found">${treasureSvg(s.treasure.sprite, s.treasure.tier, 9)}<p class="zone-title">TREASURE FOUND</p><p>${esc(s.treasure.name)}</p></div>` : "";
-const unlock = s.unlocked != null ? `<button class="primary" data-level="${s.sec}:${s.unlocked}">Play Level ${s.unlocked + 1}</button>` : "";
-const msg = s.score === s.total ? "Perfect round." : s.score >= PASS ? "Passed." : "Not passed yet.";
+const unlock = s.unlocked != null ? `<button class="primary" data-level="${s.sec}:${s.unlocked}">Level ${s.unlocked + 1}</button>` : "";
+const msg = s.score >= PASS ? "Passed" : "Not passed";
 show(`<h2 class="big">${s.score}/${s.total}</h2><p class="score">Level ${s.lvl + 1}: ${esc(sec.title)}</p>${found}
-    ${s.mastered ? `<p class="done">SECTION MASTERED</p>` : ""}<p>${msg} Best on this level: ${s.best}/${s.total}.</p>
+    ${s.mastered ? `<p class="done">SECTION MASTERED</p>` : ""}<p>${msg} · Best ${s.best}/${s.total}</p>
 ${unlock}<button class="${unlock ? "quiet" : "primary"}" data-level="${s.sec}:${s.lvl}">Replay level ${s.lvl + 1}</button>
-${missed}<button class="quiet" data-sec="${s.sec}">Section page</button>`);
+${missed}<button class="quiet" data-sec="${s.sec}" aria-label="Section page">Back</button>`);
 }
 function startRun(run) { state.round = null; state.run = { k: 0, results: [], scratch: {}, reveal: false, over: 0, ...run }; sfx("begin"); renderStage(); }
 function startSet(id, l, i) {
@@ -5627,17 +5627,17 @@ const run = state.run; if (!run) return renderHome();
 if (run.reveal) return renderStageCheck();
 screen = "stage";
 const st = run.stages[run.k];
-const clar = st.clarify ? `<details class="rules"><summary>Reveal the interviewer's answers to clarifying questions</summary><ul class="missed">${st.clarify.map(([q, a]) => `<li><p>${esc(q)}</p><p class="explain">${esc(a)}</p></li>`).join("")}</ul></details>` : "";
+const clar = st.clarify ? `<details class="rules"><summary>Clarifying answers</summary><ul class="missed">${st.clarify.map(([q, a]) => `<li><p>${esc(q)}</p><p class="explain">${esc(a)}</p></li>`).join("")}</ul></details>` : "";
 const pad = st.scratch ? notesBox("SCRATCHPAD", "data-scratch", run.scratch[run.k], 5, "Type your numbers here") : "";
-show(`${stageTop(run, st)}<p class="explain">${esc(st.task)}</p>${st.secs ? timerHtml(st.secs) : ""}${clar}${pad}${savedNotesHtml(st)}
+show(`${stageTop(run, st)}${st.task ? `<p class="explain">${esc(st.task)}</p>` : ""}${st.secs ? timerHtml(st.secs) : ""}${clar}${pad}${savedNotesHtml(st)}
 <button class="primary" data-go="stage-reveal">Done</button>`);
 }
 function renderStageCheck() {
 screen = "stagecheck";
 const run = state.run, st = run.stages[run.k], last = run.k === run.stages.length - 1;
-const pad = run.scratch[run.k] ? `<details class="rules"><summary>Your scratchpad</summary><p class="explain pre">${esc(run.scratch[run.k])}</p></details>` : "";
+const pad = run.scratch[run.k] ? `<details class="rules"><summary>Scratchpad</summary><p class="explain pre">${esc(run.scratch[run.k])}</p></details>` : "";
 show(`${stageTop(run, st)}${run.over ? `<p class="draw-tag">${clock(run.over)} over time</p>` : ""}${pad}${checksHtml(st.check)}
-<div class="model"><p class="zone-title">SAMPLE ANSWER</p>${bulletsHtml(st.sample)}${st.tree ? `<p class="qmeta">SAMPLE SOLUTION</p>${treeHtml(st.tree)}` : ""}</div>
+<div class="model"><p class="zone-title">SAMPLE ANSWER</p>${bulletsHtml(st.sample)}${st.tree ? `<p class="qmeta">SOLUTION</p>${treeHtml(st.tree)}` : ""}</div>
 <button class="primary" data-go="stage-next">${last ? "Finish" : `Next stage`}</button>`);
 }
 function stageNext() {
@@ -5659,9 +5659,9 @@ const nextI = sec.levels[run.lvl].items.findIndex((_, i) => !state.sets[levelKey
 screen = "end";
 show(`<h2 class="big">${sc.passed ? "PASSED" : "NOT YET"}</h2><p class="score">${sc.hit}/${sc.total} points (${pct(sc.pct)})</p>
 <p>Level ${run.lvl + 1}: ${rec.done}/${rec.total} passed.</p>${rec.delta ? `<p class="done">Sank ${rec.delta} m.</p>` : ""}${found}${banners(rec)}
-      ${rec.unlocked != null ? `<p class="done">Level ${rec.unlocked + 1} is open.</p>` : ""}${runTable(run.results)}
-      ${nextI >= 0 ? `<button class="primary" data-set="${sec.id}:${run.lvl}:${nextI}">Next: ${esc(sec.id === "cases" ? sec.levels[run.lvl].items[nextI].title : `Sizing #${nextI + 1}`)}</button>` : ""}
-<button class="quiet" data-set="${sec.id}:${run.lvl}:${run.i}">Try this one again</button><button class="quiet" data-sec="${sec.id}">Section page</button>`);
+      ${rec.unlocked != null ? `<p class="done">Level ${rec.unlocked + 1} open</p>` : ""}${runTable(run.results)}
+      ${nextI >= 0 ? `<button class="primary" data-set="${sec.id}:${run.lvl}:${nextI}">${esc(sec.id === "cases" ? sec.levels[run.lvl].items[nextI].title : `Sizing #${nextI + 1}`)}</button>` : ""}
+<button class="quiet" data-set="${sec.id}:${run.lvl}:${run.i}">Retry</button><button class="quiet" data-sec="${sec.id}" aria-label="Section page">Back</button>`);
 return;
 }
 const sum = mockSummary(run.results);
@@ -5669,8 +5669,8 @@ state.mocks = [{ club: run.club, date: dayKey(), pct: sum.pct, needsWork: sum.ne
 sfx("krillion"); screen = "end";
 show(`<h2 class="big">${esc(run.title.toUpperCase())}</h2><p class="score">${sum.hit}/${sum.total} points (${pct(sum.pct)})</p>
 <p class="qmeta">BY AREA</p>${areaTable(sum.areas)}
-    ${sum.needsWork.length ? `<p class="qmeta">NEEDS WORK</p><ul class="missed">${sum.needsWork.map(a => `<li><p><b>${esc(a.area)}</b>: ${pct(a.pct)}${a.over > 15 ? `, ${clock(a.over)} over time` : ""}</p>${a.missed.length ? `<p class="explain">Missed: ${a.missed.map(esc).join("; ")}</p>` : ""}</li>`).join("")}</ul>` : `<p class="done">Every area at ${pct(RUN_PASS)} or better.</p>`}
-<button class="primary" data-mock="${run.club}">Run it again</button><button class="quiet" data-go="clubs">Pick another club</button>`);
+    ${sum.needsWork.length ? `<p class="qmeta">NEEDS WORK</p><ul class="missed">${sum.needsWork.map(a => `<li><p><b>${esc(a.area)}</b>: ${pct(a.pct)}${a.over > 15 ? `, ${clock(a.over)} over time` : ""}</p>${a.missed.length ? `<p class="explain">Missed: ${a.missed.map(esc).join("; ")}</p>` : ""}</li>`).join("")}</ul>` : `<p class="done">All areas ≥ ${pct(RUN_PASS)}</p>`}
+<button class="primary" data-mock="${run.club}">Again</button><button class="quiet" data-go="clubs">Clubs</button>`);
 }
 const runTable = results => `<table class="qtable mock-table"><tr><th>Stage</th><th>Points</th><th>Over</th></tr>${results.map(r => `<tr><td>${esc(r.label)}</td><td>${r.hit}/${r.total}</td><td>${r.over ? clock(r.over) : "–"}</td></tr>`).join("")}</table>`;
 const areaTable = areas => `<table class="qtable mock-table"><tr><th>Area</th><th>Points</th><th>Score</th><th>Over</th></tr>${areas.map(a => `<tr class="${a.pct < RUN_PASS ? "weak" : ""}"><td>${esc(a.area)}</td><td>${a.hit}/${a.total}</td><td>${pct(a.pct)}</td><td>${a.over ? clock(a.over) : "–"}</td></tr>`).join("")}</table>`;
@@ -5687,8 +5687,8 @@ function renderPracticeCheck() {
 const p = practice; screen = "practicecheck";
 p.over = overtime();
 show(`<p class="qmeta">${esc(p.meta)}</p><h2 class="qtext">${esc(p.q)}</h2>${p.over ? `<p class="draw-tag">${clock(p.over)} over time</p>` : ""}
-    ${checksHtml(p.check)}${p.sample ? `<div class="model"><p class="zone-title">WHAT A STRONG ANSWER HAS</p>${bulletsHtml(p.sample)}</div>` : ""}
-<button class="primary" data-go="practice-submit">Save result</button>`);
+    ${checksHtml(p.check)}${p.sample ? `<div class="model"><p class="zone-title">STRONG ANSWER</p>${bulletsHtml(p.sample)}</div>` : ""}
+<button class="primary" data-go="practice-submit">Save</button>`);
 }
 function submitPractice() {
 const p = practice, ticks = readTicks(), hit = ticks.filter(Boolean).length;
@@ -5698,9 +5698,9 @@ sfx(hit === ticks.length ? "krillion" : "small");
 screen = "practicedone";
 const missed = p.check.filter((_, k) => !ticks[k]);
 show(`<h2 class="big">${hit}/${ticks.length}</h2><p class="score">${esc(p.q)}</p>
-<p>${hit === ticks.length && !p.over ? "Every point, on time." : missed.length ? "Work on:" : `Every point, but ${clock(p.over)} over.`}</p>
+<p>${hit === ticks.length && !p.over ? `${hit}/${ticks.length} · on time` : missed.length ? "Missed:" : `${hit}/${ticks.length} · ${clock(p.over)} over`}</p>
 ${missed.length ? `<ul class="missed">${missed.map(m => `<li>${esc(m)}</li>`).join("")}</ul>` : ""}
-<p class="explain">Practised ${log[p.key].n} time${log[p.key].n > 1 ? "s" : ""}; best ${log[p.key].best}/${ticks.length}.</p>
+<p class="explain">×${log[p.key].n} · best ${log[p.key].best}/${ticks.length}</p>
 <button class="primary" data-go="practice-again">Practise again</button><button class="quiet" data-go="${p.back}">Back</button>`);
 }
 function renderTmay() {
@@ -5710,26 +5710,26 @@ show(`<p class="qmeta">FIT</p><h2 class="big">${esc(TMAY.title)}</h2><p>${esc(TM
 <dl class="outline">${TMAY.outline.map(([h, t]) => `<dt>${esc(h)}</dt><dd>${esc(t)}</dd>`).join("")}</dl>
 <ul class="missed explain">${TMAY.tips.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
 ${notesBox("MY BULLET NOTES (saved)", 'data-note="tmay"', state.notes.tmay, 6, "Present: …\nPast: …\nFuture: …\nEnding line: …")}
-    ${log ? `<p class="explain">Practised ${log.n} time${log.n > 1 ? "s" : ""}; last ${log.last}/${log.total}, best ${log.best}/${log.total}.</p>` : ""}
-<button class="primary" data-go="tmay-go">Practise</button><button class="quiet" data-go="home">All sections</button>`);
+    ${log ? `<p class="explain">×${log.n} · last ${log.last}/${log.total} · best ${log.best}/${log.total}</p>` : ""}
+<button class="primary" data-go="tmay-go">Practise</button><button class="quiet" data-go="home" aria-label="All sections">Home</button>`);
 }
 function practiseTmay() {
 startPractice({ key: "tmay", meta: "TELL ME ABOUT YOURSELF", q: TMAY.q, secs: TMAY.secs, check: TMAY.k, sample: TMAY.outline.map(([h, t]) => `${h}: ${t}`).join(" "), back: "tmay",
-notes: state.notes.tmay ? `<details class="rules"><summary>Your notes</summary><p class="explain pre">${esc(state.notes.tmay)}</p></details>` : "" });
+notes: state.notes.tmay ? `<details class="rules"><summary>Notes</summary><p class="explain pre">${esc(state.notes.tmay)}</p></details>` : "" });
 }
 function renderWhyClubs() {
 screen = "tool";
 show(`<p class="qmeta">FIT</p><h2 class="big">${esc(WHY.title)}</h2><p>${esc(WHY.blurb)}</p>
 <ul class="weeks">${CLUBS.map(c => { const n = WHY.fields.filter(([f]) => clubNotes(c.id)[f]).length;
 return `<li><button class="week" data-club="${c.id}"><span class="wk">${esc(c.name)}</span><span class="wt">${esc(c.kind)}</span><span class="ws">${n ? `${n}/${WHY.fields.length} notes` : I.play}</span></button></li>`; }).join("")}</ul>
-<button class="quiet" data-go="home">All sections</button>`);
+<button class="quiet" data-go="home" aria-label="All sections">Home</button>`);
 }
 function renderWhyClub(id) {
 screen = "tool";
 const c = CLUBS.find(x => x.id === id), notes = clubNotes(id);
 show(`<p class="qmeta">WHY THIS CLUB?</p><h2 class="big">${esc(c.name)}</h2>
-${WHY.questions.map(q => `<button class="quiet" data-whyq="${id}:${q.key}">Practise: ${esc(q.q(c))}</button>`).join("")}
-<p class="qmeta">COFFEE-CHAT NOTES</p>
+${WHY.questions.map(q => `<button class="quiet" data-whyq="${id}:${q.key}" aria-label="Practise: ${esc(q.q(c))}">${esc(q.q(c))}</button>`).join("")}
+<p class="qmeta">NOTES</p>
 ${WHY.fields.map(([f, label]) => notesBox(label, `data-club-field="${id}:${f}"`, notes[f], 3)).join("")}
 <button class="quiet" data-go="why">All clubs</button>`);
 }
@@ -5737,7 +5737,7 @@ function practiseWhy(id, key) {
 const c = CLUBS.find(x => x.id === id), q = WHY.questions.find(x => x.key === key);
 const saved = WHY.fields.filter(([f]) => clubNotes(id)[f]).map(([f, label]) => `<p class="qmeta">${esc(label.toUpperCase())}</p><p class="explain pre">${esc(clubNotes(id)[f])}</p>`).join("");
 startPractice({ key: `why-${id}-${key}`, meta: `WHY THIS CLUB · ${c.name.toUpperCase()}`, q: q.q(c), secs: WHY.secs, check: q.k, back: `club:${id}`,
-notes: saved ? `<details class="rules"><summary>Your notes for ${esc(c.name)}</summary>${saved}</details>` : `<p class="explain">No notes yet.</p>` });
+notes: saved ? `<details class="rules"><summary>Notes</summary>${saved}</details>` : "" });
 }
 function resume() {
 const r = state.round;
@@ -5760,7 +5760,7 @@ if (kind === "mock") return startMock(a);
 addEventListener("click", e => {
 const b = e.target.closest?.("button"); if (!b || b.disabled) return;
 const d = b.dataset;
-if (d.choice != null || d.tq != null || d.twin != null || d.lmc != null || d.level != null || d.skin || d.t || d.go === "daily" || d.hud === "mute" || d.hud === "club") return;
+if (d.choice != null || d.tq != null || d.twin != null || d.lmc != null || d.level != null || d.skin || d.t || d.go === "daily" || d.hud === "mute" || d.hud === "club" || d.hud === "tread") return;
 sfx("tap");
 }, true);
 card.addEventListener("click", e => {
@@ -5786,7 +5786,6 @@ if (d.tread) return openTread(d.tread);
 const go = d.go;
 if (go === "next") next();
 else if (go === "home") renderHome();
-else if (go === "tread-toggle") { state.tread = { ...(state.tread || {}), on: !treadOn() }; sfx("blub"); renderHome(); }
 else if (go === "tread-next") { treadNext(state, SECTIONS); renderTread(); }
 else if (go === "tread-resume") renderTread();
 else if (go === "resume") resume();
@@ -5816,7 +5815,7 @@ else if (go === "practice-submit") submitPractice();
 else if (go === "practice-again") renderPractice();
 else if (go === "reset") {
 if (d.armed) { state = clearState(store); sea.setDepth(0); renderHome(); }
-else { d.armed = "1"; b.textContent = "Tap again to erase all progress, notes and depth"; }
+else { d.armed = "1"; b.textContent = "Tap again: erase all"; }
 }
 });
 card.addEventListener("input", e => {
@@ -5835,6 +5834,7 @@ hud.addEventListener("click", e => {
 const b = e.target.closest("button[data-hud]"); if (!b) return;
 if (b.dataset.hud === "home") renderHome();
 else if (b.dataset.hud === "club") { state.clubMode = !state.clubMode; sfx("blub"); renderHome(); }
+else if (b.dataset.hud === "tread") { state.tread = { ...(state.tread || {}), on: !treadOn() }; sfx("blub"); renderHome(); }
 else { muted = !muted; sound.mute(muted); try { store?.setItem("kc-muted", muted ? "1" : "0"); } catch {   } if (!muted) sfx("blub"); setHud(); }
 });
 addEventListener("keydown", e => {

@@ -393,3 +393,4 @@ body.tread-on .hud-btn{min-width:52px;min-height:52px}
 .mic .ic{width:.9em;height:.9em}
 .mic.on{border-color:var(--pink);color:var(--pink)}
 .steps.sample li{color:var(--muted)}.steps.sample b{color:var(--foam);font-weight:600}
+.tread-btn .ic{width:.9em;height:.9em}
