@@ -1,0 +1,2045 @@
+{
+ "hunger-games/katniss-everdeen": {
+  "item": "Katniss Everdeen",
+  "from": "Jennifer Lawrence",
+  "file": "File:Jennifer Lawrence, Cannes Film Festival 2025.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Jennifer_Lawrence,_Cannes_Film_Festival_2025.jpg",
+  "artist": "Ciné Zooms 2",
+  "license": "CC BY 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/3.0"
+ },
+ "hunger-games/peeta-mellark": {
+  "item": "Peeta Mellark",
+  "from": "Josh Hutcherson",
+  "file": "File:Josh Hutcherson by Gage Skidmore 2.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Josh_Hutcherson_by_Gage_Skidmore_2.jpg",
+  "artist": "Gage Skidmore",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ "hunger-games/gale-hawthorne": {
+  "item": "Gale Hawthorne",
+  "from": "Liam Hemsworth",
+  "file": "File:Independence Day- Resurgence Japan Premiere- Liam Hemsworth & Jeff Goldblum (28453569402) (cropped).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Independence_Day-_Resurgence_Japan_Premiere-_Liam_Hemsworth_%26_Jeff_Goldblum_(28453569402)_(cropped).jpg",
+  "artist": "Dick Thomas Johnson from Tokyo, Japan",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+ },
+ "hunger-games/haymitch-abernathy": {
+  "item": "Haymitch Abernathy",
+  "from": "Woody Harrelson",
+  "file": "File:Woody Harrelson 191020-N-NU281-1028 (cropped).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Woody_Harrelson_191020-N-NU281-1028_(cropped).jpg",
+  "artist": "Mass Communication Specialist 2nd Class Justin R. Pacheco",
+  "license": "Public domain",
+  "licenseUrl": ""
+ },
+ "hunger-games/effie-trinket": {
+  "item": "Effie Trinket",
+  "from": "Elizabeth Banks",
+  "file": "File:Elizabeth Banks during interview in 2019.png",
+  "page": "https://commons.wikimedia.org/wiki/File:Elizabeth_Banks_during_interview_in_2019.png",
+  "artist": "Empire Movies",
+  "license": "CC BY 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/3.0"
+ },
+ "hunger-games/finnick-odair": {
+  "item": "Finnick Odair",
+  "from": "Sam Claflin",
+  "file": "File:Sam Claflin.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Sam_Claflin.jpg",
+  "artist": "Unknown authorUnknown author",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0"
+ },
+ "hunger-games/johanna-mason": {
+  "item": "Johanna Mason",
+  "from": "Jena Malone",
+  "file": "File:Jena Malone Berlin 2015.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Jena_Malone_Berlin_2015.jpg",
+  "artist": "Siebbi",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ "hunger-games/rue": {
+  "item": "Rue",
+  "from": "Amandla Stenberg",
+  "file": "File:Amandla Stenberg by Gage Skidmore.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Amandla_Stenberg_by_Gage_Skidmore.jpg",
+  "artist": "Gage Skidmore",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ "hunger-games/cato": {
+  "item": "Cato",
+  "from": "Alexander Ludwig",
+  "file": "File:Alexander ludwig (51307023797) (cropped).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Alexander_ludwig_(51307023797)_(cropped).jpg",
+  "artist": "Zach Catanzareti Photo",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+ },
+ "hunger-games/president-snow": {
+  "item": "President Snow",
+  "from": "Donald Sutherland",
+  "file": "File:Donald Sutherland (cropped).JPG",
+  "page": "https://commons.wikimedia.org/wiki/File:Donald_Sutherland_(cropped).JPG",
+  "artist": "Festival TV Monte-Carlo",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ "hunger-games/primrose-everdeen": {
+  "item": "Primrose Everdeen",
+  "from": "Willow Shields",
+  "file": "File:Willow Shields by Gage Skidmore.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Willow_Shields_by_Gage_Skidmore.jpg",
+  "artist": "Gage Skidmore",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ "hunger-games/cinna": {
+  "item": "Cinna",
+  "from": "Lenny Kravitz",
+  "file": "File:Untold 2024 - Lenny Kravitz 56.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Untold_2024_-_Lenny_Kravitz_56.jpg",
+  "artist": "Nuță Lucian",
+  "license": "CC BY-SA 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+ },
+ "hunger-games/caesar-flickerman": {
+  "item": "Caesar Flickerman",
+  "from": "Stanley Tucci",
+  "file": "File:ConclaveBFILFF101024 (9 of 44) (54062519935) (cropped).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:ConclaveBFILFF101024_(9_of_44)_(54062519935)_(cropped).jpg",
+  "artist": "Raph_PH",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+ },
+ "hunger-games/seneca-crane": {
+  "item": "Seneca Crane",
+  "from": "Wes Bentley",
+  "file": "File:Wes Bentley The Hunger Games premiere.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Wes_Bentley_The_Hunger_Games_premiere.jpg",
+  "artist": "Natasha Baucas",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+ },
+ "hunger-games/plutarch-heavensbee": {
+  "item": "Plutarch Heavensbee",
+  "from": "Philip Seymour Hoffman",
+  "file": "File:Philip Seymour Hoffman 2011.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Philip_Seymour_Hoffman_2011.jpg",
+  "artist": "Georges Biard",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ "hunger-games/beetee-latier": {
+  "item": "Beetee Latier",
+  "from": "Jeffrey Wright",
+  "file": "File:Jeffrey Wright-7706 (cropped).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Jeffrey_Wright-7706_(cropped).jpg",
+  "artist": "Harald Krichel",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "hunger-games/alma-coin": {
+  "item": "Alma Coin",
+  "from": "Julianne Moore",
+  "file": "File:Julianne Moore at the 2026 Cannes Film Festival-65472 (cropped 2).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Julianne_Moore_at_the_2026_Cannes_Film_Festival-65472_(cropped_2).jpg",
+  "artist": "Harald Krichel",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "hunger-games/clove": {
+  "item": "Clove",
+  "from": "Isabelle Fuhrman",
+  "file": "File:Isabelle Fuhrman at 81st Venice Film Festival 2.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Isabelle_Fuhrman_at_81st_Venice_Film_Festival_2.jpg",
+  "artist": "Ariela Ortiz-Barrantes",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "hunger-games/glimmer": {
+  "item": "Glimmer",
+  "from": "Leven Rambin",
+  "file": "File:Leven Rambin October 2014.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Leven_Rambin_October_2014.jpg",
+  "artist": "DoD News Features",
+  "license": "Public domain",
+  "licenseUrl": ""
+ },
+ "hunger-games/foxface": {
+  "item": "Foxface",
+  "from": "Jacqueline Emerson",
+  "file": "File:Jacqueline-emerson-at-the-hunger-games-mockingjay-part-2-premiere-in-los-angeles-14-620x816.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Jacqueline-emerson-at-the-hunger-games-mockingjay-part-2-premiere-in-los-angeles-14-620x816.jpg",
+  "artist": "Lemonsandlimes92",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "hunger-games/mags": {
+  "item": "Mags",
+  "from": "Lynn Cohen",
+  "file": "File:Lynn Cohen.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Lynn_Cohen.jpg",
+  "artist": "Studio Sarah Lou from USA",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+ },
+ "hunger-games/lucy-gray-baird": {
+  "item": "Lucy Gray Baird",
+  "from": "Rachel Zegler",
+  "file": "File:RachelZegler-byPhilipRomano4crop.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:RachelZegler-byPhilipRomano4crop.jpg",
+  "artist": "PhilipRomanoPhoto",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "hunger-games/coriolanus-snow": {
+  "item": "Coriolanus Snow",
+  "from": "Tom Blyth",
+  "file": "File:TomBlyth-byPhilipRomano.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:TomBlyth-byPhilipRomano.jpg",
+  "artist": "PhilipRomano",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "harry-potter/harry-potter": {
+  "item": "Harry Potter",
+  "from": "Daniel Radcliffe",
+  "file": "File:DanielRadcliffe-byPhilipRomano.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:DanielRadcliffe-byPhilipRomano.jpg",
+  "artist": "PhilipRomano",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "harry-potter/hermione-granger": {
+  "item": "Hermione Granger",
+  "from": "Emma Watson",
+  "file": "File:Emma Watson 2013.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Emma_Watson_2013.jpg",
+  "artist": "Georges Biard",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ "harry-potter/ron-weasley": {
+  "item": "Ron Weasley",
+  "from": "Rupert Grint",
+  "file": "File:Rupert Grint at Berlin Film Festival 2026, (P1230675) (cropped2).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Rupert_Grint_at_Berlin_Film_Festival_2026,_(P1230675)_(cropped2).jpg",
+  "artist": "User:Celestinesucess",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/deed.en"
+ },
+ "harry-potter/albus-dumbledore": {
+  "item": "Albus Dumbledore",
+  "from": "Michael Gambon",
+  "file": "File:Michael Gambon cropped.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Michael_Gambon_cropped.jpg",
+  "artist": "IamIrishwikiuser",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ "harry-potter/severus-snape": {
+  "item": "Severus Snape",
+  "from": "Alan Rickman",
+  "file": "File:Alan Rickman after Seminar (3).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Alan_Rickman_after_Seminar_(3).jpg",
+  "artist": "Marie-Lan Nguyen",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+ },
+ "harry-potter/draco-malfoy": {
+  "item": "Draco Malfoy",
+  "from": "Tom Felton",
+  "file": "File:Tom Felton at the 2025 Toronto International Film Festival (cropped).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Tom_Felton_at_the_2025_Toronto_International_Film_Festival_(cropped).jpg",
+  "artist": "Desmond Herzfelder",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0"
+ },
+ "harry-potter/luna-lovegood": {
+  "item": "Luna Lovegood",
+  "from": "Evanna Lynch",
+  "file": "File:Evanna Lynch at Comic Con Connections 26 04.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Evanna_Lynch_at_Comic_Con_Connections_26_04.jpg",
+  "artist": "JaceMerlyn",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "harry-potter/sirius-black": {
+  "item": "Sirius Black",
+  "from": "Gary Oldman",
+  "file": "File:Gary Oldman (13925515511) (cropped).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Gary_Oldman_(13925515511)_(cropped).jpg",
+  "artist": "Gage Skidmore from Peoria, AZ, United States of America",
+  "license": "CC BY-SA 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+ },
+ "harry-potter/rubeus-hagrid": {
+  "item": "Rubeus Hagrid",
+  "from": "Robbie Coltrane",
+  "file": "File:Robbiecoltrane (cropped).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Robbiecoltrane_(cropped).jpg",
+  "artist": "clogdancer",
+  "license": "CC BY-SA 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+ },
+ "harry-potter/lord-voldemort": {
+  "item": "Lord Voldemort",
+  "from": "Ralph Fiennes",
+  "file": "File:ConclaveBFILFF101024 (16 of 44) (54062064271) (cropped).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:ConclaveBFILFF101024_(16_of_44)_(54062064271)_(cropped).jpg",
+  "artist": "Raph_PH",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+ },
+ "harry-potter/minerva-mcgonagall": {
+  "item": "Minerva McGonagall",
+  "from": "Maggie Smith",
+  "file": "File:Maggie Smith - Vintage (trim).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Maggie_Smith_-_Vintage_(trim).jpg",
+  "artist": "N/A studio",
+  "license": "Public domain",
+  "licenseUrl": ""
+ },
+ "harry-potter/ginny-weasley": {
+  "item": "Ginny Weasley",
+  "from": "Bonnie Wright",
+  "file": "File:Bonnie Wright by Gage Skidmore.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Bonnie_Wright_by_Gage_Skidmore.jpg",
+  "artist": "Gage Skidmore",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ "harry-potter/neville-longbottom": {
+  "item": "Neville Longbottom",
+  "from": "Matthew Lewis (actor)",
+  "file": "File:Matthew Lewis Photo Op GalaxyCon Richmond 2020.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Matthew_Lewis_Photo_Op_GalaxyCon_Richmond_2020.jpg",
+  "artist": "Super Festivals",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+ },
+ "harry-potter/molly-weasley": {
+  "item": "Molly Weasley",
+  "from": "Julie Walters",
+  "file": "File:Julie Walters 2014 (cropped).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Julie_Walters_2014_(cropped).jpg",
+  "artist": "Christopher William Adach from Mexico",
+  "license": "CC BY-SA 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+ },
+ "harry-potter/arthur-weasley": {
+  "item": "Arthur Weasley",
+  "from": "Mark Williams (actor)",
+  "file": "File:Stuttgart 2021 -Comic Con Germany- by-RaBoe 168 (cropped).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Stuttgart_2021_-Comic_Con_Germany-_by-RaBoe_168_(cropped).jpg",
+  "artist": "Raboe001",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ "harry-potter/bill-weasley": {
+  "item": "Bill Weasley",
+  "from": "Domhnall Gleeson",
+  "file": "File:Domhnall Gleeson - Walk of Fame.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Domhnall_Gleeson_-_Walk_of_Fame.jpg",
+  "artist": "Kevin Paul",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0"
+ },
+ "harry-potter/fleur-delacour": {
+  "item": "Fleur Delacour",
+  "from": "Clémence Poésy",
+  "file": "File:Clemence Poesy Paris Fashion Week Autumn Winter 2019.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Clemence_Poesy_Paris_Fashion_Week_Autumn_Winter_2019.jpg",
+  "artist": "Myles Kalus Anak Jihem",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "harry-potter/bellatrix-lestrange": {
+  "item": "Bellatrix Lestrange",
+  "from": "Helena Bonham Carter",
+  "file": "File:MerchantIvoryCurzMayfair201124 (16 of 28) (54154554145) (cropped).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:MerchantIvoryCurzMayfair201124_(16_of_28)_(54154554145)_(cropped).jpg",
+  "artist": "Raph_PH",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+ },
+ "harry-potter/lucius-malfoy": {
+  "item": "Lucius Malfoy",
+  "from": "Jason Isaacs",
+  "file": "File:Jason Isaacs-45 (cropped).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Jason_Isaacs-45_(cropped).jpg",
+  "artist": "Harald Krichel",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "harry-potter/narcissa-malfoy": {
+  "item": "Narcissa Malfoy",
+  "from": "Helen McCrory",
+  "file": "File:Helen McCrory 2017 (Extract).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Helen_McCrory_2017_(Extract).jpg",
+  "artist": "INCA Productions",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ "harry-potter/remus-lupin": {
+  "item": "Remus Lupin",
+  "from": "David Thewlis",
+  "file": "File:David Thewlis at Avatar fire and ash premiere London 2025.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:David_Thewlis_at_Avatar_fire_and_ash_premiere_London_2025.jpg",
+  "artist": "Amy Martin Photography",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "harry-potter/nymphadora-tonks": {
+  "item": "Nymphadora Tonks",
+  "from": "Natalia Tena",
+  "file": "File:Natalia Tena (29613976213).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Natalia_Tena_(29613976213).jpg",
+  "artist": "Super Festivals from Ft. Lauderdale, USA",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+ },
+ "harry-potter/mad-eye-moody": {
+  "item": "Mad-Eye Moody",
+  "from": "Brendan Gleeson",
+  "file": "File:BansheesBFI131022 (11 of 22) (52448245670) (Brendan Gleeson).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:BansheesBFI131022_(11_of_22)_(52448245670)_(Brendan_Gleeson).jpg",
+  "artist": "Raph_PH",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+ },
+ "harry-potter/dolores-umbridge": {
+  "item": "Dolores Umbridge",
+  "from": "Imelda Staunton",
+  "file": "File:Imelda Staunton, October 2019.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Imelda_Staunton,_October_2019.jpg",
+  "artist": "Lega Nerd",
+  "license": "CC BY 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/3.0"
+ },
+ "harry-potter/gilderoy-lockhart": {
+  "item": "Gilderoy Lockhart",
+  "from": "Kenneth Branagh",
+  "file": "File:Kenneth Branagh portrait at TIFF 2026.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Kenneth_Branagh_portrait_at_TIFF_2026.jpg",
+  "artist": "K6ka",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "harry-potter/sybill-trelawney": {
+  "item": "Sybill Trelawney",
+  "from": "Emma Thompson",
+  "file": "File:Emma Thompson at the 78th Locarno Film Festival photocall 01 (cropped).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Emma_Thompson_at_the_78th_Locarno_Film_Festival_photocall_01_(cropped).jpg",
+  "artist": "Kalai Ramu",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "harry-potter/horace-slughorn": {
+  "item": "Horace Slughorn",
+  "from": "Jim Broadbent",
+  "file": "File:Jim Broadbent 2012.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Jim_Broadbent_2012.jpg",
+  "artist": "Scottish Documentary Institute",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+ },
+ "harry-potter/filius-flitwick": {
+  "item": "Filius Flitwick",
+  "from": "Warwick Davis",
+  "file": "File:Warwick Davis Photo Op Nightmare Weekend Richmond 2023 (cropped).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Warwick_Davis_Photo_Op_Nightmare_Weekend_Richmond_2023_(cropped).jpg",
+  "artist": "Super Festivals from Ft. Lauderdale, USA",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+ },
+ "harry-potter/pomona-sprout": {
+  "item": "Pomona Sprout",
+  "from": "Miriam Margolyes",
+  "file": "File:Miriam Margolyes 2008.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Miriam_Margolyes_2008.jpg",
+  "artist": "CelebHeights.com",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "harry-potter/peter-pettigrew": {
+  "item": "Peter Pettigrew",
+  "from": "Timothy Spall",
+  "file": "File:Timothy Spall World Premiere The Party Berlinale 2017 02.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Timothy_Spall_World_Premiere_The_Party_Berlinale_2017_02.jpg",
+  "artist": "Maximilian Bühn",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "harry-potter/cedric-diggory": {
+  "item": "Cedric Diggory",
+  "from": "Robert Pattinson",
+  "file": "File:Robert Pattinson Venice Film Festival (3x4 cropped).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Robert_Pattinson_Venice_Film_Festival_(3x4_cropped).jpg",
+  "artist": "Colleen Sturtevant",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "harry-potter/cho-chang": {
+  "item": "Cho Chang",
+  "from": "Katie Leung",
+  "file": "File:Katie Leung 2020.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Katie_Leung_2020.jpg",
+  "artist": "German Comic Con",
+  "license": "CC BY 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/3.0"
+ },
+ "harry-potter/viktor-krum": {
+  "item": "Viktor Krum",
+  "from": "Stanislav Yanevski",
+  "file": "File:Stanislav Ianevski (1).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Stanislav_Ianevski_(1).jpg",
+  "artist": "Eva Rinaldi",
+  "license": "CC BY-SA 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+ },
+ "harry-potter/argus-filch": {
+  "item": "Argus Filch",
+  "from": "David Bradley (English actor)",
+  "file": "File:David Bradley (54514383222).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:David_Bradley_(54514383222).jpg",
+  "artist": "Miguel Discart & Kiri Karma",
+  "license": "CC BY-SA 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+ },
+ "harry-potter/vernon-dursley": {
+  "item": "Vernon Dursley",
+  "from": "Richard Griffiths",
+  "file": "File:Vernon Dursley in Harry Potter and the Order of the Phoenix (cropped).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Vernon_Dursley_in_Harry_Potter_and_the_Order_of_the_Phoenix_(cropped).jpg",
+  "artist": "Harry Potter",
+  "license": "CC BY 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/3.0"
+ },
+ "harry-potter/petunia-dursley": {
+  "item": "Petunia Dursley",
+  "from": "Fiona Shaw",
+  "file": "File:Fiona Shaw at Berlinale 2025-1.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fiona_Shaw_at_Berlinale_2025-1.jpg",
+  "artist": "Elena Ternovaja",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ "harry-potter/dudley-dursley": {
+  "item": "Dudley Dursley",
+  "from": "Harry Melling (actor)",
+  "file": "File:Harry Melling at 2025 Telluride Film Festival (cropped).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Harry_Melling_at_2025_Telluride_Film_Festival_(cropped).jpg",
+  "artist": "John Sears",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "harry-potter/quirinus-quirrell": {
+  "item": "Quirinus Quirrell",
+  "from": "Ian Hart",
+  "file": "File:Ian Hart 2016.png",
+  "page": "https://commons.wikimedia.org/wiki/File:Ian_Hart_2016.png",
+  "artist": "Mike Ash",
+  "license": "CC BY 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/3.0"
+ },
+ "harry-potter/barty-crouch-jr": {
+  "item": "Barty Crouch Jr.",
+  "from": "David Tennant",
+  "file": "File:David Tennant - Los Angeles Comic Con 2025.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:David_Tennant_-_Los_Angeles_Comic_Con_2025.jpg",
+  "artist": "Kevin Paul",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0"
+ },
+ "harry-potter/rufus-scrimgeour": {
+  "item": "Rufus Scrimgeour",
+  "from": "Bill Nighy",
+  "file": "File:Bill Nighy-3007.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Bill_Nighy-3007.jpg",
+  "artist": "Harald Krichel",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ "harry-potter/rita-skeeter": {
+  "item": "Rita Skeeter",
+  "from": "Miranda Richardson",
+  "file": "File:Miranda Richardson at Comic Con Connections 26 01.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Miranda_Richardson_at_Comic_Con_Connections_26_01.jpg",
+  "artist": "JaceMerlyn",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "harry-potter/moaning-myrtle": {
+  "item": "Moaning Myrtle",
+  "from": "Shirley Henderson",
+  "file": "File:Shirley Henderson 2.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Shirley_Henderson_2.jpg",
+  "artist": "nicolas genin",
+  "license": "CC BY-SA 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+ },
+ "harry-potter/nearly-headless-nick": {
+  "item": "Nearly Headless Nick",
+  "from": "John Cleese",
+  "file": "File:John Cleese (55268018069).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:John_Cleese_(55268018069).jpg",
+  "artist": "Miguel Discart & Kiri Karma",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "harry-potter/garrick-ollivander": {
+  "item": "Garrick Ollivander",
+  "from": "John Hurt",
+  "file": "File:John Hurt at the 2009 Tribeca Film Festival.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:John_Hurt_at_the_2009_Tribeca_Film_Festival.jpg",
+  "artist": "David Shankbone",
+  "license": "CC BY 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/3.0"
+ },
+ "harry-potter/seamus-finnigan": {
+  "item": "Seamus Finnigan",
+  "from": "Devon Murray",
+  "file": "File:Devon Murray (29291204681).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Devon_Murray_(29291204681).jpg",
+  "artist": "Super Festivals from Ft. Lauderdale, USA",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+ },
+ "harry-potter/dean-thomas": {
+  "item": "Dean Thomas",
+  "from": "Alfred Enoch",
+  "file": "File:RoomNextDoorBFILFFRFH191024 (123 of 159) (54081391725) (cropped).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:RoomNextDoorBFILFFRFH191024_(123_of_159)_(54081391725)_(cropped).jpg",
+  "artist": "Raph_PH",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+ },
+ "harry-potter/lavender-brown": {
+  "item": "Lavender Brown",
+  "from": "Jessie Cave",
+  "file": "File:Jessie Cave 2022 Cropped.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Jessie_Cave_2022_Cropped.jpg",
+  "artist": "Miguel Discart",
+  "license": "CC BY-SA 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+ },
+ "harry-potter/xenophilius-lovegood": {
+  "item": "Xenophilius Lovegood",
+  "from": "Rhys Ifans",
+  "file": "File:Rhys Ifans (53290048890) (cropped).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Rhys_Ifans_(53290048890)_(cropped).jpg",
+  "artist": "Senedd Cymru / Welsh Parliament from Wales",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+ },
+ "marvel/vision": {
+  "item": "Vision",
+  "from": "Paul Bettany",
+  "file": "File:Paul Bettany GalaxyCon Columbus 12-5-2026 0141.JPG",
+  "page": "https://commons.wikimedia.org/wiki/File:Paul_Bettany_GalaxyCon_Columbus_12-5-2026_0141.JPG",
+  "artist": "John Manard",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "marvel/gamora": {
+  "item": "Gamora",
+  "from": "Zoe Saldaña",
+  "file": "File:Zoe Saldaña at the 2024 Toronto International Film Festival (cropped).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Zoe_Salda%C3%B1a_at_the_2024_Toronto_International_Film_Festival_(cropped).jpg",
+  "artist": "Kevin Payravi",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "pizza/pepperoni": {
+  "item": "Pepperoni",
+  "from": "Pepperoni",
+  "file": "File:Pepperoni Pizza (29204589095).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Pepperoni_Pizza_(29204589095).jpg",
+  "artist": "Jonathan Cutrer from San Angelo, United States",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+ },
+ "pizza/mozzarella": {
+  "item": "Mozzarella",
+  "from": "Mozzarella",
+  "file": "File:Mozzarella di bufala3.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Mozzarella_di_bufala3.jpg",
+  "artist": "Popo le Chien",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ "pizza/mushrooms": {
+  "item": "Mushrooms",
+  "from": "Agaricus bisporus",
+  "file": "File:ChampignonMushroom.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:ChampignonMushroom.jpg",
+  "artist": "chris_73",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/"
+ },
+ "pizza/italian-sausage": {
+  "item": "Italian Sausage",
+  "from": "Italian sausage",
+  "file": "File:Salsiccia Italian pork sausage.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Salsiccia_Italian_pork_sausage.jpg",
+  "artist": "Conan",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+ },
+ "pizza/bacon": {
+  "item": "Bacon",
+  "from": "Bacon",
+  "file": "File:Made20bacon.png",
+  "page": "https://commons.wikimedia.org/wiki/File:Made20bacon.png",
+  "artist": "Made20rder555",
+  "license": "Public domain",
+  "licenseUrl": ""
+ },
+ "pizza/pineapple": {
+  "item": "Pineapple",
+  "from": "Pineapple",
+  "file": "File:കൈതച്ചക്ക.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:%E0%B4%95%E0%B5%88%E0%B4%A4%E0%B4%9A%E0%B5%8D%E0%B4%9A%E0%B4%95%E0%B5%8D%E0%B4%95.jpg",
+  "artist": "Suniltg at Malayalam Wikipedia",
+  "license": "CC BY 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/3.0"
+ },
+ "pizza/black-olives": {
+  "item": "Black Olives",
+  "from": "Kalamata olive",
+  "file": "File:Olives in bowl.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Olives_in_bowl.jpg",
+  "artist": "Gphoto",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/"
+ },
+ "pizza/green-peppers": {
+  "item": "Green Peppers",
+  "from": "File:Green Bell Pepper.jpg",
+  "file": "File:Green Bell Pepper.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Green_Bell_Pepper.jpg",
+  "artist": "Gaurav Dhwaj Khadka",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "pizza/red-onions": {
+  "item": "Red Onions",
+  "from": "Red onion",
+  "file": "File:Red onions 11.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Red_onions_11.jpg",
+  "artist": "Svklimkin",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "pizza/jalapenos": {
+  "item": "Jalapeños",
+  "from": "Jalapeño",
+  "file": "File:Immature jalapeno capsicum annuum var annuum.jpeg",
+  "page": "https://commons.wikimedia.org/wiki/File:Immature_jalapeno_capsicum_annuum_var_annuum.jpeg",
+  "artist": "Unknown",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/"
+ },
+ "pizza/ham": {
+  "item": "Ham",
+  "from": "Ham",
+  "file": "File:Ham (4).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Ham_(4).jpg",
+  "artist": "Renee Comet (Photographer)",
+  "license": "Public domain",
+  "licenseUrl": ""
+ },
+ "pizza/anchovies": {
+  "item": "Anchovies",
+  "from": "File:14-07-2017 Bottle of Anchovies fillets in olive oil, Pitéu.JPG",
+  "file": "File:14-07-2017 Bottle of Anchovies fillets in olive oil, Pitéu.JPG",
+  "page": "https://commons.wikimedia.org/wiki/File:14-07-2017_Bottle_of_Anchovies_fillets_in_olive_oil,_Pit%C3%A9u.JPG",
+  "artist": "Kolforn (Kolforn) I'd appreciate if you could mail me (Kolforn@gmail.com) if you want to use this picture out of the Wik",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "pizza/basil": {
+  "item": "Basil",
+  "from": "Basil",
+  "file": "File:Ocimum basilicum 8zz.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Ocimum_basilicum_8zz.jpg",
+  "artist": "Photo by David J. Stang",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "pizza/parmesan": {
+  "item": "Parmesan",
+  "from": "Parmesan",
+  "file": "File:Parmigiano Reggiano, Italien, Europäische Union.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Parmigiano_Reggiano,_Italien,_Europ%C3%A4ische_Union.jpg",
+  "artist": "Naturpuur",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "pizza/ricotta": {
+  "item": "Ricotta",
+  "from": "Ricotta",
+  "file": "File:Ricotte fresche.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Ricotte_fresche.jpg",
+  "artist": "8w9d",
+  "license": "CC0",
+  "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+ },
+ "pizza/feta": {
+  "item": "Feta",
+  "from": "Feta",
+  "file": "File:Feta Cheese.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Feta_Cheese.jpg",
+  "artist": "JJ Harrison (https://www.jjharrison.com.au/)",
+  "license": "CC BY-SA 2.5",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5"
+ },
+ "pizza/goat-cheese": {
+  "item": "Goat Cheese",
+  "from": "Goat cheese",
+  "file": "File:Plateau 3 horizontal.tif",
+  "page": "https://commons.wikimedia.org/wiki/File:Plateau_3_horizontal.tif",
+  "artist": "ANICAP 2",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "pizza/provolone": {
+  "item": "Provolone",
+  "from": "Provolone",
+  "file": "File:Provolone watermelon shape.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Provolone_watermelon_shape.jpg",
+  "artist": "like the grand canyon",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+ },
+ "pizza/prosciutto": {
+  "item": "Prosciutto",
+  "from": "Prosciutto",
+  "file": "File:Prosciutto di Parma, ham producing.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Prosciutto_di_Parma,_ham_producing.jpg",
+  "artist": "Udo Schröter",
+  "license": "CC BY-SA 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+ },
+ "pizza/salami": {
+  "item": "Salami",
+  "from": "Salami",
+  "file": "File:Salame di Sauris.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Salame_di_Sauris.jpg",
+  "artist": "Petar43",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "pizza/grilled-chicken": {
+  "item": "Grilled Chicken",
+  "from": "Barbecue chicken",
+  "file": "File:Chicken BBQ.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Chicken_BBQ.jpg",
+  "artist": "orchidgalore",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+ },
+ "pizza/meatballs": {
+  "item": "Meatballs",
+  "from": "File:Biltema Cafe Meatballs and mashed potatoes.jpg",
+  "file": "File:Biltema Cafe Meatballs and mashed potatoes.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Biltema_Cafe_Meatballs_and_mashed_potatoes.jpg",
+  "artist": "Ypsilon from Finland",
+  "license": "CC0",
+  "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+ },
+ "pizza/ground-beef": {
+  "item": "Ground Beef",
+  "from": "Ground beef",
+  "file": "File:Hackfleisch-1.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Hackfleisch-1.jpg",
+  "artist": "No machine-readable author provided. Rainer Zenz assumed (based on copyright claims).",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/"
+ },
+ "pizza/spinach": {
+  "item": "Spinach",
+  "from": "File:Spinach leaves.jpg",
+  "file": "File:Spinach leaves.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Spinach_leaves.jpg",
+  "artist": "Nillerdk",
+  "license": "CC BY 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/3.0"
+ },
+ "pizza/artichokes": {
+  "item": "Artichokes",
+  "from": "Artichoke",
+  "file": "File:Artichoke J1.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Artichoke_J1.jpg",
+  "artist": "Jamain",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ "pizza/sun-dried-tomatoes": {
+  "item": "Sun-Dried Tomatoes",
+  "from": "Sun-dried tomato",
+  "file": "File:Sun-dried tomatoes.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Sun-dried_tomatoes.jpg",
+  "artist": "Andrew Deacon",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+ },
+ "pizza/cherry-tomatoes": {
+  "item": "Cherry Tomatoes",
+  "from": "Cherry tomato",
+  "file": "File:Tomates cerises Luc Viatour.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Tomates_cerises_Luc_Viatour.jpg",
+  "artist": "Luc Viatour",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/"
+ },
+ "pizza/garlic": {
+  "item": "Garlic",
+  "from": "File:Garlic bulbs and cloves.jpg",
+  "file": "File:Garlic bulbs and cloves.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Garlic_bulbs_and_cloves.jpg",
+  "artist": "Ivar Leidus",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "pizza/broccoli": {
+  "item": "Broccoli",
+  "from": "Broccoli",
+  "file": "File:Broccoli and cross section edit.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Broccoli_and_cross_section_edit.jpg",
+  "artist": "Fir0002",
+  "license": "GFDL 1.2",
+  "licenseUrl": "http://www.gnu.org/licenses/old-licenses/fdl-1.2.html"
+ },
+ "pizza/zucchini": {
+  "item": "Zucchini",
+  "from": "Zucchini",
+  "file": "File:CSA-Striped-Zucchini.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:CSA-Striped-Zucchini.jpg",
+  "artist": "Evan-Amos",
+  "license": "Public domain",
+  "licenseUrl": ""
+ },
+ "pizza/eggplant": {
+  "item": "Eggplant",
+  "from": "Eggplant",
+  "file": "File:Solanum melongena 24 08 2012 (1).JPG",
+  "page": "https://commons.wikimedia.org/wiki/File:Solanum_melongena_24_08_2012_(1).JPG",
+  "artist": "Joydeep",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ "pizza/sweet-corn": {
+  "item": "Sweet Corn",
+  "from": "Sweet corn",
+  "file": "File:VegCorn.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:VegCorn.jpg",
+  "artist": "The original Uploader was wstoakLL at English Wikipedia",
+  "license": "Public domain",
+  "licenseUrl": ""
+ },
+ "pizza/banana-peppers": {
+  "item": "Banana Peppers",
+  "from": "Banana pepper",
+  "file": "File:Banana Peppers (Armenia).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Banana_Peppers_(Armenia).jpg",
+  "artist": "Narek75",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "pizza/shrimp": {
+  "item": "Shrimp",
+  "from": "Shrimp and prawn as food",
+  "file": "File:Spicy fried King Prawns.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Spicy_fried_King_Prawns.jpg",
+  "artist": "rovingI",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+ },
+ "pizza/pesto": {
+  "item": "Pesto",
+  "from": "Pesto",
+  "file": "File:BasilPesto.JPG",
+  "page": "https://commons.wikimedia.org/wiki/File:BasilPesto.JPG",
+  "artist": "Ɱ",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ "pizza/chili-flakes": {
+  "item": "Chili Flakes",
+  "from": "Crushed red pepper",
+  "file": "File:2014 Dried chilli flakes.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:2014_Dried_chilli_flakes.jpg",
+  "artist": "Takeaway",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "pizza/potato": {
+  "item": "Potato",
+  "from": "Potato",
+  "file": "File:Patates.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Patates.jpg",
+  "artist": "Scott Bauer, USDA ARS",
+  "license": "Public domain",
+  "licenseUrl": ""
+ },
+ "pizza/chorizo": {
+  "item": "Chorizo",
+  "from": "Chorizo",
+  "file": "File:Chorizos P6021974.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Chorizos_P6021974.jpg",
+  "artist": "Amasuela-Luis Lafuente Agudín",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "pizza/oregano": {
+  "item": "Oregano",
+  "from": "File:Oregano dried.JPG",
+  "file": "File:Oregano dried.JPG",
+  "page": "https://commons.wikimedia.org/wiki/File:Oregano_dried.JPG",
+  "artist": "Miansari66",
+  "license": "Public domain",
+  "licenseUrl": ""
+ },
+ "smoothie/strawberry": {
+  "item": "Strawberry",
+  "from": "Strawberry",
+  "file": "File:Garden strawberry (Fragaria × ananassa) single2.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Garden_strawberry_(Fragaria_%C3%97_ananassa)_single2.jpg",
+  "artist": "Ivar Leidus",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "smoothie/banana": {
+  "item": "Banana",
+  "from": "File:Bananas on countertop.JPG",
+  "file": "File:Bananas on countertop.JPG",
+  "page": "https://commons.wikimedia.org/wiki/File:Bananas_on_countertop.JPG",
+  "artist": "N734LQ",
+  "license": "Public domain",
+  "licenseUrl": ""
+ },
+ "smoothie/mango": {
+  "item": "Mango",
+  "from": "Mango",
+  "file": "File:Mangos - single and halved.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Mangos_-_single_and_halved.jpg",
+  "artist": "Ivar Leidus",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "smoothie/blueberry": {
+  "item": "Blueberry",
+  "from": "Blueberry",
+  "file": "File:Blueberries.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Blueberries.jpg",
+  "artist": "The original Uploader was Oven Fresh at English Wikipedia",
+  "license": "Public domain",
+  "licenseUrl": ""
+ },
+ "smoothie/pineapple": {
+  "item": "Pineapple",
+  "from": "Pineapple",
+  "file": "File:കൈതച്ചക്ക.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:%E0%B4%95%E0%B5%88%E0%B4%A4%E0%B4%9A%E0%B5%8D%E0%B4%9A%E0%B4%95%E0%B5%8D%E0%B4%95.jpg",
+  "artist": "Suniltg at Malayalam Wikipedia",
+  "license": "CC BY 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/3.0"
+ },
+ "smoothie/spinach": {
+  "item": "Spinach",
+  "from": "File:Spinach leaves.jpg",
+  "file": "File:Spinach leaves.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Spinach_leaves.jpg",
+  "artist": "Nillerdk",
+  "license": "CC BY 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/3.0"
+ },
+ "smoothie/peanut-butter": {
+  "item": "Peanut Butter",
+  "from": "Peanut butter",
+  "file": "File:2020-03-24 20 57 22 An open jar of Skippy Creamy Peanut Butter in the Dulles section of Sterling, Loudoun County, Virginia.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:2020-03-24_20_57_22_An_open_jar_of_Skippy_Creamy_Peanut_Butter_in_the_Dulles_section_of_Sterling,_Loudoun_County,_Virginia.jpg",
+  "artist": "Famartin",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "smoothie/greek-yogurt": {
+  "item": "Greek Yogurt",
+  "from": "Yogurt",
+  "file": "File:Joghurt.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Joghurt.jpg",
+  "artist": "No machine-readable author provided. Rainer Zenz assumed (based on copyright claims).",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/"
+ },
+ "smoothie/avocado": {
+  "item": "Avocado",
+  "from": "File:Avocado Hass - single and halved.jpg",
+  "file": "File:Avocado Hass - single and halved.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Avocado_Hass_-_single_and_halved.jpg",
+  "artist": "Ivar Leidus",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "smoothie/protein-powder": {
+  "item": "Protein Powder",
+  "from": "File:Chocolate Pea Protein Powder.jpg",
+  "file": "File:Chocolate Pea Protein Powder.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Chocolate_Pea_Protein_Powder.jpg",
+  "artist": "Em87128712",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "smoothie/raspberry": {
+  "item": "Raspberry",
+  "from": "Raspberry",
+  "file": "File:Raspberries (Rubus idaeus).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Raspberries_(Rubus_idaeus).jpg",
+  "artist": "Ivar Leidus",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "smoothie/blackberry": {
+  "item": "Blackberry",
+  "from": "Blackberry",
+  "file": "File:Ripe, ripening, and green blackberries.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Ripe,_ripening,_and_green_blackberries.jpg",
+  "artist": "Ragesoss",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ "smoothie/cherry": {
+  "item": "Cherry",
+  "from": "Cherry",
+  "file": "File:Cherry season (48216568227).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Cherry_season_(48216568227).jpg",
+  "artist": "spurekar",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+ },
+ "smoothie/peach": {
+  "item": "Peach",
+  "from": "File:Autumn Red peaches.jpg",
+  "file": "File:Autumn Red peaches.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Autumn_Red_peaches.jpg",
+  "artist": "Jack Dykinga, USDA",
+  "license": "Public domain",
+  "licenseUrl": ""
+ },
+ "smoothie/kiwi": {
+  "item": "Kiwi",
+  "from": "File:Kiwi fruit displayed at Fruit Garden Market.jpg",
+  "file": "File:Kiwi fruit displayed at Fruit Garden Market.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Kiwi_fruit_displayed_at_Fruit_Garden_Market.jpg",
+  "artist": "Officialbernard1",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0"
+ },
+ "smoothie/orange": {
+  "item": "Orange",
+  "from": "Orange (fruit)",
+  "file": "File:Oranges - whole-halved-segment.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Oranges_-_whole-halved-segment.jpg",
+  "artist": "Ivar Leidus",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "smoothie/apple": {
+  "item": "Apple",
+  "from": "Apple",
+  "file": "File:Pink lady and cross section.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Pink_lady_and_cross_section.jpg",
+  "artist": "fir0002 flagstaffotos [at] gmail.com Canon 20D + Sigma 150mm f/2.8",
+  "license": "GFDL 1.2",
+  "licenseUrl": "http://www.gnu.org/licenses/old-licenses/fdl-1.2.html"
+ },
+ "smoothie/pear": {
+  "item": "Pear",
+  "from": "Pear",
+  "file": "File:Pears.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Pears.jpg",
+  "artist": "Keith Weller",
+  "license": "Public domain",
+  "licenseUrl": ""
+ },
+ "smoothie/papaya": {
+  "item": "Papaya",
+  "from": "File:Carica papaya Fruit (2).jpg",
+  "file": "File:Carica papaya Fruit (2).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Carica_papaya_Fruit_(2).jpg",
+  "artist": "Dinkun Chen",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "smoothie/dragon-fruit": {
+  "item": "Dragon Fruit",
+  "from": "Pitaya",
+  "file": "File:Pitaya cross section ed2.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Pitaya_cross_section_ed2.jpg",
+  "artist": "SMasters",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ "smoothie/watermelon": {
+  "item": "Watermelon",
+  "from": "File:Watermelon slice, May 2024.jpg",
+  "file": "File:Watermelon slice, May 2024.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Watermelon_slice,_May_2024.jpg",
+  "artist": "Ralff Nestor Nacor",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "smoothie/cantaloupe": {
+  "item": "Cantaloupe",
+  "from": "File:Melon cantaloupe.jpg",
+  "file": "File:Melon cantaloupe.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Melon_cantaloupe.jpg",
+  "artist": "Unknown",
+  "license": "Public domain",
+  "licenseUrl": ""
+ },
+ "smoothie/grapes": {
+  "item": "Grapes",
+  "from": "Grape",
+  "file": "File:Grapes, Rostov-on-Don, Russia.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Grapes,_Rostov-on-Don,_Russia.jpg",
+  "artist": "Vyacheslav Argenberg",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0"
+ },
+ "smoothie/pomegranate": {
+  "item": "Pomegranate",
+  "from": "Pomegranate",
+  "file": "File:Pomegranate Juice (2019).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Pomegranate_Juice_(2019).jpg",
+  "artist": "Augustus Binu : flickr",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ "smoothie/coconut": {
+  "item": "Coconut",
+  "from": "File:Coconuts - single and cracked open.jpg",
+  "file": "File:Coconuts - single and cracked open.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Coconuts_-_single_and_cracked_open.jpg",
+  "artist": "Ivar Leidus",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "smoothie/lime": {
+  "item": "Lime",
+  "from": "Key lime",
+  "file": "File:Citrus × aurantiifolia (Christm.) Swingle (51906868474).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Citrus_%C3%97_aurantiifolia_(Christm.)_Swingle_(51906868474).jpg",
+  "artist": "Dinesh Valke from Thane, India",
+  "license": "CC BY-SA 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+ },
+ "smoothie/lemon": {
+  "item": "Lemon",
+  "from": "Meyer lemon",
+  "file": "File:Meyer Lemon.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Meyer_Lemon.jpg",
+  "artist": "Debra Roby",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+ },
+ "smoothie/cranberry": {
+  "item": "Cranberry",
+  "from": "File:Dried cranberries (2).jpg",
+  "file": "File:Dried cranberries (2).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Dried_cranberries_(2).jpg",
+  "artist": "Fumikas Sagisavas",
+  "license": "CC0",
+  "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+ },
+ "smoothie/plum": {
+  "item": "Plum",
+  "from": "Plum",
+  "file": "File:Plums African Rose - whole, halved and slice.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Plums_African_Rose_-_whole,_halved_and_slice.jpg",
+  "artist": "Ivar Leidus",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "smoothie/apricot": {
+  "item": "Apricot",
+  "from": "Apricot",
+  "file": "File:Apricot and cross section.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Apricot_and_cross_section.jpg",
+  "artist": "Fir0002",
+  "license": "GFDL 1.2",
+  "licenseUrl": "http://www.gnu.org/licenses/old-licenses/fdl-1.2.html"
+ },
+ "smoothie/kale": {
+  "item": "Kale",
+  "from": "Kale",
+  "file": "File:Boerenkool.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Boerenkool.jpg",
+  "artist": "Rasbak",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/"
+ },
+ "smoothie/cucumber": {
+  "item": "Cucumber",
+  "from": "Cucumber",
+  "file": "File:ARS cucumber.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:ARS_cucumber.jpg",
+  "artist": "Stephen Ausmus, USDA ARS",
+  "license": "Public domain",
+  "licenseUrl": ""
+ },
+ "smoothie/carrot": {
+  "item": "Carrot",
+  "from": "Carrot",
+  "file": "File:Vegetable-Carrot-Bundle-wStalks.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Vegetable-Carrot-Bundle-wStalks.jpg",
+  "artist": "Evan-Amos",
+  "license": "Public domain",
+  "licenseUrl": ""
+ },
+ "smoothie/beet": {
+  "item": "Beet",
+  "from": "Beetroot",
+  "file": "File:Detroitdarkredbeets.png",
+  "page": "https://commons.wikimedia.org/wiki/File:Detroitdarkredbeets.png",
+  "artist": "BriannaWalther",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ "smoothie/ginger": {
+  "item": "Ginger",
+  "from": "File:Ginger Root (179871501).jpeg",
+  "file": "File:Ginger Root (179871501).jpeg",
+  "page": "https://commons.wikimedia.org/wiki/File:Ginger_Root_(179871501).jpeg",
+  "artist": "Mark Turnauckas",
+  "license": "CC BY 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/3.0"
+ },
+ "smoothie/mint": {
+  "item": "Mint",
+  "from": "File:Mint leaves.jpg",
+  "file": "File:Mint leaves.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Mint_leaves.jpg",
+  "artist": "Unknown",
+  "license": "GFDL 1.2",
+  "licenseUrl": "http://www.gnu.org/licenses/old-licenses/fdl-1.2.html"
+ },
+ "smoothie/honey": {
+  "item": "Honey",
+  "from": "Honey",
+  "file": "File:Runny hunny.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Runny_hunny.jpg",
+  "artist": "Scott Bauer, USDA ARS",
+  "license": "Public domain",
+  "licenseUrl": ""
+ },
+ "smoothie/dates": {
+  "item": "Dates",
+  "from": "File:DATES MEDJOOL.jpg",
+  "file": "File:DATES MEDJOOL.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:DATES_MEDJOOL.jpg",
+  "artist": "ORGANIChouse",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "smoothie/oats": {
+  "item": "Oats",
+  "from": "Rolled oats",
+  "file": "File:Rolled oats.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Rolled_oats.jpg",
+  "artist": "en:user:Hankwang",
+  "license": "Public domain",
+  "licenseUrl": ""
+ },
+ "smoothie/chia-seeds": {
+  "item": "Chia Seeds",
+  "from": "Chia seed",
+  "file": "File:Seed of chia (Salvia hispanica)Salvia hispanica group.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Seed_of_chia_(Salvia_hispanica)Salvia_hispanica_group.jpg",
+  "artist": "Keegan Fields",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "smoothie/almonds": {
+  "item": "Almonds",
+  "from": "Almond",
+  "file": "File:Almonds - in shell, shell cracked open, shelled, blanched.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Almonds_-_in_shell,_shell_cracked_open,_shelled,_blanched.jpg",
+  "artist": "Ivar Leidus",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "smoothie/cocoa-powder": {
+  "item": "Cocoa Powder",
+  "from": "File:Cocoa powder.jpg",
+  "file": "File:Cocoa powder.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Cocoa_powder.jpg",
+  "artist": "blair",
+  "license": "CC BY-SA 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+ },
+ "smoothie/matcha": {
+  "item": "Matcha",
+  "from": "Matcha",
+  "file": "File:Matcha Scoop.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Matcha_Scoop.jpg",
+  "artist": "Evanhoever",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "smoothie/milk": {
+  "item": "Milk",
+  "from": "Milk",
+  "file": "File:Glass of Milk (33657535532).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Glass_of_Milk_(33657535532).jpg",
+  "artist": "NIAID",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+ },
+ "smoothie/cinnamon": {
+  "item": "Cinnamon",
+  "from": "Cinnamon",
+  "file": "File:Cinnamomum verum spices.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Cinnamomum_verum_spices.jpg",
+  "artist": "Simon A. Eugster",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ "burger/beef-patty": {
+  "item": "Beef Patty",
+  "from": "Patty",
+  "file": "File:Hamburger patty.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Hamburger_patty.jpg",
+  "artist": "Lucas, cropped from PDphoto.org",
+  "license": "Public domain",
+  "licenseUrl": ""
+ },
+ "burger/cheddar-cheese": {
+  "item": "Cheddar Cheese",
+  "from": "Cheddar cheese",
+  "file": "File:Somerset-Cheddar.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Somerset-Cheddar.jpg",
+  "artist": "J.P.Lon",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/"
+ },
+ "burger/bacon": {
+  "item": "Bacon",
+  "from": "Bacon",
+  "file": "File:Made20bacon.png",
+  "page": "https://commons.wikimedia.org/wiki/File:Made20bacon.png",
+  "artist": "Made20rder555",
+  "license": "Public domain",
+  "licenseUrl": ""
+ },
+ "burger/lettuce": {
+  "item": "Lettuce",
+  "from": "Iceberg lettuce",
+  "file": "File:Iceberg lettuce (IJssla krop).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Iceberg_lettuce_(IJssla_krop).jpg",
+  "artist": "Rasbak 13:13, 20 May 2007 (UTC)",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/"
+ },
+ "burger/tomato": {
+  "item": "Tomato",
+  "from": "Tomato",
+  "file": "File:Tomato je.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Tomato_je.jpg",
+  "artist": "Softeis",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/"
+ },
+ "burger/pickles": {
+  "item": "Pickles",
+  "from": "Pickled cucumber",
+  "file": "File:Pickle.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Pickle.jpg",
+  "artist": "Renee Comet (photographer)",
+  "license": "Public domain",
+  "licenseUrl": ""
+ },
+ "burger/grilled-onions": {
+  "item": "Grilled Onions",
+  "from": "File:Cooked onions in frying pan.JPG",
+  "file": "File:Cooked onions in frying pan.JPG",
+  "page": "https://commons.wikimedia.org/wiki/File:Cooked_onions_in_frying_pan.JPG",
+  "artist": "DocteurCosmos",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ "burger/fried-egg": {
+  "item": "Fried Egg",
+  "from": "Fried egg",
+  "file": "File:Fried Egg 2.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fried_Egg_2.jpg",
+  "artist": "Matthew Murdoch",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+ },
+ "burger/avocado": {
+  "item": "Avocado",
+  "from": "File:Avocado Hass - single and halved.jpg",
+  "file": "File:Avocado Hass - single and halved.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Avocado_Hass_-_single_and_halved.jpg",
+  "artist": "Ivar Leidus",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "burger/burger-sauce": {
+  "item": "Burger Sauce",
+  "from": "Fry sauce",
+  "file": "File:Frysauce.JPG",
+  "page": "https://commons.wikimedia.org/wiki/File:Frysauce.JPG",
+  "artist": "Authalic",
+  "license": "CC BY 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/3.0"
+ },
+ "burger/american-cheese": {
+  "item": "American Cheese",
+  "from": "American cheese",
+  "file": "File:Single wrapped slice of processed cheese.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Single_wrapped_slice_of_processed_cheese.jpg",
+  "artist": "Amin",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "burger/swiss-cheese": {
+  "item": "Swiss Cheese",
+  "from": "Emmental cheese",
+  "file": "File:Emmentaler Premier Cru.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Emmentaler_Premier_Cru.jpg",
+  "artist": "Manuel2",
+  "license": "CC BY-SA 2.0 de",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/de/deed.en"
+ },
+ "burger/blue-cheese": {
+  "item": "Blue Cheese",
+  "from": "Blue cheese",
+  "file": "File:Bleu au lait de chèvre.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Bleu_au_lait_de_ch%C3%A8vre.jpg",
+  "artist": "Véronique PAGNIER",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ "burger/pepper-jack": {
+  "item": "Pepper Jack",
+  "from": "Pepper jack cheese",
+  "file": "File:Vella Cheese Young Jack (cropped).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Vella_Cheese_Young_Jack_(cropped).jpg",
+  "artist": "Frank Schulenburg",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ "burger/ketchup": {
+  "item": "Ketchup",
+  "from": "Ketchup",
+  "file": "File:Ketchup 20160918 181342 (cropped).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Ketchup_20160918_181342_(cropped).jpg",
+  "artist": "Kim Holger Kelting",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0"
+ },
+ "burger/mustard": {
+  "item": "Mustard",
+  "from": "Mustard (condiment)",
+  "file": "File:Mustard.JPG",
+  "page": "https://commons.wikimedia.org/wiki/File:Mustard.JPG",
+  "artist": "fuji01",
+  "license": "CC0",
+  "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+ },
+ "burger/mayonnaise": {
+  "item": "Mayonnaise",
+  "from": "Mayonnaise",
+  "file": "File:Mayonnaise (1).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Mayonnaise_(1).jpg",
+  "artist": "jules",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+ },
+ "burger/onion-rings": {
+  "item": "Onion Rings",
+  "from": "Onion ring",
+  "file": "File:OnionRings.JPG",
+  "page": "https://commons.wikimedia.org/wiki/File:OnionRings.JPG",
+  "artist": "Jonathunder",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ "burger/jalapenos": {
+  "item": "Jalapeños",
+  "from": "Jalapeño",
+  "file": "File:Immature jalapeno capsicum annuum var annuum.jpeg",
+  "page": "https://commons.wikimedia.org/wiki/File:Immature_jalapeno_capsicum_annuum_var_annuum.jpeg",
+  "artist": "Unknown",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/"
+ },
+ "burger/mushrooms": {
+  "item": "Mushrooms",
+  "from": "Agaricus bisporus",
+  "file": "File:ChampignonMushroom.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:ChampignonMushroom.jpg",
+  "artist": "chris_73",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/"
+ },
+ "burger/brioche-bun": {
+  "item": "Brioche Bun",
+  "from": "Brioche",
+  "file": "File:Brioche.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Brioche.jpg",
+  "artist": "Unknown",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/"
+ },
+ "burger/sesame-bun": {
+  "item": "Sesame Bun",
+  "from": "Hamburger bun",
+  "file": "File:RedDot Burger.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:RedDot_Burger.jpg",
+  "artist": "Hongreddotbrewhouse",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ "burger/fried-chicken": {
+  "item": "Fried Chicken",
+  "from": "Fried chicken",
+  "file": "File:Fried-Chicken-Set.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fried-Chicken-Set.jpg",
+  "artist": "Evan-Amos",
+  "license": "CC0",
+  "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+ },
+ "burger/veggie-patty": {
+  "item": "Veggie Patty",
+  "from": "Veggie burger",
+  "file": "File:המבורגר טבעוני.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:%D7%94%D7%9E%D7%91%D7%95%D7%A8%D7%92%D7%A8_%D7%98%D7%91%D7%A2%D7%95%D7%A0%D7%99.jpg",
+  "artist": "Roee Shpernik",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "burger/pulled-pork": {
+  "item": "Pulled Pork",
+  "from": "Pulled pork",
+  "file": "File:Pulled pork while pulling.JPG",
+  "page": "https://commons.wikimedia.org/wiki/File:Pulled_pork_while_pulling.JPG",
+  "artist": "Thogru",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ "burger/hash-brown": {
+  "item": "Hash Brown",
+  "from": "Hash browns",
+  "file": "File:Mmm... sliders and deep fried hash browns (7958927842).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Mmm..._sliders_and_deep_fried_hash_browns_(7958927842).jpg",
+  "artist": "jeffreyw",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+ },
+ "burger/french-fries": {
+  "item": "French Fries",
+  "from": "French fries",
+  "file": "File:French Fries.JPG",
+  "page": "https://commons.wikimedia.org/wiki/File:French_Fries.JPG",
+  "artist": "StockSnap",
+  "license": "CC0",
+  "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+ },
+ "burger/potato-chips": {
+  "item": "Potato Chips",
+  "from": "Potato chip",
+  "file": "File:Potato-Chips.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Potato-Chips.jpg",
+  "artist": "Evan-Amos for those who dont know, this guy wrote this",
+  "license": "Public domain",
+  "licenseUrl": ""
+ },
+ "burger/coleslaw": {
+  "item": "Coleslaw",
+  "from": "Coleslaw",
+  "file": "File:2015-12-20 Spitzkohlsalat mit Möhren anagoria.JPG",
+  "page": "https://commons.wikimedia.org/wiki/File:2015-12-20_Spitzkohlsalat_mit_M%C3%B6hren_anagoria.JPG",
+  "artist": "Anagoria",
+  "license": "CC BY 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/3.0"
+ },
+ "burger/guacamole": {
+  "item": "Guacamole",
+  "from": "Guacamole",
+  "file": "File:Guacamole IMGP1271.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Guacamole_IMGP1271.jpg",
+  "artist": "Nikodem Nijaki",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ "burger/pineapple": {
+  "item": "Pineapple",
+  "from": "Pineapple",
+  "file": "File:കൈതച്ചക്ക.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:%E0%B4%95%E0%B5%88%E0%B4%A4%E0%B4%9A%E0%B5%8D%E0%B4%9A%E0%B4%95%E0%B5%8D%E0%B4%95.jpg",
+  "artist": "Suniltg at Malayalam Wikipedia",
+  "license": "CC BY 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/3.0"
+ },
+ "burger/sriracha": {
+  "item": "Sriracha",
+  "from": "Sriracha",
+  "file": "File:Siracha sauce.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Siracha_sauce.jpg",
+  "artist": "Takeaway",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ "burger/sauerkraut": {
+  "item": "Sauerkraut",
+  "from": "Sauerkraut",
+  "file": "File:Fourchette avec choucroute.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fourchette_avec_choucroute.jpg",
+  "artist": "Annakareninerussie",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "burger/gouda": {
+  "item": "Gouda",
+  "from": "Gouda cheese",
+  "file": "File:Chesses gouda affinage.JPG",
+  "page": "https://commons.wikimedia.org/wiki/File:Chesses_gouda_affinage.JPG",
+  "artist": "No machine-readable author provided. Alpha.prim~commonswiki assumed (based on copyright claims).",
+  "license": "Public domain",
+  "licenseUrl": ""
+ },
+ "burger/brie": {
+  "item": "Brie",
+  "from": "Brie",
+  "file": "File:Brie 01.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Brie_01.jpg",
+  "artist": "Coyau",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ "burger/chili": {
+  "item": "Chili",
+  "from": "Chili con carne",
+  "file": "File:Bowl of chili.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Bowl_of_chili.jpg",
+  "artist": "Carstor",
+  "license": "CC BY-SA 2.5",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5"
+ },
+ "burger/ham": {
+  "item": "Ham",
+  "from": "Ham",
+  "file": "File:Ham (4).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Ham_(4).jpg",
+  "artist": "Renee Comet (Photographer)",
+  "license": "Public domain",
+  "licenseUrl": ""
+ },
+ "burger/aioli": {
+  "item": "Aioli",
+  "from": "Aioli",
+  "file": "File:Aïoli maison.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:A%C3%AFoli_maison.jpg",
+  "artist": "Marianne Casamance",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "burger/red-onion": {
+  "item": "Red Onion",
+  "from": "Red onion",
+  "file": "File:Red onions 11.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Red_onions_11.jpg",
+  "artist": "Svklimkin",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "burger/hot-sauce": {
+  "item": "Hot Sauce",
+  "from": "Hot sauce",
+  "file": "File:Fermented hot sauce.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fermented_hot_sauce.jpg",
+  "artist": "Veganbaking.net from USA",
+  "license": "CC BY-SA 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+ },
+ "burger/ranch": {
+  "item": "Ranch",
+  "from": "Ranch dressing",
+  "file": "File:Ranch dressing.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Ranch_dressing.jpg",
+  "artist": "Whitney from Chicago, IL",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+ },
+ "burger/pastrami": {
+  "item": "Pastrami",
+  "from": "Pastrami",
+  "file": "File:Ben's Best Deli Rego Park pastrami sandwich.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Ben%27s_Best_Deli_Rego_Park_pastrami_sandwich.jpg",
+  "artist": "Jeff",
+  "license": "CC BY-SA 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+ },
+ "burger/salmon": {
+  "item": "Salmon",
+  "from": "File:Liat Portal for Foodie Disorder - Salmon Fillet with Green Chili and Garlic.jpg",
+  "file": "File:Liat Portal for Foodie Disorder - Salmon Fillet with Green Chili and Garlic.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Liat_Portal_for_Foodie_Disorder_-_Salmon_Fillet_with_Green_Chili_and_Garlic.jpg",
+  "artist": "HaJunkiyada",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "marvel/tony-stark": {
+  "item": "Tony Stark (Iron Man)",
+  "from": "Robert Downey Jr.",
+  "file": "File:RobertDowneyJr-byPhilipRomano7 (cropped).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:RobertDowneyJr-byPhilipRomano7_(cropped).jpg",
+  "artist": "PhilipRomano",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "marvel/steve-rogers": {
+  "item": "Steve Rogers (Captain America)",
+  "from": "Chris Evans (actor)",
+  "file": "File:Chris Evans at the 2025 Toronto International Film Festival (cropped).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Chris_Evans_at_the_2025_Toronto_International_Film_Festival_(cropped).jpg",
+  "artist": "Sara Komatsu",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "marvel/thor-odinson": {
+  "item": "Thor Odinson (Thor)",
+  "from": "Chris Hemsworth",
+  "file": "File:Chris Hemsworth - Crime 101.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Chris_Hemsworth_-_Crime_101.jpg",
+  "artist": "Kevin Paul",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0"
+ },
+ "marvel/bruce-banner": {
+  "item": "Bruce Banner (Hulk)",
+  "from": "Mark Ruffalo",
+  "file": "File:Mark Ruffalo (36201774756) (cropped).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Mark_Ruffalo_(36201774756)_(cropped).jpg",
+  "artist": "Gage Skidmore from Peoria, AZ, United States of America",
+  "license": "CC BY-SA 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+ },
+ "marvel/natasha-romanoff": {
+  "item": "Natasha Romanoff (Black Widow)",
+  "from": "Scarlett Johansson",
+  "file": "File:Scarlett Johansson-8588.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Scarlett_Johansson-8588.jpg",
+  "artist": "Harald Krichel",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "marvel/peter-parker": {
+  "item": "Peter Parker (Spider-Man)",
+  "from": "Tom Holland",
+  "file": "File:TomHolland-byPhilipRomano.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:TomHolland-byPhilipRomano.jpg",
+  "artist": "PhilipRomano",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "marvel/t-challa": {
+  "item": "T'Challa (Black Panther)",
+  "from": "Chadwick Boseman",
+  "file": "File:Chadwick Boseman by Gage Skidmore July 2017 (cropped).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Chadwick_Boseman_by_Gage_Skidmore_July_2017_(cropped).jpg",
+  "artist": "Gage Skidmore",
+  "license": "CC BY-SA 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+ },
+ "marvel/stephen-strange": {
+  "item": "Stephen Strange (Doctor Strange)",
+  "from": "Benedict Cumberbatch",
+  "file": "File:Benedict Cumberbatch-67555.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Benedict_Cumberbatch-67555.jpg",
+  "artist": "Harald Krichel",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "marvel/wanda-maximoff": {
+  "item": "Wanda Maximoff (Scarlet Witch)",
+  "from": "Elizabeth Olsen",
+  "file": "File:Elizabeth Olsen in Paris Fashion Week - Jacquemus Show.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Elizabeth_Olsen_in_Paris_Fashion_Week_-_Jacquemus_Show.jpg",
+  "artist": "Vijay788",
+  "license": "CC0",
+  "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+ },
+ "marvel/loki-laufeyson": {
+  "item": "Loki Laufeyson (Loki)",
+  "from": "Tom Hiddleston",
+  "file": "File:Tom Hiddleston at the 2024 Toronto International Film Festival (cropped).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Tom_Hiddleston_at_the_2024_Toronto_International_Film_Festival_(cropped).jpg",
+  "artist": "Kevin Payravi",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "marvel/clint-barton": {
+  "item": "Clint Barton (Hawkeye)",
+  "from": "Jeremy Renner",
+  "file": "File:Jeremy Renner at TIFF 2025 (cropped).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Jeremy_Renner_at_TIFF_2025_(cropped).jpg",
+  "artist": "Max Surprenant",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0"
+ },
+ "marvel/sam-wilson": {
+  "item": "Sam Wilson (Falcon)",
+  "from": "Anthony Mackie",
+  "file": "File:Anthony Mackie on the Green Carpet at the 2025 Zurich Film Festival 03 (cropped).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Anthony_Mackie_on_the_Green_Carpet_at_the_2025_Zurich_Film_Festival_03_(cropped).jpg",
+  "artist": "Quejaytee",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0"
+ },
+ "marvel/james-buchanan-barnes": {
+  "item": "James Buchanan Barnes (Winter Soldier)",
+  "from": "Sebastian Stan",
+  "file": "File:Sebastian Stan-64526.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Sebastian_Stan-64526.jpg",
+  "artist": "Harald Krichel",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "marvel/james-rhodes": {
+  "item": "James Rhodes (War Machine)",
+  "from": "Don Cheadle",
+  "file": "File:DonCheadle-byPhilipRomano.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:DonCheadle-byPhilipRomano.jpg",
+  "artist": "PhilipRomanoPhoto",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "marvel/scott-lang": {
+  "item": "Scott Lang (Ant-Man)",
+  "from": "Paul Rudd",
+  "file": "File:Paul Rudd at the 2026 New York Film Festival-003.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Paul_Rudd_at_the_2026_New_York_Film_Festival-003.jpg",
+  "artist": "Bryan Berlin",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "marvel/carol-danvers": {
+  "item": "Carol Danvers (Captain Marvel)",
+  "from": "Brie Larson",
+  "file": "File:Brie Larson at 29th Critics' Choice Awards (brightened).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Brie_Larson_at_29th_Critics%27_Choice_Awards_(brightened).jpg",
+  "artist": "The CW Network",
+  "license": "CC BY 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/3.0"
+ },
+ "marvel/peter-quill": {
+  "item": "Peter Quill (Star-Lord)",
+  "from": "Chris Pratt",
+  "file": "File:Chris Pratt Jurassic World Fallen Kingdom Japan Premiere Red Carpet (3x4 cropped).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Chris_Pratt_Jurassic_World_Fallen_Kingdom_Japan_Premiere_Red_Carpet_(3x4_cropped).jpg",
+  "artist": "Dick Thomas Johnson from Tokyo, Japan",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+ },
+ "marvel/matt-murdock": {
+  "item": "Matt Murdock (Daredevil)",
+  "from": "Charlie Cox",
+  "file": "File:Charlie Cox at MCM Brum 26 04.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Charlie_Cox_at_MCM_Brum_26_04.jpg",
+  "artist": "JaceMerlyn",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "marvel/wade-wilson": {
+  "item": "Wade Wilson (Deadpool)",
+  "from": "Ryan Reynolds",
+  "file": "File:Deadpool 2 Japan Premiere Red Carpet Ryan Reynolds (cropped).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Deadpool_2_Japan_Premiere_Red_Carpet_Ryan_Reynolds_(cropped).jpg",
+  "artist": "Dick Thomas Johnson from Tokyo, Japan",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+ },
+ "marvel/james-howlett": {
+  "item": "James Howlett (Wolverine)",
+  "from": "Hugh Jackman",
+  "file": "File:Hugh Jackman Is This Thing On-68 (cropped).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Hugh_Jackman_Is_This_Thing_On-68_(cropped).jpg",
+  "artist": "Bryan Berlin",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "marvel/charles-xavier": {
+  "item": "Charles Xavier (Professor X)",
+  "from": "Patrick Stewart",
+  "file": "File:Patrick Stewart 1999 (retouch).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Patrick_Stewart_1999_(retouch).jpg",
+  "artist": "Kingkongphoto & www.celebrity-photos.com from Laurel Maryland, USA",
+  "license": "CC BY-SA 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+ },
+ "marvel/ororo-munroe": {
+  "item": "Ororo Munroe (Storm)",
+  "from": "Halle Berry",
+  "file": "File:Halle Berry-1910.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Halle_Berry-1910.jpg",
+  "artist": "Harald Krichel",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "pizza/cheddar-cheese": {
+  "item": "Cheddar Cheese",
+  "from": "Cheddar cheese",
+  "file": "File:Somerset-Cheddar.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Somerset-Cheddar.jpg",
+  "artist": "J.P.Lon",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/"
+ },
+ "pizza/tomato-sauce": {
+  "item": "Tomato Sauce",
+  "from": "Tomato sauce",
+  "file": "File:Fresh Tomato Sauce (Unsplash).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fresh_Tomato_Sauce_(Unsplash).jpg",
+  "artist": "Dennis Klein klein2",
+  "license": "CC0",
+  "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+ },
+ "pizza/fried-egg": {
+  "item": "Fried Egg",
+  "from": "Fried egg",
+  "file": "File:Fried Egg 2.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fried_Egg_2.jpg",
+  "artist": "Matthew Murdoch",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+ },
+ "pizza/hot-sauce": {
+  "item": "Hot Sauce",
+  "from": "Hot sauce",
+  "file": "File:Fermented hot sauce.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fermented_hot_sauce.jpg",
+  "artist": "Veganbaking.net from USA",
+  "license": "CC BY-SA 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+ },
+ "pizza/ranch": {
+  "item": "Ranch",
+  "from": "Ranch dressing",
+  "file": "File:Ranch dressing.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Ranch_dressing.jpg",
+  "artist": "Whitney from Chicago, IL",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+ }
+}

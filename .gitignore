@@ -8,3 +8,6 @@ wrangler.production.jsonc
 output/
 private/
 .DS_Store
+images-raw/
+# Copied from games/images by the build
+ib-dive/dist/games/images/
